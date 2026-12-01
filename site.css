@@ -393,6 +393,9 @@ p { margin: 0; text-wrap: pretty; }
 
 /* ------------------------------------------------------------------ publications */
 .pub-venue { grid-row: span 2; }
+/* each paper in layers: the venue's name in ink and its year quieter, the title heavy, my name in the signal colour */
+.pub-conf { color: var(--ink); font-weight: 600; }
+.pub-venue .pub-accent { margin-left: 8px; }
 .pub-accent {
   display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 999px;
   background: color-mix(in srgb, var(--signal) 13%, transparent); color: var(--signal-text); font-weight: 500;
@@ -401,7 +404,7 @@ p { margin: 0; text-wrap: pretty; }
 .publication-list h3 a { color: inherit; text-decoration: none; background: linear-gradient(var(--accent), var(--accent)) left bottom / 0 1px no-repeat; transition: background-size .35s ease, color .2s ease; }
 .publication-list h3 a:hover { color: var(--accent); background-size: 100% 1px; }
 .publication-authors { margin-top: 8px; color: var(--muted); font-size: 14px; line-height: 1.65; }
-.publication-authors strong { color: var(--ink); font-weight: 600; }
+.publication-authors strong { color: var(--signal-text); font-weight: 600; white-space: nowrap; }
 
 /* ------------------------------------------------------------------ the invitation */
 /* the one chapter in the signal colour, the same in both themes */
