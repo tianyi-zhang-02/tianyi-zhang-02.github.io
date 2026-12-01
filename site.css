@@ -359,15 +359,24 @@ p { margin: 0; text-wrap: pretty; }
 .oss-project h3 { font: 700 23px/1.3 var(--display); letter-spacing: -.015em; }
 .oss-project h3 a { color: inherit; text-decoration: none; }
 .oss-project h3 a:hover { color: var(--accent); }
-.oss-role { margin-top: 5px; color: var(--muted); font: 400 14px/1.4 var(--sans); }
+/* each project in layers, as in the experience log: the role in ink, the stars as a signal mark, the
+   description in body text, the contributions marked in the signal colour, the actions as small buttons */
+.oss-role { margin-top: 5px; color: var(--ink); font: 600 14.5px/1.4 var(--sans); }
 .oss-stars { margin-left: 10px; color: var(--ink); font: 500 13px/1 var(--mono); font-variant-numeric: tabular-nums; }
 .oss-star { margin-right: 1px; color: var(--signal-text); font: 15px/1 var(--sans); vertical-align: -1px; }   /* the star in the signal colour, the count in ink */
 .oss-description { margin-top: 12px; color: var(--text); font-size: 15.5px; line-height: 1.75; }
 .oss-contributions { margin: 14px 0 0; padding: 0 0 0 1.2em; list-style: disc; }
 .oss-contributions li { padding-left: 2px; color: var(--text); font-size: 15px; line-height: 1.7; }
-.oss-contributions li::marker { color: var(--dim); }
+.oss-contributions li::marker { color: var(--signal-text); }
 .oss-contributions li + li { margin-top: 6px; }
-.oss-actions { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 14px; }
+.oss-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.oss-actions a {
+  display: inline-flex; align-items: center; height: 32px; padding: 0 13px; border: 1px solid var(--line-2); border-radius: 999px;
+  color: var(--ink); font: 500 13.5px/1 var(--sans); text-decoration: none; transition: border-color .15s ease, background-color .15s ease, color .15s ease;
+}
+.oss-actions a:hover { border-color: var(--ink); }
+.oss-actions a:first-child { border-color: var(--ink); background: var(--ink); color: var(--bg); }
+.oss-actions a:first-child:hover { background: transparent; color: var(--ink); }
 
 /* the work as the pictures: figures from the notes, each opening its note */
 .tiles { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px 18px; margin: 14px 0 6px; padding: 0; list-style: none; }
@@ -576,7 +585,7 @@ body.panorama-open { overflow: hidden; }
   .tile-cap { flex-direction: column; gap: 2px; }
   .hero-links a { display: inline-flex; align-items: center; min-height: 40px; }
   .spec { grid-template-columns: 1fr; gap: 24px; }
-  .resume-links a, .oss-actions a, .music-copy a, .section-heading > a, .onepage-footer a, .after-hours-heading a, .after-hours-footer a { display: inline-flex; align-items: center; min-height: 44px; }
+  .resume-links a, .music-copy a, .section-heading > a, .onepage-footer a, .after-hours-heading a, .after-hours-footer a { display: inline-flex; align-items: center; min-height: 44px; }
   .section-heading { flex-wrap: wrap; gap: 8px; }
   .section-title, .after-hours-heading p { font-size: clamp(40px, 11vw, 56px); }
   .section-title { margin-bottom: 30px; }
