@@ -18,20 +18,20 @@
   --gutter: clamp(20px, 5vw, 48px);
 
   /* the one signal colour, and the ink that sits on it */
-  --signal: #f2542d;
-  --on-signal: #141412;
+  --signal: #df5a35;                                   /* a softened vermilion, between flame and terracotta */
+  --on-signal: #161410;
   --signal-text: var(--signal);                        /* the signal as text: a shade deeper on paper */
 
-  --bg: var(--sky, #050507);
-  --panel: rgba(236, 232, 220, .035);
-  --ink: #ece8dc;
-  --text: #b8b4aa;
-  --muted: #8a867c;
-  --dim: #605d56;
-  --line: rgba(236, 232, 220, .09);
-  --line-2: rgba(236, 232, 220, .2);
+  --bg: var(--sky, #121110);
+  --panel: rgba(241, 237, 229, .035);
+  --ink: #f1ede5;
+  --text: #b9b4aa;
+  --muted: #8a857b;
+  --dim: #5d5951;
+  --line: rgba(241, 237, 229, .09);
+  --line-2: rgba(241, 237, 229, .2);
   --accent: var(--signal);
-  --mark: rgba(242, 84, 45, .34);
+  --mark: rgba(223, 90, 53, .34);
   --tile-bg: #0c0a08;                                  /* the notes' dark page, behind their figures */
   --photo-shadow: rgba(0, 0, 0, .5);                   /* photos keep a neutral shadow, never the season's colours */
   /* a faint print grain for the paper and the signal chapter: dark specks, tiled */
@@ -51,34 +51,34 @@
 }
 :root[data-theme="light"],
 .ch-alt {
-  --bg: #ebe8df;
-  --panel: rgba(20, 20, 18, .03);
-  --ink: #141412;
-  --text: #3d3b36;
-  --muted: #6c695f;
-  --dim: #98948a;
-  --line: rgba(20, 20, 18, .11);
-  --line-2: rgba(20, 20, 18, .26);
-  --accent: #b4391a;
-  --signal-text: #e04a22;
-  --mark: rgba(242, 84, 45, .26);
+  --bg: #f2efe8;
+  --panel: rgba(24, 22, 19, .03);
+  --ink: #181613;
+  --text: #403c35;
+  --muted: #77726a;
+  --dim: #a39e94;
+  --line: rgba(24, 22, 19, .12);
+  --line-2: rgba(24, 22, 19, .27);
+  --accent: #ad3f1d;
+  --signal-text: #c44a26;
+  --mark: rgba(223, 90, 53, .26);
   --tile-bg: #f5f5f2;
   --photo-shadow: rgba(30, 28, 24, .22);
 }
 :root[data-theme="light"] { color-scheme: light; }
 /* on the light page the contrasting chapter is warm black */
 :root[data-theme="light"] .ch-alt {
-  --bg: #121110;
-  --panel: rgba(236, 232, 220, .035);
-  --ink: #ece8dc;
-  --text: #b8b4aa;
-  --muted: #8a867c;
-  --dim: #605d56;
-  --line: rgba(236, 232, 220, .09);
-  --line-2: rgba(236, 232, 220, .2);
+  --bg: #161513;
+  --panel: rgba(241, 237, 229, .035);
+  --ink: #f1ede5;
+  --text: #b9b4aa;
+  --muted: #8a857b;
+  --dim: #5d5951;
+  --line: rgba(241, 237, 229, .09);
+  --line-2: rgba(241, 237, 229, .2);
   --accent: var(--signal);
   --signal-text: var(--signal);
-  --mark: rgba(242, 84, 45, .34);
+  --mark: rgba(223, 90, 53, .34);
   --tile-bg: #0c0a08;
   --photo-shadow: rgba(0, 0, 0, .5);
 }
@@ -160,7 +160,7 @@ p { margin: 0; text-wrap: pretty; }
 /* ------------------------------------------------------------------ hero */
 .sky-hero {
   position: relative; height: 100vh; height: 100svh; min-height: 620px; max-height: 1300px; overflow: hidden;
-  background: var(--sky, #050507); color: #f0f0f0; cursor: crosshair; isolation: isolate;
+  background: var(--sky, #121110); color: #f0f0f0; cursor: crosshair; isolation: isolate;
   /* the sky falls away into the page, glows and all */
   -webkit-mask-image: linear-gradient(to bottom, #000 88%, transparent); mask-image: linear-gradient(to bottom, #000 88%, transparent);
 }
@@ -169,8 +169,8 @@ p { margin: 0; text-wrap: pretty; }
 .sky-hero::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
   background:
-    linear-gradient(to bottom, color-mix(in srgb, var(--sky, #050507) 55%, transparent), transparent 96px),
-    radial-gradient(ellipse 58% 52% at 16% 80%, color-mix(in srgb, var(--sky, #050507) 82%, transparent), transparent 70%);
+    linear-gradient(to bottom, color-mix(in srgb, var(--sky, #121110) 55%, transparent), transparent 96px),
+    radial-gradient(ellipse 58% 52% at 16% 80%, color-mix(in srgb, var(--sky, #121110) 82%, transparent), transparent 70%);
 }
 /* on the same left edge as the bar and the sections below */
 .hero-copy { position: absolute; z-index: 1; left: max(var(--gutter), calc((100% - var(--wide)) / 2 + var(--gutter))); right: 20px; bottom: clamp(64px, 12vh, 128px); max-width: 1100px; cursor: auto; }
@@ -180,10 +180,10 @@ p { margin: 0; text-wrap: pretty; }
 .hero-name {
   color: var(--ink); font: 800 clamp(56px, 9.4vw, 148px)/.9 var(--display); letter-spacing: -.045em; white-space: nowrap;
 }
-.hero-line { max-width: 40em; margin-top: 22px; color: #bdb9af; font: 400 clamp(17px, 1.4vw, 20px)/1.55 var(--sans); }
+.hero-line { max-width: 40em; margin-top: 22px; color: var(--text); font: 400 clamp(17px, 1.4vw, 20px)/1.55 var(--sans); }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 30px; }
 .hero-links { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-left: 14px; font: 500 15px/1 var(--sans); }
-.hero-links a { color: var(--ink); text-decoration-color: rgba(236, 232, 220, .32); }
+.hero-links a { color: var(--ink); text-decoration-color: rgba(241, 237, 229, .32); }
 .hero-links a:hover { text-decoration-color: currentColor; }
 
 /* buttons: one filled with the signal, one drawn in a hairline */
@@ -295,9 +295,14 @@ p { margin: 0; text-wrap: pretty; }
 
 
 /* ------------------------------------------------------------------ about */
-.about-grid { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: clamp(32px, 6vw, 80px); align-items: start; }
+.about-grid { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: clamp(32px, 6vw, 80px); align-items: start; }
 .portrait { width: 100%; height: auto; border-radius: 10px; background: #fff; box-shadow: 0 0 0 1px var(--line-2), 0 18px 60px -18px var(--photo-shadow); }
 .about-copy > p { max-width: 38em; margin-bottom: 18px; color: var(--text); font-size: 17px; line-height: 1.8; }
+/* About in layers too: the first line as a lead in ink, the interests in ink, the venue as a signal tag */
+.about-copy > .about-lead { margin-bottom: 22px; color: var(--ink); font: 500 clamp(20px, 1.7vw, 23px)/1.5 var(--sans); letter-spacing: -.01em; }
+.about-copy .interest { color: var(--ink); font-weight: 600; }
+.about-copy .tag { margin-left: 2px; vertical-align: 1px; text-decoration: none; }
+.about-copy .tag:hover { background: color-mix(in srgb, var(--signal) 22%, transparent); }
 /* the few phrases worth remembering, marked as with a highlighter; the stroke sweeps in once as the section arrives */
 .about-copy mark {
   color: var(--ink); padding: 0 .1em; border-radius: 2px;
@@ -310,14 +315,21 @@ p { margin: 0; text-wrap: pretty; }
 .entity-link img, .log-body h3 img, .log-marks img, .spec strong img { display: inline-block; width: 15px; height: 15px; margin: 0 6px 0 2px; vertical-align: -2px; border-radius: 3px; object-fit: contain; }
 .entity-link strong { font-weight: 600; }
 .spec { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; max-width: 40em; margin: 30px 0 0; padding-top: 26px; border-top: 1px solid var(--line); }
-.spec dt { color: var(--ink); font: 600 13px/1 var(--sans); }
-.spec dd { margin: 14px 0 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.spec dt { color: var(--muted); font: 500 13px/1 var(--sans); }
+.spec dd { margin: 14px 0 0; color: var(--text); font-size: 14.5px; line-height: 1.6; }
 .spec strong { display: block; color: var(--ink); font-weight: 600; }
 .spec dd span { display: block; }
-.spec dd span + span { color: var(--dim); }
-.resume-links { display: flex; gap: 22px; }
-.resume-links a, .oss-actions a, .music-copy a { font: 400 14.5px/1.4 var(--sans); }
-.spec .resume-updated { color: var(--dim); }
+.spec .spec-years { color: var(--muted); font: 400 13px/1.7 var(--mono); }
+.resume-links { display: flex; gap: 8px; }
+.resume-links a {
+  display: inline-flex; align-items: center; height: 32px; padding: 0 13px; border: 1px solid var(--line-2); border-radius: 999px;
+  color: var(--ink); font: 500 13.5px/1 var(--sans); text-decoration: none; transition: border-color .15s ease, background-color .15s ease, color .15s ease;
+}
+.resume-links a:hover { border-color: var(--ink); }
+.resume-links a:first-child { border-color: var(--ink); background: var(--ink); color: var(--bg); }
+.resume-links a:first-child:hover { background: transparent; color: var(--ink); }
+.music-copy a { font: 400 14.5px/1.4 var(--sans); }
+.spec .resume-updated { margin-top: 12px; color: var(--muted); font-size: 13.5px; }
 
 /* ------------------------------------------------------------------ experience */
 .log, .publication-list, .oss-timeline { list-style: none; margin: 0; padding: 0; }
@@ -585,7 +597,7 @@ body.panorama-open { overflow: hidden; }
   .tile-cap { flex-direction: column; gap: 2px; }
   .hero-links a { display: inline-flex; align-items: center; min-height: 40px; }
   .spec { grid-template-columns: 1fr; gap: 24px; }
-  .resume-links a, .music-copy a, .section-heading > a, .onepage-footer a, .after-hours-heading a, .after-hours-footer a { display: inline-flex; align-items: center; min-height: 44px; }
+  .music-copy a, .section-heading > a, .onepage-footer a, .after-hours-heading a, .after-hours-footer a { display: inline-flex; align-items: center; min-height: 44px; }
   .section-heading { flex-wrap: wrap; gap: 8px; }
   .section-title, .after-hours-heading p { font-size: clamp(40px, 11vw, 56px); }
   .section-title { margin-bottom: 30px; }
