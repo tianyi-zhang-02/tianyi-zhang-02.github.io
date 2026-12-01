@@ -126,9 +126,15 @@ p { margin: 0; text-wrap: pretty; }
 .section-nav { display: flex; gap: 4px; min-width: 0; margin-left: auto; overflow-x: auto; scrollbar-width: none; }
 .section-nav::-webkit-scrollbar { display: none; }
 .section-nav a {
-  padding: 8px 10px; white-space: nowrap; text-decoration: none; color: inherit;
+  position: relative; padding: 8px 10px; white-space: nowrap; text-decoration: none; color: inherit;
   font: 400 14px/1 var(--sans); transition: color .2s ease;
 }
+/* the current section is underlined in the signal colour */
+.section-nav a::after {
+  content: ""; position: absolute; left: 10px; right: 10px; bottom: 1px; height: 2px; border-radius: 1px;
+  background: var(--signal); transform: scaleX(0); transform-origin: left; transition: transform .35s cubic-bezier(.2, .7, .2, 1);
+}
+.section-nav a[aria-current]::after { transform: none; }
 .section-nav a:hover { color: #f0f0f0; }
 .past-hero .section-nav a:hover { color: var(--ink); }
 .section-nav a[aria-current] { color: #f0f0f0; }
@@ -238,6 +244,24 @@ p { margin: 0; text-wrap: pretty; }
     .ch-alt, .signal { animation: sheet-arrive linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
   }
 }
+/* one motion language below the sky, things print onto the page as they arrive, driven by scroll:
+   headlines rise from their baseline, row rules draw from the left, the notes' figures lift in */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .section-title, .signal-line, .after-hours-heading p {
+      animation: rise-in linear both; animation-timeline: view(); animation-range: entry 0% cover 28%;
+    }
+    .log-row, .publication-list li, .oss-entry { position: relative; border-top-color: transparent; }
+    .log-row::before, .publication-list li::before, .oss-entry::before {
+      content: ""; position: absolute; top: -1px; left: 0; right: 0; height: 1px; background: var(--line);
+      transform-origin: left; animation: rule-draw linear both; animation-timeline: view(); animation-range: entry 0% cover 30%;
+    }
+    .tile { animation: lift-in linear both; animation-timeline: view(); animation-range: entry 0% cover 26%; }
+  }
+}
+@keyframes rise-in { from { opacity: 0; transform: translateY(.35em); clip-path: inset(100% 0 -.3em 0); } to { opacity: 1; transform: none; clip-path: inset(-.3em 0 -.3em 0); } }
+@keyframes rule-draw { from { transform: scaleX(0); } to { transform: none; } }
+@keyframes lift-in { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
 @keyframes sheet-arrive {
   from { clip-path: inset(0 4vw round calc(var(--sheet-r) * 1.6)); }
   to { clip-path: inset(0 0 round var(--sheet-r)); }
@@ -301,22 +325,33 @@ p { margin: 0; text-wrap: pretty; }
 .log-row:last-child, .publication-list li:last-child { border-bottom: 1px solid var(--line); }
 /* dates, venues and counts in mono; everything else in the sans */
 .log-when, .oss-period, .pub-venue { padding-top: 6px; color: var(--muted); font: 400 13px/1.6 var(--mono); font-variant-numeric: tabular-nums; }
-.log-body h3 { font: 700 23px/1.3 var(--display); letter-spacing: -.015em; }
+.log-body h3 { font: 700 24px/1.3 var(--display); letter-spacing: -.015em; }
 .log-body h3 a { color: inherit; text-decoration: none; }
 .log-body h3 a:hover { color: var(--accent); }
 .log-body h3 img, .log-marks img { width: 17px; height: 17px; margin: 0 9px 0 0; vertical-align: -3px; }
 .log-marks img + img { margin-left: -4px; }
 .log-body p { margin-top: 6px; color: var(--text); font-size: 16px; }
+/* one line per role, each part in its own tone: the role in ink, the subject quieter, venues as signal tags */
+.log-body .log-role { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 0; margin-top: 8px; }
+.log-role .role { color: var(--ink); font-weight: 600; }
+.log-role .topic { color: var(--muted); }
+.log-role .topic::before { content: "·"; margin: 0 .55em; color: var(--dim); }
 /* one line on the system behind the role */
-.log-body .log-detail { max-width: 44em; color: var(--muted); font-size: 14.5px; line-height: 1.65; }
-.tag { color: var(--muted); white-space: nowrap; }
-.tag::before { content: "· "; }
+.log-body .log-detail { max-width: 42em; margin-top: 12px; color: var(--text); font-size: 15px; line-height: 1.7; }
+.tag {
+  display: inline-flex; align-items: center; height: 22px; margin-left: 12px; padding: 0 9px; border-radius: 999px; white-space: nowrap;
+  background: color-mix(in srgb, var(--signal) 13%, transparent); color: var(--signal-text); font: 500 12px/1 var(--mono);
+}
+.tag + .tag { margin-left: 6px; }
 
 /* ------------------------------------------------------------------ open source */
 /* plain rows like the experience log */
 .oss-entry { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 28px; padding: 30px 0; border-top: 1px solid var(--line); }
 .oss-entry:last-child { border-bottom: 1px solid var(--line); }
 .oss-period-end { display: block; color: var(--dim); }
+/* the one project still running carries a small live mark */
+.oss-live { color: var(--ink); }
+.oss-live::before { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 7px 1px 0; border-radius: 50%; background: var(--signal); }
 .oss-project { position: relative; }
 .oss-project-heading { display: flex; align-items: center; gap: 16px; }
 .oss-mark { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--line-2); border-radius: 8px; }
@@ -358,7 +393,10 @@ p { margin: 0; text-wrap: pretty; }
 
 /* ------------------------------------------------------------------ publications */
 .pub-venue { grid-row: span 2; }
-.pub-accent { color: var(--signal-text); font-weight: 600; }
+.pub-accent {
+  display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 999px;
+  background: color-mix(in srgb, var(--signal) 13%, transparent); color: var(--signal-text); font-weight: 500;
+}
 .publication-list h3 { font: 700 21px/1.35 var(--display); letter-spacing: -.012em; }
 .publication-list h3 a { color: inherit; text-decoration: none; background: linear-gradient(var(--accent), var(--accent)) left bottom / 0 1px no-repeat; transition: background-size .35s ease, color .2s ease; }
 .publication-list h3 a:hover { color: var(--accent); background-size: 100% 1px; }
@@ -509,6 +547,11 @@ body.panorama-open { overflow: hidden; }
   .about-copy { margin-top: 24px; }
   .log-row, .publication-list li, .oss-entry { grid-template-columns: 1fr; gap: 6px; }
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; }
+  /* on a phone the subject takes its own line, and the venue tags sit under it */
+  .log-body .log-role { gap: 4px 6px; }
+  .log-role .topic { flex-basis: 100%; }
+  .log-role .topic::before { content: none; }
+  .log-role .tag { margin: 4px 0 0; }
   .pub-venue { grid-row: auto; }
   .oss-period { padding-top: 0; }
   .oss-period-end { display: inline; }
