@@ -63,3 +63,20 @@
     observer.observe(section);
   });
 })();
+
+// Copy the email address in the invitation chapter; the button appears only where the clipboard works.
+(() => {
+  const button = document.querySelector('.copy-email');
+  if (!button || !navigator.clipboard || !window.isSecureContext) return;
+  const label = button.textContent;
+  let timer = 0;
+  button.hidden = false;
+  button.addEventListener('click', () => {
+    navigator.clipboard.writeText(button.dataset.copy).then(() => {
+      button.textContent = 'Copied';
+      button.classList.add('is-done');
+      clearTimeout(timer);
+      timer = setTimeout(() => { button.textContent = label; button.classList.remove('is-done'); }, 1800);
+    }).catch(() => {});
+  });
+})();

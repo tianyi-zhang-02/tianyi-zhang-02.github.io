@@ -19,7 +19,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; frame-src https://open.spotify.com https://player.bilibili.com; connect-src https://api.github.com; font-src 'self'; worker-src 'none'; upgrade-insecure-requests">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='19' cy='17' r='9' fill='%23b8c6e4'/%3E%3Cellipse cx='19' cy='17' rx='15' ry='4' fill='none' stroke='%23d8c49c' stroke-width='1.6' transform='rotate(-18 19 17)'/%3E%3Ccircle cx='5' cy='6' r='1.6' fill='%23ff9446'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="site.css?v=17">
+<link rel="stylesheet" href="site.css?v=18">
 <script src="theme-init.js?v=3"></script>
 </head>
 <body class="portfolio-refined">
@@ -40,6 +40,7 @@
       <svg class="tt-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M4.2 12H2M22 12h-2.2M6.5 6.5 4.9 4.9M19.1 19.1l-1.6-1.6M17.5 6.5l1.6-1.6M4.9 19.1l1.6-1.6"/></svg>
       <svg class="tt-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.4A8.4 8.4 0 0 1 9.6 4a8.4 8.4 0 1 0 10.4 10.4Z"/></svg>
     </button>
+    <a class="bar-cta" href="mailto:zhangtianyi975@gmail.com">Email</a>
   </div>
 </header>
 
@@ -49,17 +50,28 @@
     <p class="kicker"><img src="images/emory.svg" alt="">Emory <span class="sep" aria-hidden="true">|</span> <img src="images/gatech.ico" alt="">Georgia Tech</p>
     <h1 class="hero-name" aria-label="Tianyi Zhang">Tianyi Zhang</h1>
     <p class="hero-line">Representation learning, LLM post-training, and model &amp; agent evaluation</p>
-    <nav class="hero-links" aria-label="Primary links">
-      <a href="https://scholar.google.com/citations?hl=en&amp;view_op=list_works&amp;user=46rbYk0AAAAJ">Scholar</a>
-      <a href="https://github.com/tianyi-zhang-02">GitHub</a>
-      <a href="https://www.linkedin.com/in/tianyi-zhang2002/">LinkedIn</a>
-      <a href="resume/Tianyi_Zhang_Resume_EN.pdf" target="_blank" rel="noopener">Resume</a>
-      <a href="mailto:zhangtianyi975@gmail.com">Email</a>
-    </nav>
+    <div class="hero-actions">
+      <a class="btn btn-fill" href="mailto:zhangtianyi975@gmail.com">Email me</a>
+      <a class="btn btn-line" href="resume/Tianyi_Zhang_Resume_EN.pdf" target="_blank" rel="noopener">Resume</a>
+      <nav class="hero-links" aria-label="Primary links">
+        <a href="https://scholar.google.com/citations?hl=en&amp;view_op=list_works&amp;user=46rbYk0AAAAJ">Scholar</a>
+        <a href="https://github.com/tianyi-zhang-02">GitHub</a>
+        <a href="https://www.linkedin.com/in/tianyi-zhang2002/">LinkedIn</a>
+      </nav>
+    </div>
   </div>
 </section>
 
 <main class="page">
+  <div class="chapter lede-chapter">
+    <div class="chapter-in compact-section">
+      <p class="lede"><span class="item">So far: <em>retrieval</em> at <span class="org"><img src="images/linkedin.ico" alt="">LinkedIn</span>,</span> <span class="item"><em>agent evaluation</em> at <span class="org"><img src="images/gatech.ico" alt="">GT</span>&nbsp;&amp; <span class="org"><img src="images/nvidia.ico" alt="">NVIDIA</span>,</span> <span class="item"><em>brain networks</em> at <span class="org"><img src="images/emory.svg" alt="">Emory</span>.</span></p>
+      <p class="lede-aside">I’m a master’s student in computer science at Georgia Tech, graduating in May 2027. What I care about most is how models learn from sparse or noisy feedback.</p>
+    </div>
+  </div>
+
+  <div class="chapter ch-alt">
+  <div class="chapter-in">
   <section id="top" class="compact-section about-section">
     <h2 class="section-title">About</h2>
     <div class="about-grid">
@@ -68,7 +80,6 @@
         <p>I’m a master’s student in computer science at <a class="entity-link" href="https://www.gatech.edu/"><img src="images/gatech.ico" alt=""><strong>Georgia Tech</strong></a>, graduating in May 2027.</p>
         <p>Most recently I worked on LLM-based recommendation at <a class="entity-link" href="https://www.linkedin.com/"><img src="images/linkedin.ico" alt=""><strong>LinkedIn</strong></a>. Before that, at <a class="entity-link" href="https://research.nvidia.com/"><img src="images/gatech.ico" alt=""><strong>GT EIC Lab</strong> × <img src="images/nvidia.ico" alt=""><strong>NVIDIA AI Research</strong></a>, I worked on agent evaluation and benchmark auditing (<a href="https://proceedings.mlr.press/v306/suh26a.html">ICML 2026</a>). My research began at <a class="entity-link" href="https://www.emory.edu/"><img src="images/emory.svg" alt=""><strong>Emory</strong></a>, with directed and time-varying brain networks.</p>
         <p>My interests are representation learning, LLM post-training, and model and agent evaluation. I’m particularly interested in <mark>how models learn from sparse or noisy feedback</mark>.</p>
-        <p>I’m always glad to hear about <mark>research collaborations</mark>, or to talk through <mark>an interesting research or engineering problem</mark>. Email me at <a class="entity-link" href="mailto:zhangtianyi975@gmail.com">zhangtianyi975@gmail.com</a>.</p>
         <dl class="spec">
           <div>
             <dt>Education</dt>
@@ -115,6 +126,11 @@
     </ol>
   </section>
 
+  </div>
+  </div>
+
+  <div class="chapter">
+  <div class="chapter-in">
   <section id="work" class="compact-section" aria-labelledby="open-source-title">
     <h2 class="section-title" id="open-source-title">Open source</h2>
     <ol class="oss-timeline" aria-label="Open-source projects, ongoing first">
@@ -135,6 +151,32 @@
             <a href="https://github.com/tianyi-zhang-02/cooking-agi">GitHub</a>
           </div>
         </article>
+        <ul class="tiles" aria-label="Figures from the notes">
+        <li><a class="tile" href="https://tianyi-zhang-02.github.io/cooking-agi/00-foundations/transformer-lab.en.html#tx-attention">
+          <span class="tile-img"><img class="t-dark" src="images/notes/attention-dark.webp" alt="" loading="lazy" decoding="async"><img class="t-light" src="images/notes/attention-light.webp" alt="" loading="lazy" decoding="async"></span>
+          <span class="tile-cap"><span class="tile-name">Attention, row by row</span><span class="tile-meta">Transformer</span></span>
+        </a></li>
+        <li><a class="tile" href="https://tianyi-zhang-02.github.io/cooking-agi/12-infra/performance.en.html#step-roofline">
+          <span class="tile-img"><img class="t-dark" src="images/notes/roofline-dark.webp" alt="" loading="lazy" decoding="async"><img class="t-light" src="images/notes/roofline-light.webp" alt="" loading="lazy" decoding="async"></span>
+          <span class="tile-cap"><span class="tile-name">Where the roofline bends</span><span class="tile-meta">Hardware</span></span>
+        </a></li>
+        <li><a class="tile" href="https://tianyi-zhang-02.github.io/cooking-agi/04-search/hybrid-and-reranking.en.html#step-rrf">
+          <span class="tile-img"><img class="t-dark" src="images/notes/rrf-dark.webp" alt="" loading="lazy" decoding="async"><img class="t-light" src="images/notes/rrf-light.webp" alt="" loading="lazy" decoding="async"></span>
+          <span class="tile-cap"><span class="tile-name">Fusing two rankings</span><span class="tile-meta">Search</span></span>
+        </a></li>
+        <li><a class="tile" href="https://tianyi-zhang-02.github.io/cooking-agi/12-infra/cuda.en.html#step-tiling-reads">
+          <span class="tile-img"><img class="t-dark" src="images/notes/tiling-dark.webp" alt="" loading="lazy" decoding="async"><img class="t-light" src="images/notes/tiling-light.webp" alt="" loading="lazy" decoding="async"></span>
+          <span class="tile-cap"><span class="tile-name">Fewer reads with tiling</span><span class="tile-meta">CUDA</span></span>
+        </a></li>
+        <li><a class="tile" href="https://tianyi-zhang-02.github.io/cooking-agi/10-agents/index.en.html#tx-agent-maze">
+          <span class="tile-img"><img class="t-dark" src="images/notes/maze-dark.webp" alt="" loading="lazy" decoding="async"><img class="t-light" src="images/notes/maze-light.webp" alt="" loading="lazy" decoding="async"></span>
+          <span class="tile-cap"><span class="tile-name">An agent in a maze</span><span class="tile-meta">Agents</span></span>
+        </a></li>
+        <li><a class="tile" href="https://tianyi-zhang-02.github.io/cooking-agi/00-foundations/moe/index.en.html#tx-moe">
+          <span class="tile-img"><img class="t-dark" src="images/notes/moe-dark.webp" alt="" loading="lazy" decoding="async"><img class="t-light" src="images/notes/moe-light.webp" alt="" loading="lazy" decoding="async"></span>
+          <span class="tile-cap"><span class="tile-name">A router picks two experts</span><span class="tile-meta">MoE</span></span>
+        </a></li>
+        </ul>
       </li>
       <li class="oss-entry">
         <p class="oss-period"><time datetime="2026-07">Jul 2026</time> <span class="oss-period-end">— <time datetime="2026-10">Oct 2026</time></span></p>
@@ -185,6 +227,22 @@
     </ol>
   </section>
 
+  </div>
+  </div>
+
+  <section class="chapter signal" aria-labelledby="contact-title">
+    <div class="chapter-in compact-section">
+      <h2 class="signal-line" id="contact-title">Always glad to hear about a research collaboration or an interesting problem.</h2>
+      <div class="signal-actions">
+        <a class="btn btn-fill" href="mailto:zhangtianyi975@gmail.com">Email me</a>
+        <a class="btn btn-line" href="resume/Tianyi_Zhang_Resume_EN.pdf" target="_blank" rel="noopener">Resume</a>
+      </div>
+      <p class="signal-address"><span>zhangtianyi975@gmail.com</span><button class="copy-email" type="button" data-copy="zhangtianyi975@gmail.com" hidden>Copy address</button></p>
+    </div>
+  </section>
+
+  <div class="chapter">
+  <div class="chapter-in">
   <section id="personal" class="compact-section personal-section">
     <h2 class="section-title">Personal</h2>
     <p class="personal-intro">Away from work: photography, mountains and rivers, animals, travel and music. I am slowly learning the guitar.</p>
@@ -216,6 +274,8 @@
       </div>
     </div>
   </section>
+  </div>
+  </div>
 </main>
 
 <section class="after-hours" id="after-hours" aria-labelledby="after-hours-title">
@@ -267,6 +327,6 @@
 <script defer src="ascii-sky.js?v=5"></script>
 <script defer src="ascii-page.js?v=2"></script>
 <script defer src="after-hours.js?v=1"></script>
-<script defer src="portfolio.js?v=7"></script>
+<script defer src="portfolio.js?v=8"></script>
 </body>
 </html>
