@@ -215,7 +215,7 @@ p { margin: 0; text-wrap: pretty; }
 /* ------------------------------------------------------------------ page */
 /* the page is a run of full-width chapters, each with its content on the bar's left edge */
 .page { position: relative; }
-.chapter { padding-block: clamp(96px, 11vw, 168px); color: var(--text); }
+.chapter { padding-block: clamp(64px, 7vw, 112px); color: var(--text); }
 .chapter-in { max-width: var(--wide); margin: 0 auto; padding-inline: var(--gutter); }
 .ch-alt { background-color: var(--bg); background-image: var(--grain); }
 .ch-alt { box-shadow: inset 0 0 0 1px var(--line); }
@@ -255,9 +255,9 @@ p { margin: 0; text-wrap: pretty; }
   to { clip-path: inset(0 0 round var(--sheet-r)); }
 }
 .compact-section { scroll-margin-top: 60px; }
-.compact-section + .compact-section { margin-top: clamp(104px, 11vw, 160px); }
-.section-title { margin-bottom: 44px; color: var(--ink); font: 800 clamp(44px, 5.6vw, 84px)/.95 var(--display); letter-spacing: -.04em; }
-.section-heading { display: flex; align-items: flex-end; gap: 20px; margin-bottom: 44px; }
+.compact-section + .compact-section { margin-top: clamp(72px, 7vw, 112px); }
+.section-title { margin-bottom: 28px; color: var(--ink); font: 800 clamp(36px, 4vw, 58px)/1 var(--display); letter-spacing: -.035em; }
+.section-heading { display: flex; align-items: flex-end; gap: 20px; margin-bottom: 28px; }
 .section-heading > a { padding-bottom: 8px; }
 .section-heading .section-title { flex: 1; margin: 0; }
 .section-heading > a { color: var(--muted); font: 400 15.5px/1.4 var(--sans); text-decoration: none; white-space: nowrap; }
@@ -274,7 +274,6 @@ p { margin: 0; text-wrap: pretty; }
 .lede .org, .lede em { white-space: nowrap; }
 @media (min-width: 761px) { .lede { max-width: none; } .lede .item { display: block; } }   /* one place per line */
 .lede .org img { display: inline-block; width: .66em; height: .66em; margin: 0 .14em 0 .02em; vertical-align: -.02em; border-radius: .1em; object-fit: contain; }
-.lede-aside { max-width: 30em; margin: 48px 0 0 auto; color: var(--text); font-size: 18px; line-height: 1.7; }
 /* the values light up one after another as the sentence arrives */
 .tx-reveal .lede em { color: var(--ink); transition: color .7s ease .35s; }
 .tx-reveal .lede .item:nth-child(2) em { transition-delay: .7s; }
@@ -325,7 +324,7 @@ p { margin: 0; text-wrap: pretty; }
 
 /* ------------------------------------------------------------------ experience */
 .log, .publication-list, .oss-timeline { list-style: none; margin: 0; padding: 0; }
-.log-row, .publication-list li { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 4px 28px; padding: 30px 0; border-top: 1px solid var(--line); }
+.log-row, .publication-list li { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 4px 28px; padding: 24px 0; border-top: 1px solid var(--line); }
 .log-row:last-child, .publication-list li:last-child { border-bottom: 1px solid var(--line); }
 /* dates, venues and counts in mono; everything else in the sans */
 .log-when, .oss-period, .pub-venue { padding-top: 6px; color: var(--muted); font: 400 14px/1.6 var(--mono); font-variant-numeric: tabular-nums; }
@@ -341,7 +340,7 @@ p { margin: 0; text-wrap: pretty; }
 .log-role .topic { color: var(--muted); }
 .log-role .topic::before { content: "·"; margin: 0 .55em; color: var(--dim); }
 /* one line on the system behind the role */
-.log-body .log-detail { max-width: 42em; margin-top: 12px; color: var(--text); font-size: 16px; line-height: 1.7; }
+.log-body .log-detail { max-width: 42em; margin-top: 8px; color: var(--text); font-size: 16px; line-height: 1.7; }
 .tag {
   display: inline-flex; align-items: center; height: 22px; margin-left: 12px; padding: 0 9px; border-radius: 999px; white-space: nowrap;
   background: color-mix(in srgb, var(--signal) 13%, transparent); color: var(--signal-text); font: 500 13px/1 var(--mono);
@@ -350,7 +349,7 @@ p { margin: 0; text-wrap: pretty; }
 
 /* ------------------------------------------------------------------ open source */
 /* plain rows like the experience log */
-.oss-entry { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 28px; padding: 30px 0; border-top: 1px solid var(--line); }
+.oss-entry { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 28px; padding: 26px 0; border-top: 1px solid var(--line); }
 .oss-entry:last-child { border-bottom: 1px solid var(--line); }
 .oss-period-end { display: block; color: var(--dim); }
 /* the one project still running carries a small live mark */
@@ -486,8 +485,8 @@ p { margin: 0; text-wrap: pretty; }
 /* ------------------------------------------------------------------ after hours */
 .after-hours { position: relative; z-index: 1; max-width: var(--wide); margin: 0 auto; padding: 0 var(--gutter) 24px; }
 .after-hours-heading, .after-hours-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; color: var(--muted); font: 400 15px/1.5 var(--sans); }
-.after-hours-heading { align-items: flex-end; margin-bottom: 30px; }
-.after-hours-heading p { color: var(--ink); font: 800 clamp(44px, 5.6vw, 84px)/.95 var(--display); letter-spacing: -.04em; }
+.after-hours-heading { align-items: flex-end; margin-bottom: 24px; }
+.after-hours-heading p { color: var(--ink); font: 800 clamp(36px, 4vw, 58px)/1 var(--display); letter-spacing: -.035em; }
 .after-hours a { color: inherit; }
 /* one song over a field of characters, drawn by after-hours.js in the page's own greys */
 .after-hours { --ah-bg: #1c1b18; }
@@ -507,9 +506,17 @@ p { margin: 0; text-wrap: pretty; }
   display: flex; flex-direction: column; align-items: flex-start; pointer-events: none;
 }
 .after-hours-invitation > * { pointer-events: auto; }
-.after-hours-label { margin-bottom: 14px; color: var(--muted); font: 500 15px/1 var(--sans); }
+/* the card in layers: the "on repeat" mark in the signal colour, the title heavy, the artist in ink, the year quieter */
+.after-hours-label { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; color: var(--signal-text); font: 500 15px/1 var(--sans); }
+.ah-live { width: 7px; height: 7px; border-radius: 50%; background: var(--signal); }
+.after-hours.is-playing .ah-live { animation: ah-pulse 1.72s ease-in-out infinite; }
+@keyframes ah-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.7); opacity: .55; } }
 .after-hours #after-hours-title { color: var(--ink); font: 800 clamp(56px, 9vw, 140px)/.9 var(--display); letter-spacing: -.045em; }
 .after-hours-track { margin: 16px 0 26px; color: var(--text); font: 400 18px/1.4 var(--sans); }
+.after-hours-track strong { color: var(--ink); font-weight: 600; }
+.ah-year { color: var(--muted); font: 400 16px/1 var(--mono); }
+.ah-year::before { content: "·"; margin: 0 .55em; color: var(--dim); font-family: var(--sans); }
+.after-hours-footer a { color: var(--ink); }
 .after-hours-privacy { margin-top: 12px; color: var(--muted); font: 400 14px/1.5 var(--sans); }
 .ah-player:empty { display: none; }
 .ah-player { width: min(560px, 100%); margin-bottom: 4px; }
@@ -593,14 +600,13 @@ body.panorama-open { overflow: hidden; }
   .hero-line { margin-top: 14px; font-size: 16px; }
   .hero-links { gap: 8px 18px; width: 100%; margin: 4px 0 0; }
   .btn { height: 48px; }
-  .lede-aside { margin-top: 32px; }
   .tile-cap { flex-direction: column; gap: 2px; }
   .hero-links a { display: inline-flex; align-items: center; min-height: 40px; }
   .spec { grid-template-columns: 1fr; gap: 24px; }
   .section-heading > a, .onepage-footer a, .after-hours-heading a, .after-hours-footer a { display: inline-flex; align-items: center; min-height: 44px; }
   .section-heading { flex-wrap: wrap; gap: 8px; }
-  .section-title, .after-hours-heading p { font-size: clamp(40px, 11vw, 56px); }
-  .section-title { margin-bottom: 30px; }
+  .section-title, .after-hours-heading p { font-size: clamp(34px, 9.5vw, 44px); }
+  .section-title { margin-bottom: 22px; }
   .rv-hint { display: none; }
   .panorama-open-button { right: 10px; bottom: 10px; min-height: 44px; padding: 0 12px; }
   .rv-range { touch-action: pan-y; }
@@ -621,6 +627,7 @@ body.panorama-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .tx-reveal .compact-section { opacity: 1; transform: none; transition: none; }
+  .after-hours.is-playing .ah-live { animation: none; }
   .btn, .tile-img img { transition: none; }
 }
 @media print {
