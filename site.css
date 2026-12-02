@@ -316,7 +316,11 @@ p { margin: 0; text-wrap: pretty; }
 .resume-links a:hover { border-color: var(--ink); }
 .resume-links a:first-child { border-color: var(--ink); background: var(--ink); color: var(--bg); }
 .resume-links a:first-child:hover { background: transparent; color: var(--ink); }
-.music-copy a { font: 400 14.5px/1.4 var(--sans); }
+.music-copy .music-open {
+  display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border: 1px solid var(--ink); border-radius: 999px;
+  background: var(--ink); color: var(--bg); font: 500 14.5px/1 var(--sans); text-decoration: none; transition: background-color .15s ease, color .15s ease;
+}
+.music-copy .music-open:hover { background: transparent; color: var(--ink); }
 .spec .resume-updated { margin-top: 12px; color: var(--muted); font-size: 14.5px; }
 
 /* ------------------------------------------------------------------ experience */
@@ -436,10 +440,14 @@ p { margin: 0; text-wrap: pretty; }
 
 /* ------------------------------------------------------------------ personal */
 .personal-intro { max-width: 38em; margin-bottom: 30px; color: var(--text); font-size: 18px; line-height: 1.75; }
+/* Personal in layers too: the things I do in ink, the place in ink with its region quieter, the playlist's title heavy */
+.personal-intro strong { color: var(--ink); font-weight: 600; }
+.personal-intro mark { color: var(--ink); padding: 0 .1em; border-radius: 2px; background: linear-gradient(var(--mark), var(--mark)) 0 88% / 100% .5em no-repeat; }
+.hero-reveal figcaption strong { color: var(--ink); font-weight: 600; }
 .hero-reveal { margin: 0; }
 .hero-reveal figcaption {
   display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 12px;
-  color: var(--dim); font: 400 13.5px/1.5 var(--sans);
+  color: var(--muted); font: 400 14.5px/1.5 var(--sans);
 }
 .reveal { --pos: 0%; position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 10px; background: #000; touch-action: pan-y; box-shadow: 0 0 0 1px var(--line-2), 0 30px 80px -30px var(--photo-shadow); }
 .rv-media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -468,16 +476,11 @@ p { margin: 0; text-wrap: pretty; }
 .panorama-open-button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
 .music-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 36px; align-items: center; margin-top: 56px; padding-top: 32px; border-top: 1px solid var(--line); }
-.card-index { color: var(--muted); font: 500 14px/1 var(--sans); }
-.music-copy h3 { margin: 14px 0 8px; font: 600 24px/1.3 var(--sans); }
+.card-index { color: var(--muted); font: 500 15px/1 var(--sans); }
+.music-copy h3 { margin: 14px 0 10px; color: var(--ink); font: 800 clamp(30px, 3vw, 40px)/1.15 var(--display); letter-spacing: -.02em; }
 .music-copy p:not(.card-index) { margin-bottom: 16px; color: var(--text); font-size: 16px; }
 .spotify-consent { display: flex; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 180px; padding: 24px; text-align: center; }
-.spotify-consent button {
-  min-height: 42px; padding: 0 20px; border: 1px solid var(--line-2); border-radius: 8px; background: transparent; color: var(--ink);
-  font: 500 14px/1 var(--sans); cursor: pointer; transition: border-color .2s ease, color .2s ease;
-}
-.spotify-consent button:hover { border-color: var(--accent); color: var(--accent); }
-.spotify-consent p { color: var(--dim); font: 400 13px/1.5 var(--sans); }
+.spotify-consent p { color: var(--muted); font: 400 14px/1.5 var(--sans); }
 .spotify-embed { display: block; border: 0; border-radius: 12px; background: #121212; }
 
 /* ------------------------------------------------------------------ after hours */
@@ -594,14 +597,13 @@ body.panorama-open { overflow: hidden; }
   .tile-cap { flex-direction: column; gap: 2px; }
   .hero-links a { display: inline-flex; align-items: center; min-height: 40px; }
   .spec { grid-template-columns: 1fr; gap: 24px; }
-  .music-copy a, .section-heading > a, .onepage-footer a, .after-hours-heading a, .after-hours-footer a { display: inline-flex; align-items: center; min-height: 44px; }
+  .section-heading > a, .onepage-footer a, .after-hours-heading a, .after-hours-footer a { display: inline-flex; align-items: center; min-height: 44px; }
   .section-heading { flex-wrap: wrap; gap: 8px; }
   .section-title, .after-hours-heading p { font-size: clamp(40px, 11vw, 56px); }
   .section-title { margin-bottom: 30px; }
   .rv-hint { display: none; }
   .panorama-open-button { right: 10px; bottom: 10px; min-height: 44px; padding: 0 12px; }
   .rv-range { touch-action: pan-y; }
-  .spotify-consent button { min-height: 44px; }
   .after-hours { padding-bottom: 24px; }
   .after-hours-screen { min-height: 460px; }
   .after-hours #after-hours-title { font-size: clamp(52px, 16vw, 76px); }
