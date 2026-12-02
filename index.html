@@ -17,9 +17,9 @@
 <meta property="og:image:alt" content="Tianyi Zhang, beside a ringed planet drawn in characters">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; frame-src https://open.spotify.com https://player.bilibili.com; connect-src https://api.github.com; font-src 'self'; worker-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; frame-src https://open.spotify.com; connect-src https://api.github.com; font-src 'self'; worker-src 'none'; upgrade-insecure-requests">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='19' cy='17' r='9' fill='%23b8c6e4'/%3E%3Cellipse cx='19' cy='17' rx='15' ry='4' fill='none' stroke='%23d8c49c' stroke-width='1.6' transform='rotate(-18 19 17)'/%3E%3Ccircle cx='5' cy='6' r='1.6' fill='%23ff9446'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="site.css?v=27">
+<link rel="stylesheet" href="site.css?v=28">
 <script src="theme-init.js?v=4"></script>
 </head>
 <body class="portfolio-refined">
@@ -281,20 +281,22 @@
 <section class="after-hours" id="after-hours" aria-labelledby="after-hours-title">
   <header class="after-hours-heading">
     <p>After hours</p>
-    <a href="https://www.bilibili.com/video/BV1QC3G6DEKX/" target="_blank" rel="noopener noreferrer">Watch on Bilibili</a>
+    <a href="https://open.spotify.com/track/59c2xv2kMzYM6HR9oY6BIa" target="_blank" rel="noopener noreferrer">Open in Spotify</a>
   </header>
   <div class="after-hours-screen" id="after-hours-screen">
+    <canvas class="ah-field" aria-hidden="true"></canvas>
     <div class="after-hours-invitation">
-      <p class="after-hours-label">Jujutsu Kaisen · fan edit</p>
-      <h2 id="after-hours-title" lang="zh-Hans">新宿决战</h2>
-      <p class="after-hours-track" lang="zh-Hans">雨爱 DJ</p>
-      <button class="after-hours-play" type="button" aria-controls="after-hours-screen" hidden><span aria-hidden="true">▶</span> Play with sound</button>
-      <p class="after-hours-privacy">Bilibili loads only after you press play.</p>
-      <noscript><a href="https://www.bilibili.com/video/BV1QC3G6DEKX/" target="_blank" rel="noopener noreferrer">Play on Bilibili</a></noscript>
+      <p class="after-hours-label">On repeat</p>
+      <h2 id="after-hours-title">Sweet Boy</h2>
+      <p class="after-hours-track">Malcolm Todd · 2024</p>
+      <div class="ah-player"></div>
+      <button class="after-hours-play btn btn-fill" type="button" aria-controls="after-hours-screen" hidden><span aria-hidden="true">▶</span>&nbsp;Play on this page</button>
+      <p class="after-hours-privacy">Spotify loads only after you press play.</p>
+      <noscript><a href="https://open.spotify.com/track/59c2xv2kMzYM6HR9oY6BIa" target="_blank" rel="noopener noreferrer">Listen on Spotify</a></noscript>
     </div>
   </div>
   <footer class="after-hours-footer">
-    <p>Video by <a href="https://space.bilibili.com/1182874343/" target="_blank" rel="noopener noreferrer" lang="zh-Hans">望穿秋水145</a> · Bilibili</p>
+    <p>Song by <a href="https://open.spotify.com/artist/7eKkW1zo5uzW8kUntiiBvz" target="_blank" rel="noopener noreferrer">Malcolm Todd</a> · Spotify</p>
     <button class="after-hours-close" type="button" hidden>Close player</button>
   </footer>
   <p class="after-hours-status" role="status" aria-live="polite"></p>
@@ -326,7 +328,7 @@
 <script src="script.js?v=50"></script>
 <script defer src="ascii-sky.js?v=5"></script>
 <script defer src="ascii-page.js?v=2"></script>
-<script defer src="after-hours.js?v=1"></script>
+<script defer src="after-hours.js?v=2"></script>
 <script defer src="portfolio.js?v=8"></script>
 </body>
 </html>

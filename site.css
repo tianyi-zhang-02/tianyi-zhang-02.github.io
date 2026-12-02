@@ -482,32 +482,41 @@ p { margin: 0; text-wrap: pretty; }
 
 /* ------------------------------------------------------------------ after hours */
 .after-hours { position: relative; z-index: 1; max-width: var(--wide); margin: 0 auto; padding: 0 var(--gutter) 24px; }
-.after-hours-heading, .after-hours-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; color: var(--muted); font: 400 14px/1.5 var(--sans); }
+.after-hours-heading, .after-hours-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; color: var(--muted); font: 400 15px/1.5 var(--sans); }
 .after-hours-heading { align-items: flex-end; margin-bottom: 30px; }
 .after-hours-heading p { color: var(--ink); font: 800 clamp(44px, 5.6vw, 84px)/.95 var(--display); letter-spacing: -.04em; }
 .after-hours a { color: inherit; }
-.after-hours-screen { position: relative; aspect-ratio: 16 / 9; overflow: hidden; isolation: isolate; border: 1px solid #26232e; border-radius: 10px; background: #050508; color: #f2eef7; }
+/* one song over a field of characters, drawn by after-hours.js in the page's own greys */
+.after-hours { --ah-bg: #1c1b18; }
+:root[data-theme="light"] .after-hours { --ah-bg: #e8e4da; }
+.after-hours-screen {
+  position: relative; min-height: clamp(420px, 44vw, 600px); overflow: hidden; isolation: isolate; border-radius: clamp(18px, 2.4vw, 34px);
+  background: var(--ah-bg); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink);
+}
+.ah-field { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: pan-y; }
+/* keep the words legible where they sit over the field */
+.after-hours-screen::after {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(ellipse 72% 64% at 0% 100%, color-mix(in srgb, var(--ah-bg) 94%, transparent), transparent 74%);
+}
 .after-hours-invitation {
-  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center;
-  background: radial-gradient(ellipse at 35% 60%, #40203b30, transparent 60%), radial-gradient(ellipse at 80% 25%, #12294340, transparent 60%);
+  position: absolute; z-index: 1; left: clamp(20px, 4vw, 52px); right: 20px; bottom: clamp(22px, 4vw, 48px);
+  display: flex; flex-direction: column; align-items: flex-start; pointer-events: none;
 }
-.after-hours-label { margin-bottom: 20px; color: #aba1b8; font: 400 13px/1 var(--sans); }
-.after-hours #after-hours-title {
-  color: #f2eef7; font: 700 clamp(38px, 6.7vw, 86px)/1.2 "Hiragino Mincho ProN", "Songti SC", "Noto Serif CJK SC", serif;
-  letter-spacing: .15em; text-indent: .15em;
-}
-.after-hours-track { margin: 15px 0 28px; color: #bdb2c9; font-size: 16px; letter-spacing: .25em; }
-.after-hours-play {
-  display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding: 12px 24px; border: 1px solid #74687d; border-radius: 8px;
-  background: #ffffff08; color: #f2eef7; font: 500 14px/1 var(--sans); cursor: pointer;
-}
-.after-hours-play:hover { border-color: #c9b8da; }
-.after-hours-play:focus-visible { outline: 2px solid #dbcbec; outline-offset: 5px; }
-.after-hours-privacy { margin-top: 16px; color: #a39aaa; font: 400 13px/1.5 var(--sans); }
-.after-hours iframe { position: absolute; inset: 0; display: block; width: 100%; height: 100%; border: 0; }
+.after-hours-invitation > * { pointer-events: auto; }
+.after-hours-label { margin-bottom: 14px; color: var(--muted); font: 500 15px/1 var(--sans); }
+.after-hours #after-hours-title { color: var(--ink); font: 800 clamp(56px, 9vw, 140px)/.9 var(--display); letter-spacing: -.045em; }
+.after-hours-track { margin: 16px 0 26px; color: var(--text); font: 400 18px/1.4 var(--sans); }
+.after-hours-privacy { margin-top: 12px; color: var(--muted); font: 400 14px/1.5 var(--sans); }
+.ah-player:empty { display: none; }
+.ah-player { width: min(560px, 100%); margin-bottom: 4px; }
+.ah-player iframe { display: block; width: 100%; height: 152px; border: 0; border-radius: 12px; background: transparent; }
+.after-hours.is-playing .after-hours-play, .after-hours.is-playing .after-hours-privacy { display: none; }
+.after-hours.is-playing .after-hours-screen { min-height: calc(clamp(420px, 44vw, 600px) + 110px); }
 .after-hours-footer { flex-wrap: wrap; margin-top: 16px; }
-.after-hours-close { min-height: 40px; padding: 8px 14px; border: 1px solid var(--line-2); border-radius: 4px; background: var(--panel); color: var(--ink); font: 400 13px/1 var(--sans); cursor: pointer; }
-.after-hours-status { margin-top: 10px; color: var(--muted); font-size: 12px; }
+.after-hours-close { min-height: 36px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 999px; background: transparent; color: var(--ink); font: 500 14px/1 var(--sans); cursor: pointer; }
+.after-hours-close:hover { border-color: var(--ink); }
+.after-hours-status { margin-top: 10px; color: var(--muted); font-size: 14px; }
 .after-hours-status:empty { display: none; }
 
 /* ------------------------------------------------------------------ footer */
@@ -594,8 +603,8 @@ body.panorama-open { overflow: hidden; }
   .rv-range { touch-action: pan-y; }
   .spotify-consent button { min-height: 44px; }
   .after-hours { padding-bottom: 24px; }
-  .after-hours-screen { aspect-ratio: auto; min-height: 330px; }
-  .after-hours-screen.is-playing { aspect-ratio: 16 / 9; min-height: 0; }
+  .after-hours-screen { min-height: 460px; }
+  .after-hours #after-hours-title { font-size: clamp(52px, 16vw, 76px); }
   .onepage-footer { margin-top: 64px; }
   .panorama-dialog { width: 100vw; height: 100vh; height: 100dvh; border: 0; border-radius: 0; }
   .panorama-head { position: relative; flex-direction: column; align-items: stretch; padding: max(12px, env(safe-area-inset-top)) 12px 12px; }
