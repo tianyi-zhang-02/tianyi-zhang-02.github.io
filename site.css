@@ -113,6 +113,8 @@ p { margin: 0; text-wrap: pretty; }
 .past-hero .portfolio-wordmark { color: var(--ink); opacity: 1; }
 .section-nav { display: flex; gap: 4px; min-width: 0; margin-left: auto; overflow-x: auto; scrollbar-width: none; }
 .section-nav::-webkit-scrollbar { display: none; }
+.sections-toggle, .mobile-shortcut { display: none; }
+#after-hours { scroll-margin-top: 60px; }
 .section-nav a {
   position: relative; padding: 8px 10px; white-space: nowrap; text-decoration: none; color: inherit;
   font: 400 15px/1 var(--sans); transition: color .2s ease;
@@ -590,8 +592,17 @@ body.panorama-open { overflow: hidden; }
 }
 @media (max-width: 760px) {
   .portfolio-bar-inner { gap: 10px; padding-inline: 12px; }
-  .section-nav { display: none; }                                  /* a phone shows only the wordmark and the theme switch */
-  .theme-toggle { width: 40px; height: 40px; margin-left: auto; }
+  .sections-toggle:not([hidden]), .mobile-shortcut { display: inline-flex; align-items: center; }
+  .sections-toggle, noscript .mobile-shortcut { margin-left: auto; }
+  .sections-toggle { min-height: 44px; padding: 0 6px; border: 0; background: transparent; color: inherit; font: 500 14px/1 var(--sans); cursor: pointer; }
+  .section-nav { display: none; }
+  .section-nav.is-open {
+    position: absolute; top: 100%; right: 12px; display: grid; gap: 0; min-width: 11rem; padding: 4px;
+    max-height: calc(100dvh - 72px); overflow-y: auto; background: var(--bg); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 6px;
+  }
+  .section-nav.is-open a { display: flex; align-items: center; min-height: 44px; color: var(--ink); }
+  .theme-toggle { width: 40px; height: 40px; }
   .hero-copy { bottom: 44px; }
   /* a shorter fade, so the links still sit on the sky when the page below is light */
   .sky-hero { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent); }

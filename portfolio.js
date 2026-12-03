@@ -2,6 +2,36 @@
   const navigation = document.querySelector('.portfolio-bar .section-nav');
   if (!navigation) return;
 
+  const toggle = document.querySelector('.sections-toggle');
+  const mobile = window.matchMedia('(max-width: 760px)');
+  const setOpen = open => {
+    toggle.setAttribute('aria-expanded', String(open));
+    navigation.classList.toggle('is-open', open);
+  };
+  toggle.hidden = false;
+  toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+  navigation.addEventListener('click', event => {
+    const link = event.target.closest('a');
+    if (!link || !mobile.matches || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    setOpen(false);
+    const target = document.getElementById(link.hash.slice(1));
+    if (target) {
+      if (!target.hasAttribute('tabindex')) target.tabIndex = -1;
+      target.focus({ preventScroll: true });
+    }
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+  const dismissOutside = event => {
+    if (!navigation.contains(event.target) && !toggle.contains(event.target)) setOpen(false);
+  };
+  document.addEventListener('pointerdown', dismissOutside);
+  document.addEventListener('focusin', dismissOutside);
+  mobile.addEventListener('change', () => { setOpen(false); scheduleUpdate(); });
   const destinations = Array.from(navigation.querySelectorAll('a[href^="#"]'))
     .map(link => ({ link, section: document.getElementById(link.hash.slice(1)) }))
     .filter(destination => destination.section);
@@ -12,6 +42,7 @@
     scheduled = false;
     let activeLink = null;
     for (const destination of destinations) {
+      if (destination.link.classList.contains('mobile-shortcut') && !mobile.matches) continue;
       if (destination.section.getBoundingClientRect().top <= 150) {
         activeLink = destination.link;
       }

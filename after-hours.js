@@ -36,7 +36,7 @@
     closeButton.hidden = false;
     status.textContent = 'Loading Spotify…';
     setPlaying(true);
-    closeButton.focus({ preventScroll: true });
+    slot.focus({ preventScroll: true });
   });
   closeButton.addEventListener('click', function () {
     if (!player) return;
