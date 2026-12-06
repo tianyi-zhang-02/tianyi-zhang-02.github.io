@@ -71,6 +71,10 @@
     var narrow = W < 760;
     var rPx = narrow ? Math.min(W * 0.6, H * 0.3) : Math.min(H * 0.47, W * 0.32);
     var px = narrow ? W * 0.86 : W * 0.8, py = narrow ? H * 0.3 : H * 0.5;
+    // a page can place the planet itself: --planet on the canvas as x y, then the radius as a share of
+    // the height and of the width, all fractions of the canvas
+    var own = getComputedStyle(canvas).getPropertyValue('--planet').trim().split(/\s+/).map(Number);
+    if (own.length === 4 && own.every(isFinite)) { px = W * own[0]; py = H * own[1]; rPx = Math.min(H * own[2], W * own[3]); }
     cam.cx = W / 2; cam.cy = H / 2;
     cam.f = rPx * planet.z;                       // a unit sphere at depth z appears rPx wide
     scr.x = px; scr.y = py; scr.r = rPx;
@@ -650,12 +654,14 @@
     if (now - warpStart > 1.8) warpStart = now;
   });
 
-  // the sky sinks a little slower than the page as it scrolls away
-  var sy0 = -1;
-  if (!reduce) window.addEventListener('scroll', function () {
+  // the sky sinks a little slower than the page as it scrolls away; --sky-drift on the canvas sets how
+  // much (0 keeps it still, as in a card)
+  var sy0 = -1, drift = parseFloat(getComputedStyle(canvas).getPropertyValue('--sky-drift'));
+  if (!isFinite(drift)) drift = 0.35;
+  if (!reduce && drift) window.addEventListener('scroll', function () {
     var y = Math.min(window.scrollY, H);
     if (y === sy0) return; sy0 = y;
-    canvas.style.transform = y > 0 ? 'translate3d(0, ' + (y * 0.35).toFixed(1) + 'px, 0)' : '';
+    canvas.style.transform = y > 0 ? 'translate3d(0, ' + (y * drift).toFixed(1) + 'px, 0)' : '';
   }, { passive: true });
 
   var rt;

@@ -2,7 +2,7 @@
 var yr = document.getElementById('yr');
 if (yr) yr.textContent = new Date().getFullYear();
 
-// Theme toggle. The site is dark unless a light theme is pinned; clicking pins an
+// Theme toggle. The site is light unless the dark theme is pinned; clicking pins an
 // explicit choice. The pre-paint script in <head> applies the stored value.
 (function () {
   var buttons = document.querySelectorAll('.theme-toggle');
@@ -10,7 +10,7 @@ if (yr) yr.textContent = new Date().getFullYear();
 
   function current() {
     var pinned = document.documentElement.getAttribute('data-theme');
-    return pinned === 'light' ? 'light' : 'dark';   // the site is dark unless light is pinned
+    return pinned === 'dark' ? 'dark' : 'light';   // the site is light unless dark is pinned
   }
 
   function label() {

@@ -111,3 +111,43 @@
     }).catch(() => {});
   });
 })();
+
+// The notes' figures in the Cooking AGI card, one at a time. While the card is on screen they move on by
+// themselves: the dot for the figure showing fills as it waits (a CSS animation), and the end of that
+// fill shows the next one, so the timing lives in the stylesheet. Hovering, keyboard focus, the pause
+// button or leaving the screen holds it. Under reduced motion the dots still pick a figure, nothing moves.
+(() => {
+  const gallery = document.querySelector('[data-gallery]');
+  if (!gallery) return;
+  const slides = Array.from(gallery.querySelectorAll('.slide'));
+  const dots = Array.from(gallery.querySelectorAll('.dot'));
+  const nav = gallery.querySelector('.gallery-nav');
+  const pause = gallery.querySelector('.gallery-pause');
+  if (slides.length < 2 || dots.length !== slides.length || !nav) return;
+  let index = Math.max(0, slides.findIndex(slide => slide.classList.contains('is-active')));
+  const show = next => {
+    index = (next + slides.length) % slides.length;
+    slides.forEach((slide, i) => slide.classList.toggle('is-active', i === index));
+    dots.forEach((dot, i) => (i === index ? dot.setAttribute('aria-current', 'true') : dot.removeAttribute('aria-current')));
+  };
+  nav.hidden = false;
+  dots.forEach((dot, i) => dot.addEventListener('click', () => show(i)));
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (pause) pause.hidden = true;
+    return;
+  }
+  gallery.addEventListener('animationend', event => {
+    if (event.animationName === 'dot-fill') show(index + 1);
+  });
+  if (pause) {
+    pause.addEventListener('click', () => {
+      const paused = gallery.classList.toggle('is-paused');
+      pause.setAttribute('aria-label', paused ? 'Play the figures' : 'Pause the figures');
+    });
+  }
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(entries => {
+      gallery.classList.toggle('is-offscreen', !entries[0].isIntersecting);
+    }).observe(gallery);
+  }
+})();
