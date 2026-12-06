@@ -16,7 +16,7 @@
   --gutter: 24px;
   --gap: 16px;
   --r: 28px;
-  --section: clamp(72px, 8.5vw, 120px);
+  --section: clamp(64px, 7.2vw, 104px);
   --ease: cubic-bezier(.2, .7, .2, 1);
   --spring: cubic-bezier(.34, 1.56, .64, 1);
 
@@ -149,18 +149,7 @@ p { text-wrap: pretty; }
 }
 .bar-cta:hover { background: color-mix(in srgb, var(--fill) 88%, #fff); }
 .bar-cta:active { transform: scale(.94); }
-/* on wide screens the bar's Email folds away while the sky card, with its own Email me, is in view */
-@media (min-width: 761px) {
-  .bar-cta {
-    max-width: 120px; overflow: hidden; white-space: nowrap;
-    transition: max-width .45s cubic-bezier(.4, 0, .2, 1), padding .45s cubic-bezier(.4, 0, .2, 1), margin .45s cubic-bezier(.4, 0, .2, 1), opacity .3s ease, visibility 0s,
-      background-color .2s ease, transform .4s var(--spring);
-  }
-  :root.at-hero .bar-cta {
-    max-width: 0; margin-left: 0; padding: 0; opacity: 0; visibility: hidden;
-    transition: max-width .45s cubic-bezier(.4, 0, .2, 1), padding .45s cubic-bezier(.4, 0, .2, 1), margin .45s cubic-bezier(.4, 0, .2, 1), opacity .2s ease, visibility 0s linear .45s;
-  }
-}
+:root.at-hero .bar-cta { display: none; }
 
 /* ------------------------------------------------------------------ the grid of cards */
 .grid {
@@ -171,11 +160,12 @@ p { text-wrap: pretty; }
 .span-8 { grid-column: span 8; }
 .span-12 { grid-column: 1 / -1; }
 .card { position: relative; overflow: hidden; border-radius: var(--r); background: var(--card); padding: 32px; }
+.card[id] { scroll-margin-block-start: 76px; }
 .hero { padding-top: 26px; }
 .compact-section { padding-top: var(--section); scroll-margin-top: 0; }
 
 /* a section opens with its title on the left and one link on the right */
-.sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 20px; flex-wrap: wrap; margin-bottom: 28px; }
+.sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 20px; flex-wrap: wrap; margin-bottom: 16px; }
 .section-title { font: 600 clamp(32px, 3.6vw, 48px)/1.08 var(--display); letter-spacing: -.003em; }
 .sec-lede { max-width: 34em; margin: -16px 0 28px; color: var(--muted); font: 400 21px/1.38 var(--sans); letter-spacing: .011em; }
 .sec-lede strong { color: var(--ink); font-weight: 600; }
@@ -197,9 +187,9 @@ p { text-wrap: pretty; }
 .card-actions .btn + .more { margin-left: 4px; }
 
 /* ------------------------------------------------------------------ the sky card */
-.sky-hero { min-height: 560px; padding: 0; cursor: crosshair; isolation: isolate; }
+.sky-hero { display: flex; min-height: 560px; padding: 0; cursor: crosshair; isolation: isolate; }
 /* where the planet sits in this card, as fractions: x, y, then the radius as a share of the height and of the width */
-.sky-hero canvas.ascii-sky { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .7; --planet: .86 .3 .42 .5; --sky-drift: 0; }
+.sky-hero canvas.ascii-sky { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .84; --planet: .86 .3 .42 .5; --sky-drift: 0; }
 :root[data-theme="dark"] .sky-hero canvas.ascii-sky { opacity: 1; }
 .sky-hero::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
@@ -208,7 +198,7 @@ p { text-wrap: pretty; }
 /* the name and the actions sit at the foot; the rest of the card stays the sky's, so a click there
    still sends it into warp */
 .hero-copy {
-  position: absolute; z-index: 1; inset: 44px 48px 48px; display: flex; flex-direction: column; justify-content: flex-end; pointer-events: none;
+  position: relative; z-index: 1; flex: 1; min-width: 0; padding: 44px 48px 48px; display: flex; flex-direction: column; justify-content: flex-end; pointer-events: none;
 }
 .hero-copy > * { pointer-events: auto; cursor: auto; }
 .hero-name { font: 600 clamp(52px, 5.8vw, 80px)/1.05 var(--display); letter-spacing: -.015em; white-space: nowrap; }
@@ -237,13 +227,19 @@ p { text-wrap: pretty; }
 /* ------------------------------------------------------------------ open source */
 .feature, .nemo { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; padding: 48px; }
 .feature-copy, .nemo-copy, .nemo-work { display: flex; flex-direction: column; }
+.feature { grid-template-areas: "intro visual" "links visual"; grid-template-rows: 1.35fr 1fr; row-gap: 20px; }
+.feature-copy { grid-area: intro; align-self: end; }
+.feature > .gallery { grid-area: visual; }
+.feature > .card-actions { grid-area: links; align-self: start; margin: 0; padding: 0; gap: 10px 14px; }
+.repo-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--signal-text); font-size: 15px; }
+.repo-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.repo-link .oss-stars { color: var(--muted); gap: 3px; font-variant-numeric: tabular-nums; }
 .nemo-work .ticks { margin-top: 0; }
 .feature h3 { font-size: 40px; line-height: 1.1; letter-spacing: 0; }
-/* the stars: the count large in ink */
-.stat { display: flex; align-items: baseline; gap: 10px; margin-top: 22px; }
+.stat { display: flex; align-items: baseline; gap: 5px; margin-top: 16px; color: var(--muted); }
 .oss-stars { display: inline-flex; align-items: baseline; gap: 6px; }
 .oss-star { display: none; }
-.stat .num { color: var(--ink); font: 600 40px/1 var(--display); letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.stat .num { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .stat .unit { color: var(--muted); font-size: 14px; }
 .ticks { margin-top: 18px; }
 .ticks li { position: relative; padding: 11px 0; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.45; letter-spacing: -.012em; }
@@ -254,9 +250,8 @@ p { text-wrap: pretty; }
 .slides { display: grid; flex: 1; }
 .slide { grid-area: 1 / 1; display: flex; flex-direction: column; opacity: 0; visibility: hidden; transition: opacity .6s ease, visibility 0s .6s; }
 .slide.is-active { opacity: 1; visibility: visible; transition: opacity .6s ease, visibility 0s; }
-.slide-img { flex: 1; display: grid; place-items: center; min-height: 340px; padding: 28px; overflow: hidden; border-radius: 20px; background: var(--fig-bg); }
-.slide-img img { width: 100%; max-height: 360px; object-fit: contain; transition: transform .7s var(--ease); }
-.slide:hover .slide-img img { transform: scale(1.035); }
+.slide-img { flex: 1; display: grid; place-items: center; min-height: 280px; padding: 16px; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: var(--fig-bg); }
+.slide-img img { width: 100%; max-height: 360px; object-fit: contain; }
 .slide:focus-visible { outline: none; }
 .slide:focus-visible .slide-img { outline: 2px solid var(--signal-text); outline-offset: 2px; }
 .slide-cap { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 12px; font-size: 15px; }
@@ -309,6 +304,7 @@ p { text-wrap: pretty; }
 }
 .rv-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
 .rv-range:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+.reveal:has(.rv-range:focus-visible) .rv-grip { outline: 2px solid var(--fill); outline-offset: 3px; }
 /* chips over the photo: frosted, round, white text */
 .rv-hint, .panorama-open-button, .photo figcaption {
   position: absolute; z-index: 3; display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: 980px;
@@ -382,21 +378,6 @@ p { text-wrap: pretty; }
 }
 .onepage-footer a:hover { color: var(--ink); }
 
-/* ------------------------------------------------------------------ arrival */
-/* as a section comes on screen its title and cards rise into place, one after another (portfolio.js adds the classes) */
-.tx-reveal .compact-section > * { opacity: 0; transform: translateY(32px); }
-.tx-reveal .compact-section.is-in > * { opacity: 1; transform: none; transition: opacity .7s ease, transform 1s var(--ease); }
-.tx-reveal .compact-section.is-in > :nth-child(2) { transition-delay: .07s; }
-.tx-reveal .compact-section.is-in > :nth-child(3) { transition-delay: .14s; }
-.tx-reveal .compact-section.is-in > :nth-child(4) { transition-delay: .21s; }
-.tx-reveal .compact-section.is-in > :nth-child(5) { transition-delay: .28s; }
-/* the sky card settles in once on load */
-@media (prefers-reduced-motion: no-preference) {
-  .hero > .card { animation: settle 1s var(--ease) both; }
-  .hero > .card + .card { animation-delay: .08s; }
-}
-@keyframes settle { from { opacity: 0; transform: translateY(18px) scale(.985); } to { opacity: 1; transform: none; } }
-
 /* ------------------------------------------------------------------ panorama dialog */
 .panorama-dialog {
   width: min(96vw, 1500px); height: min(92vh, 920px); max-width: none; max-height: none; margin: auto; padding: 0; overflow: hidden;
@@ -432,7 +413,7 @@ body.panorama-open { overflow: hidden; }
 /* ------------------------------------------------------------------ smaller screens */
 @media (max-width: 900px) {
   .feature, .nemo { grid-template-columns: 1fr; gap: 28px; padding: 40px; }
-  .feature-copy .card-actions { margin-top: 0; }
+  .feature { grid-template-areas: "intro" "visual" "links"; grid-template-rows: auto; }
   .span-4, .span-8 { grid-column: 1 / -1; }
   .hero .sky-hero { grid-column: span 8; }
   .hero-side { grid-column: span 4; }
@@ -457,10 +438,10 @@ body.panorama-open { overflow: hidden; }
   .theme-toggle { width: 40px; height: 40px; }
   .bar-cta { height: 34px; }
 
-  .sky-hero { min-height: 580px; }
+  .hero .sky-hero { min-height: clamp(440px, 62svh, 540px); padding: 0; }
   .sky-hero canvas.ascii-sky { --planet: .78 .24 .2 .5; }
   .sky-hero::after { background: linear-gradient(to top, color-mix(in srgb, var(--card) 96%, transparent) 42%, transparent 78%); }
-  .hero-copy { inset: 22px 22px 24px; justify-content: flex-end; }
+  .hero-copy { padding: clamp(116px, 19svh, 170px) 22px 20px; }
   .hero-name { font-size: clamp(44px, 12.5vw, 60px); }
   .hero-line { font-size: 18px; }
   .hero-actions { margin-top: 22px; }
@@ -475,10 +456,16 @@ body.panorama-open { overflow: hidden; }
   .sec-head .more, .card-actions .more, .after-hours-footer .more, .onepage-footer a { display: inline-flex; align-items: center; min-height: 44px; }
   .card h3 { font-size: 22px; }
   .feature h3 { font-size: 32px; }
-  .slide-img { min-height: 200px; padding: 14px; }
+  .slide-img { min-height: 0; aspect-ratio: 1.65; padding: 8px; }
+  .gallery-nav { margin-top: 12px; gap: 6px; }
+  .dots { padding: 0 6px; }
+  .dot { width: 25px; }
+  .dot[aria-current] { width: 34px; }
+  .dot[aria-current] i { width: 26px; }
   .pub { grid-template-columns: 1fr; gap: 6px; padding: 20px 0; }
   .photo { min-height: 300px; }
   .rv-hint { display: none; }
+  .card.after-hours { padding: 0; }
   .after-hours-screen { min-height: 380px; }
   .after-hours-invitation { left: 24px; right: 24px; }
   .after-hours-footer { padding: 8px 24px 12px; }
@@ -498,8 +485,7 @@ body.panorama-open { overflow: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .tx-reveal .compact-section > * { opacity: 1; transform: none; transition: none; }
-  .slide, .slide-img img, .btn { transition: none; }
+  .slide, .btn { transition: none; }
   .dot[aria-current] i::after { animation: none; }
   .after-hours.is-playing .ah-live { animation: none; }
 }

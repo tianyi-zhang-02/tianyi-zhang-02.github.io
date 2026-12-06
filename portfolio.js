@@ -76,25 +76,6 @@
   scheduleUpdate();
 })();
 
-(() => {
-  const root = document.documentElement;
-  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const sections = document.querySelectorAll('.portfolio-refined .compact-section');
-  if (calm || !('IntersectionObserver' in window) || !sections.length) return;
-  root.classList.add('tx-reveal');
-  const observer = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      entry.target.classList.add('is-in');
-      observer.unobserve(entry.target);
-    }
-  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.06 });
-  sections.forEach(section => {
-    if (section.getBoundingClientRect().top < window.innerHeight) section.classList.add('is-in');
-    observer.observe(section);
-  });
-})();
-
 // Copy the email address in the invitation chapter; the button appears only where the clipboard works.
 (() => {
   const button = document.querySelector('.copy-email');
