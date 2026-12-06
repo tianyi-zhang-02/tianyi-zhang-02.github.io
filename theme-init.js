@@ -7,6 +7,10 @@
     }
   } catch (error) {}
 
+  // A page opens at its sky card, where the bar keeps its Email button folded away; ascii-page.js
+  // takes this off once the card has scrolled out. Set before the first paint so the button never flashes.
+  if ('IntersectionObserver' in window) root.classList.add('at-hero');
+
   // The page's colours follow the visitor's clock and season, set here before the first paint so
   // nothing flashes: the sky's colour (also the page's in the dark theme) and the season's gas
   // colours, which tint the glows behind the page. ascii-sky.js reads the same clock from

@@ -67,7 +67,7 @@
     colours.dim = cs.getPropertyValue('--dim').trim() || '#7b766d';
     colours.muted = cs.getPropertyValue('--muted').trim() || '#aaa498';
     colours.ink = cs.getPropertyValue('--ink').trim() || '#f1ede5';
-    colours.signal = cs.getPropertyValue('--signal').trim() || '#df5a35';
+    colours.signal = cs.getPropertyValue('--signal').trim() || '#0071e3';
   }
 
   function resize() {

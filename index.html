@@ -19,8 +19,8 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; frame-src https://open.spotify.com; connect-src https://api.github.com; font-src 'self'; worker-src 'none'; upgrade-insecure-requests">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='19' cy='17' r='9' fill='%23b8c6e4'/%3E%3Cellipse cx='19' cy='17' rx='15' ry='4' fill='none' stroke='%23d8c49c' stroke-width='1.6' transform='rotate(-18 19 17)'/%3E%3Ccircle cx='5' cy='6' r='1.6' fill='%23ff9446'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="site.css?v=41">
-<script src="theme-init.js?v=4"></script>
+<link rel="stylesheet" href="site.css?v=47">
+<script src="theme-init.js?v=5"></script>
 </head>
 <body class="portfolio-refined">
 
@@ -48,31 +48,33 @@
 
 <main class="page">
 
-  <!-- who: a card of night sky with the name, and the portrait beside it -->
+  <!-- who: a card of night sky with the name; beside it the two schools and the portrait -->
   <section class="grid hero" aria-label="Introduction">
-    <div class="card sky-hero span-8" id="profile">
+    <div class="card sky-hero" id="profile">
       <canvas class="ascii-sky" aria-hidden="true"></canvas>
       <div class="hero-copy">
-        <ul class="schools" aria-label="Education">
-          <li><img src="images/gatech.ico" alt=""><strong>Georgia Tech</strong><span>M.S. Computer Science, 2025–2027</span></li>
-          <li><img src="images/emory.svg" alt=""><strong>Emory</strong><span>B.S. Data Science, 2021–2025</span></li>
-        </ul>
         <div class="hero-main">
         <h1 class="hero-name">Tianyi Zhang</h1>
         <p class="hero-line">Representation learning, LLM post-training, and model &amp; agent evaluation. <strong>Particularly how models learn from sparse or noisy feedback.</strong></p>
         <div class="hero-actions">
           <a class="btn btn-fill" href="mailto:zhangtianyi975@gmail.com">Email me</a>
           <a class="btn btn-line" href="resume/Tianyi_Zhang_Resume_EN.pdf" target="_blank" rel="noopener">Resume</a>
+          <nav class="hero-links" aria-label="Elsewhere">
+            <a href="https://scholar.google.com/citations?hl=en&amp;view_op=list_works&amp;user=46rbYk0AAAAJ">Scholar</a>
+            <a href="https://github.com/tianyi-zhang-02">GitHub</a>
+            <a href="https://www.linkedin.com/in/tianyi-zhang2002/">LinkedIn</a>
+          </nav>
         </div>
         </div>
-        <nav class="hero-links" aria-label="Elsewhere">
-          <a href="https://scholar.google.com/citations?hl=en&amp;view_op=list_works&amp;user=46rbYk0AAAAJ">Scholar</a>
-          <a href="https://github.com/tianyi-zhang-02">GitHub</a>
-          <a href="https://www.linkedin.com/in/tianyi-zhang2002/">LinkedIn</a>
-        </nav>
       </div>
     </div>
-    <figure class="card portrait span-4"><img src="images/tianyi-zhang.jpg" alt="Portrait of Tianyi Zhang" width="1111" height="1200" decoding="async"></figure>
+    <div class="hero-side">
+      <ul class="card schools" aria-label="Education">
+        <li><img src="images/gatech.ico" alt=""><strong>Georgia Tech</strong><span>M.S. Computer Science</span><span>2025–2027</span></li>
+        <li><img src="images/emory.svg" alt=""><strong>Emory</strong><span>B.S. Data Science</span><span>2021–2025</span></li>
+      </ul>
+      <figure class="card portrait"><img src="images/tianyi-zhang.jpg" alt="Portrait of Tianyi Zhang" width="1111" height="1200" decoding="async"></figure>
+    </div>
   </section>
 
   <!-- experience: one card per place -->
@@ -104,124 +106,122 @@
     </article>
   </section>
 
-  <!-- the work: a grey band with white cards -->
-  <div class="band">
-    <section class="grid compact-section" id="work" aria-labelledby="open-source-title">
-      <header class="sec-head span-12">
-        <h2 class="section-title" id="open-source-title">Open source</h2>
-        <a class="more" href="https://github.com/tianyi-zhang-02">GitHub</a>
-      </header>
+  <!-- the work: two cards, then the papers as ruled rows -->
+  <section class="grid compact-section" id="work" aria-labelledby="open-source-title">
+    <header class="sec-head span-12">
+      <h2 class="section-title" id="open-source-title">Open source</h2>
+      <a class="more" href="https://github.com/tianyi-zhang-02">GitHub</a>
+    </header>
 
-      <article class="card feature span-12" id="notes" aria-labelledby="notes-title" data-github-repo="tianyi-zhang-02/cooking-agi">
-        <div class="feature-copy">
-          <div class="card-top"><img class="logo" src="images/notes.svg" alt=""><span class="when"><span class="live" aria-hidden="true"></span>Jul 2026 – Present</span></div>
-          <h3 id="notes-title"><a href="https://tianyi-zhang-02.github.io/cooking-agi/index.en.html">Cooking AGI</a></h3>
-          <p class="role">Creator &amp; maintainer</p>
-          <p class="detail">Open ML and LLM notes in English and Chinese, with interactive diagrams, coding exercises and interview study plans.</p>
-          <p class="stat"><span class="oss-stars" role="img" aria-label="36 GitHub stars" title="GitHub stars"><span class="oss-star" aria-hidden="true">★</span><span class="num" data-github-star-count>36</span></span><span class="unit" aria-hidden="true">GitHub stars</span></p>
-          <div class="card-actions">
-            <a class="btn btn-fill btn-sm" href="https://tianyi-zhang-02.github.io/cooking-agi/index.en.html">Read in English</a>
-            <a class="btn btn-line btn-sm" href="https://tianyi-zhang-02.github.io/cooking-agi/index.zh.html" lang="zh-Hans">中文</a>
-            <a class="more" href="https://github.com/tianyi-zhang-02/cooking-agi">GitHub</a>
-          </div>
-        </div>
-
-        <div class="gallery" data-gallery role="group" aria-roledescription="carousel" aria-label="Figures from the notes">
-          <div class="slides">
-            <a class="slide is-active" href="https://tianyi-zhang-02.github.io/cooking-agi/00-foundations/transformer-lab.en.html#tx-attention">
-              <span class="slide-img"><img class="t-light" src="images/notes/attention-light.webp" alt="" decoding="async"><img class="t-dark" src="images/notes/attention-dark.webp" alt="" loading="lazy" decoding="async"></span>
-              <span class="slide-cap"><span class="slide-name">Attention, row by row</span><span class="slide-meta">Transformer</span></span>
-            </a>
-            <a class="slide" href="https://tianyi-zhang-02.github.io/cooking-agi/12-infra/performance.en.html#step-roofline">
-              <span class="slide-img"><img class="t-light" src="images/notes/roofline-light.webp" alt="" loading="lazy" decoding="async"><img class="t-dark" src="images/notes/roofline-dark.webp" alt="" loading="lazy" decoding="async"></span>
-              <span class="slide-cap"><span class="slide-name">Where the roofline bends</span><span class="slide-meta">Hardware</span></span>
-            </a>
-            <a class="slide" href="https://tianyi-zhang-02.github.io/cooking-agi/04-search/hybrid-and-reranking.en.html#step-rrf">
-              <span class="slide-img"><img class="t-light" src="images/notes/rrf-light.webp" alt="" loading="lazy" decoding="async"><img class="t-dark" src="images/notes/rrf-dark.webp" alt="" loading="lazy" decoding="async"></span>
-              <span class="slide-cap"><span class="slide-name">Fusing two rankings</span><span class="slide-meta">Search</span></span>
-            </a>
-            <a class="slide" href="https://tianyi-zhang-02.github.io/cooking-agi/12-infra/cuda.en.html#step-tiling-reads">
-              <span class="slide-img"><img class="t-light" src="images/notes/tiling-light.webp" alt="" loading="lazy" decoding="async"><img class="t-dark" src="images/notes/tiling-dark.webp" alt="" loading="lazy" decoding="async"></span>
-              <span class="slide-cap"><span class="slide-name">Fewer reads with tiling</span><span class="slide-meta">CUDA</span></span>
-            </a>
-            <a class="slide" href="https://tianyi-zhang-02.github.io/cooking-agi/10-agents/index.en.html#tx-agent-maze">
-              <span class="slide-img"><img class="t-light" src="images/notes/maze-light.webp" alt="" loading="lazy" decoding="async"><img class="t-dark" src="images/notes/maze-dark.webp" alt="" loading="lazy" decoding="async"></span>
-              <span class="slide-cap"><span class="slide-name">An agent in a maze</span><span class="slide-meta">Agents</span></span>
-            </a>
-            <a class="slide" href="https://tianyi-zhang-02.github.io/cooking-agi/00-foundations/moe/index.en.html#tx-moe">
-              <span class="slide-img"><img class="t-light" src="images/notes/moe-light.webp" alt="" loading="lazy" decoding="async"><img class="t-dark" src="images/notes/moe-dark.webp" alt="" loading="lazy" decoding="async"></span>
-              <span class="slide-cap"><span class="slide-name">A router picks two experts</span><span class="slide-meta">MoE</span></span>
-            </a>
-          </div>
-          <div class="gallery-nav" hidden>
-            <div class="dots">
-              <button class="dot" type="button" aria-label="Show: Attention, row by row" aria-current="true"><i></i></button>
-              <button class="dot" type="button" aria-label="Show: Where the roofline bends"><i></i></button>
-              <button class="dot" type="button" aria-label="Show: Fusing two rankings"><i></i></button>
-              <button class="dot" type="button" aria-label="Show: Fewer reads with tiling"><i></i></button>
-              <button class="dot" type="button" aria-label="Show: An agent in a maze"><i></i></button>
-              <button class="dot" type="button" aria-label="Show: A router picks two experts"><i></i></button>
-            </div>
-            <button class="gallery-pause" type="button" aria-label="Pause the figures">
-              <svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="2.6" height="10" rx="1"/><rect x="9.4" y="3" width="2.6" height="10" rx="1"/></svg>
-              <svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6a.6.6 0 0 0 .9.5l7.6-4.8a.6.6 0 0 0 0-1L5.9 2.7a.6.6 0 0 0-.9.5Z"/></svg>
-            </button>
-          </div>
-        </div>
-      </article>
-
-      <article class="card nemo span-12" aria-labelledby="nemo-title" data-github-repo="NVIDIA-NeMo/RL">
-        <div class="nemo-copy">
-        <div class="card-top"><img class="logo" src="images/nvidia.ico" alt=""><span class="when">Jul – Oct 2026</span></div>
-        <h3 id="nemo-title"><a href="https://github.com/NVIDIA-NeMo/RL">NVIDIA NeMo RL</a></h3>
-        <p class="role">Contributor</p>
-        <p class="detail">NVIDIA’s framework for LLM post-training and RL; my work is on training efficiency and correctness.</p>
-        <p class="stat"><span class="oss-stars" role="img" aria-label="2,166 GitHub stars" title="Repository stars"><span class="oss-star" aria-hidden="true">★</span><span class="num" data-github-star-count>2.2k</span></span><span class="unit" aria-hidden="true">GitHub stars</span></p>
-        </div>
-        <div class="nemo-work">
-        <ul class="ticks">
-          <li>Cut unneeded compute and communication in log-prob and top-k distillation.</li>
-          <li>Worked on multi-reward GDPO in the async training pipeline.</li>
-          <li>Worked on streamed PPO minibatches to lower memory use.</li>
-        </ul>
+    <article class="card feature span-12" id="notes" aria-labelledby="notes-title" data-github-repo="tianyi-zhang-02/cooking-agi">
+      <div class="feature-copy">
+        <div class="card-top"><img class="logo" src="images/notes.svg" alt=""><span class="when"><span class="live" aria-hidden="true"></span>Jul 2026 – Present</span></div>
+        <h3 id="notes-title"><a href="https://tianyi-zhang-02.github.io/cooking-agi/index.en.html">Cooking AGI</a></h3>
+        <p class="role">Creator &amp; maintainer</p>
+        <p class="detail">Open ML and LLM notes in English and Chinese, with interactive diagrams, coding exercises and interview study plans.</p>
+        <p class="stat"><span class="oss-stars" role="img" aria-label="36 GitHub stars" title="GitHub stars"><span class="oss-star" aria-hidden="true">★</span><span class="num" data-github-star-count>36</span></span><span class="unit" aria-hidden="true">GitHub stars</span></p>
         <div class="card-actions">
-          <a class="more" href="https://github.com/NVIDIA-NeMo/RL/pulls?q=is:pr+is:merged+author:tianyi-zhang-02">Merged PRs</a>
-          <a class="more" href="https://github.com/NVIDIA-NeMo/RL/pulls?q=is:pr+is:open+author:tianyi-zhang-02">Open PRs</a>
+          <a class="btn btn-fill btn-sm" href="https://tianyi-zhang-02.github.io/cooking-agi/index.en.html">Read in English</a>
+          <a class="btn btn-line btn-sm" href="https://tianyi-zhang-02.github.io/cooking-agi/index.zh.html" lang="zh-Hans">中文</a>
+          <a class="more" href="https://github.com/tianyi-zhang-02/cooking-agi">GitHub</a>
         </div>
-        </div>
-      </article>
-    </section>
+      </div>
 
-    <section class="grid compact-section" id="publications" aria-labelledby="publications-title">
-      <header class="sec-head span-12">
-        <h2 class="section-title" id="publications-title">Publications</h2>
-        <a class="more" href="https://scholar.google.com/citations?hl=en&amp;view_op=list_works&amp;user=46rbYk0AAAAJ">Google Scholar</a>
-      </header>
-      <ol class="card pubs span-12">
-        <li class="pub">
-          <p class="pub-venue"><span class="pub-conf">ICML</span> 2026</p>
-          <div>
-            <h3><a href="https://openreview.net/pdf?id=2Exmr1eIKZ">AgentSuite: Toward More Reliable Agent Evaluation with a Component-Based Benchmark Auditing Pipeline</a></h3>
-            <p class="publication-authors">H. Suh*, S. Lee*, B. Ji*, R. Khare, B. Khan, H. Kim, <strong>T. Zhang</strong>, V. K. Srinivasan, P. Belcak, S. Diao, P. Molchanov, Y. C. Lin, Z. Dong</p>
+      <div class="gallery" data-gallery role="group" aria-roledescription="carousel" aria-label="Figures from the notes">
+        <div class="slides">
+          <a class="slide is-active" href="https://tianyi-zhang-02.github.io/cooking-agi/00-foundations/transformer-lab.en.html#tx-attention">
+            <span class="slide-img"><img class="t-light" src="images/notes/attention-light.webp" alt="" decoding="async"><img class="t-dark" src="images/notes/attention-dark.webp" alt="" loading="lazy" decoding="async"></span>
+            <span class="slide-cap"><span class="slide-name">Attention, row by row</span><span class="slide-meta">Transformer</span></span>
+          </a>
+          <a class="slide" href="https://tianyi-zhang-02.github.io/cooking-agi/12-infra/performance.en.html#step-roofline">
+            <span class="slide-img"><img class="t-light" src="images/notes/roofline-light.webp" alt="" loading="lazy" decoding="async"><img class="t-dark" src="images/notes/roofline-dark.webp" alt="" loading="lazy" decoding="async"></span>
+            <span class="slide-cap"><span class="slide-name">Where the roofline bends</span><span class="slide-meta">Hardware</span></span>
+          </a>
+          <a class="slide" href="https://tianyi-zhang-02.github.io/cooking-agi/04-search/hybrid-and-reranking.en.html#step-rrf">
+            <span class="slide-img"><img class="t-light" src="images/notes/rrf-light.webp" alt="" loading="lazy" decoding="async"><img class="t-dark" src="images/notes/rrf-dark.webp" alt="" loading="lazy" decoding="async"></span>
+            <span class="slide-cap"><span class="slide-name">Fusing two rankings</span><span class="slide-meta">Search</span></span>
+          </a>
+          <a class="slide" href="https://tianyi-zhang-02.github.io/cooking-agi/12-infra/cuda.en.html#step-tiling-reads">
+            <span class="slide-img"><img class="t-light" src="images/notes/tiling-light.webp" alt="" loading="lazy" decoding="async"><img class="t-dark" src="images/notes/tiling-dark.webp" alt="" loading="lazy" decoding="async"></span>
+            <span class="slide-cap"><span class="slide-name">Fewer reads with tiling</span><span class="slide-meta">CUDA</span></span>
+          </a>
+          <a class="slide" href="https://tianyi-zhang-02.github.io/cooking-agi/10-agents/index.en.html#tx-agent-maze">
+            <span class="slide-img"><img class="t-light" src="images/notes/maze-light.webp" alt="" loading="lazy" decoding="async"><img class="t-dark" src="images/notes/maze-dark.webp" alt="" loading="lazy" decoding="async"></span>
+            <span class="slide-cap"><span class="slide-name">An agent in a maze</span><span class="slide-meta">Agents</span></span>
+          </a>
+          <a class="slide" href="https://tianyi-zhang-02.github.io/cooking-agi/00-foundations/moe/index.en.html#tx-moe">
+            <span class="slide-img"><img class="t-light" src="images/notes/moe-light.webp" alt="" loading="lazy" decoding="async"><img class="t-dark" src="images/notes/moe-dark.webp" alt="" loading="lazy" decoding="async"></span>
+            <span class="slide-cap"><span class="slide-name">A router picks two experts</span><span class="slide-meta">MoE</span></span>
+          </a>
+        </div>
+        <div class="gallery-nav" hidden>
+          <div class="dots">
+            <button class="dot" type="button" aria-label="Show: Attention, row by row" aria-current="true"><i></i></button>
+            <button class="dot" type="button" aria-label="Show: Where the roofline bends"><i></i></button>
+            <button class="dot" type="button" aria-label="Show: Fusing two rankings"><i></i></button>
+            <button class="dot" type="button" aria-label="Show: Fewer reads with tiling"><i></i></button>
+            <button class="dot" type="button" aria-label="Show: An agent in a maze"><i></i></button>
+            <button class="dot" type="button" aria-label="Show: A router picks two experts"><i></i></button>
           </div>
-        </li>
-        <li class="pub">
-          <p class="pub-venue"><span class="pub-conf">AIME</span> 2025</p>
-          <div>
-            <h3><a href="https://link.springer.com/chapter/10.1007/978-3-031-95841-0_81">Causal Brain Connectivity: Integrating Granger Directed Graphs in fMRI Analysis</a></h3>
-            <p class="publication-authors"><strong>T. Zhang</strong>, K. Han, J. Nie, C. You, S. van Rooij, J. Stevens, B. Dunlop, C. Gillespie, C. Yang</p>
-          </div>
-        </li>
-        <li class="pub">
-          <p class="pub-venue"><span class="pub-conf">IEEE EMBC</span> 2025 <span class="pub-accent">Oral</span></p>
-          <div>
-            <h3><a href="https://www.cs.emory.edu/~jyang71/files/bnst.pdf">Brain Network State Transformer: Leveraging State Functional Connectivity</a></h3>
-            <p class="publication-authors">J. Nie, K. Han, <strong>T. Zhang</strong>, C. You, S. van Rooij, J. Stevens, B. Dunlop, C. Gillespie, C. Yang</p>
-          </div>
-        </li>
-      </ol>
-    </section>
-  </div>
+          <button class="gallery-pause" type="button" aria-label="Pause the figures">
+            <svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="2.6" height="10" rx="1"/><rect x="9.4" y="3" width="2.6" height="10" rx="1"/></svg>
+            <svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6a.6.6 0 0 0 .9.5l7.6-4.8a.6.6 0 0 0 0-1L5.9 2.7a.6.6 0 0 0-.9.5Z"/></svg>
+          </button>
+        </div>
+      </div>
+    </article>
+
+    <article class="card nemo span-12" aria-labelledby="nemo-title" data-github-repo="NVIDIA-NeMo/RL">
+      <div class="nemo-copy">
+      <div class="card-top"><img class="logo" src="images/nvidia.ico" alt=""><span class="when">Jul – Oct 2026</span></div>
+      <h3 id="nemo-title"><a href="https://github.com/NVIDIA-NeMo/RL">NVIDIA NeMo RL</a></h3>
+      <p class="role">Contributor</p>
+      <p class="detail">NVIDIA’s framework for LLM post-training and RL; my work is on training efficiency and correctness.</p>
+      <p class="stat"><span class="oss-stars" role="img" aria-label="2,166 GitHub stars" title="Repository stars"><span class="oss-star" aria-hidden="true">★</span><span class="num" data-github-star-count>2.2k</span></span><span class="unit" aria-hidden="true">GitHub stars</span></p>
+      </div>
+      <div class="nemo-work">
+      <ul class="ticks">
+        <li>Cut unneeded compute and communication in log-prob and top-k distillation.</li>
+        <li>Worked on multi-reward GDPO in the async training pipeline.</li>
+        <li>Worked on streamed PPO minibatches to lower memory use.</li>
+      </ul>
+      <div class="card-actions">
+        <a class="more" href="https://github.com/NVIDIA-NeMo/RL/pulls?q=is:pr+is:merged+author:tianyi-zhang-02">Merged PRs</a>
+        <a class="more" href="https://github.com/NVIDIA-NeMo/RL/pulls?q=is:pr+is:open+author:tianyi-zhang-02">Open PRs</a>
+      </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="grid compact-section" id="publications" aria-labelledby="publications-title">
+    <header class="sec-head span-12">
+      <h2 class="section-title" id="publications-title">Publications</h2>
+      <a class="more" href="https://scholar.google.com/citations?hl=en&amp;view_op=list_works&amp;user=46rbYk0AAAAJ">Google Scholar</a>
+    </header>
+    <ol class="pubs">
+      <li class="pub">
+        <p class="pub-venue"><span class="pub-conf">ICML</span> 2026</p>
+        <div>
+          <h3><a href="https://openreview.net/pdf?id=2Exmr1eIKZ">AgentSuite: Toward More Reliable Agent Evaluation with a Component-Based Benchmark Auditing Pipeline</a></h3>
+          <p class="publication-authors">H. Suh*, S. Lee*, B. Ji*, R. Khare, B. Khan, H. Kim, <strong>T. Zhang</strong>, V. K. Srinivasan, P. Belcak, S. Diao, P. Molchanov, Y. C. Lin, Z. Dong</p>
+        </div>
+      </li>
+      <li class="pub">
+        <p class="pub-venue"><span class="pub-conf">AIME</span> 2025</p>
+        <div>
+          <h3><a href="https://link.springer.com/chapter/10.1007/978-3-031-95841-0_81">Causal Brain Connectivity: Integrating Granger Directed Graphs in fMRI Analysis</a></h3>
+          <p class="publication-authors"><strong>T. Zhang</strong>, K. Han, J. Nie, C. You, S. van Rooij, J. Stevens, B. Dunlop, C. Gillespie, C. Yang</p>
+        </div>
+      </li>
+      <li class="pub">
+        <p class="pub-venue"><span class="pub-conf">IEEE EMBC</span> 2025 <span class="pub-accent">Oral</span></p>
+        <div>
+          <h3><a href="https://www.cs.emory.edu/~jyang71/files/bnst.pdf">Brain Network State Transformer: Leveraging State Functional Connectivity</a></h3>
+          <p class="publication-authors">J. Nie, K. Han, <strong>T. Zhang</strong>, C. You, S. van Rooij, J. Stevens, B. Dunlop, C. Gillespie, C. Yang</p>
+        </div>
+      </li>
+    </ol>
+  </section>
 
   <!-- away from work: the mountain and the song, side by side -->
   <section class="grid compact-section" id="personal" aria-labelledby="personal-title">
@@ -305,8 +305,8 @@
 
 <script src="script.js?v=51"></script>
 <script defer src="ascii-sky.js?v=6"></script>
-<script defer src="ascii-page.js?v=2"></script>
-<script defer src="after-hours.js?v=3"></script>
+<script defer src="ascii-page.js?v=3"></script>
+<script defer src="after-hours.js?v=4"></script>
 <script defer src="portfolio.js?v=10"></script>
 </body>
 </html>

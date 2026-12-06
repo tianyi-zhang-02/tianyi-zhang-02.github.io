@@ -1,5 +1,5 @@
-/* The page below the sky: the top bar takes on the page's colours, and shows the name, once the sky
-   has scrolled away. Nothing here runs per frame, so scrolling costs nothing. */
+/* While the sky card is on screen the page is "at-hero": the bar keeps its Email button folded away,
+   since the card's own Email me sits right below. Nothing here runs per frame. */
 (function () {
   'use strict';
   var root = document.documentElement;
@@ -7,7 +7,7 @@
   /* ---- the bar: transparent over the sky, the page's colours below it ------------------------ */
   var hero = document.querySelector('.sky-hero');
   if (hero && 'IntersectionObserver' in window) {
-    new IntersectionObserver(function (e) { root.classList.toggle('past-hero', !e[0].isIntersecting); },
+    new IntersectionObserver(function (e) { root.classList.toggle('at-hero', e[0].isIntersecting); },
       { rootMargin: '-60px 0px 0px 0px' }).observe(hero);
-  } else root.classList.add('past-hero');
+  }
 })();
