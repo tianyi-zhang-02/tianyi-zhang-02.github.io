@@ -440,7 +440,7 @@ body.panorama-open { overflow: hidden; }
   .photo-credit p { margin-top: 10px; text-align: left; font-size: 13px; }
   .photo-credit p span { display: inline; }
   .photo-credit p span::after { content: " · "; }
-  .photo-stage { margin-inline: calc(0px - var(--gutter)); aspect-ratio: 1.52; }
+  .photo-stage { margin-inline: calc(0px - var(--gutter)); aspect-ratio: 2 / 1; }
   .photo-tools { justify-content: space-between; gap: 0 12px; padding: 4px 0; }
   .record-row { grid-template-columns: auto 1fr auto; gap: 12px; }
   .record-disc { width: 43px; }
