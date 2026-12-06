@@ -9,7 +9,6 @@
   if (!section) return;
 
   var screen = section.querySelector('.after-hours-screen');
-  var invitation = section.querySelector('.after-hours-invitation');
   var canvas = section.querySelector('.ah-field');
   var slot = section.querySelector('.ah-player');
   var playButton = section.querySelector('.after-hours-play');
@@ -79,14 +78,13 @@
     ctx.font = '500 12px ui-monospace, "SF Mono", Menlo, Consolas, monospace';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     cols = Math.floor(W / CW); rows = Math.floor(H / CH);
-    measure();
+    room = H / CH;
   }
-  function measure() { room = Math.max(4, (invitation.offsetTop - 12) / CH); }
 
   function setPlaying(on) {
     playing = on;
     energyGoal = on ? 1 : 0.55;
-    resize();                                   // the card grows to hold the player, so the wave keeps its room
+    if (!ctx) return;
     draw((performance.now() - start) / 1000);
   }
 
@@ -112,7 +110,7 @@
 
   function draw(t) {
     ctx.clearRect(0, 0, W, H);
-    var mid = room * 0.5, span = room * 0.46;   // the wave keeps to the space above the words, whatever their height
+    var mid = (room - 1) * 0.5, span = room * 0.46;
     for (var c = 0; c < cols; c++) {
       var extra = lift(c, t);
       var half = Math.min(1.25, height(c, t) + extra) * span;

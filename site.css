@@ -4,7 +4,7 @@
    what matters and grey for the rest, and one blue for the actions. The first card is a sky
    drawn in characters by ascii-sky.js, in ink on the light theme and lit on the dark one.
    Light is the default; the toggle pins the dark theme, black with dark-grey cards.
-   Hooks used by the scripts are kept: .sky-hero/.hero-copy, .reveal/.rv-*, .panorama-*, [data-github-*],
+   Hooks used by the scripts are kept: .sky-hero/.hero-copy, .panorama-*, [data-github-*],
    [data-gallery], .after-hours-*, .section-nav/.sections-toggle/.mobile-shortcut, .copy-email. */
 
 /* ------------------------------------------------------------------ tokens */
@@ -293,67 +293,40 @@ p { text-wrap: pretty; }
 .publication-authors strong { color: var(--ink); font-weight: 600; white-space: nowrap; }
 
 /* ------------------------------------------------------------------ personal: the photo */
-.photo { min-height: 460px; padding: 0; background: #000; }
-.reveal { --pos: 0%; position: absolute; inset: 0; overflow: hidden; touch-action: pan-y; }
-.rv-media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.rv-photo { clip-path: inset(0 0 0 var(--pos)); }
-.rv-handle { position: absolute; top: 0; bottom: 0; left: clamp(19px, var(--pos), calc(100% - 19px)); width: 2px; background: #fff; transform: translateX(-1px); pointer-events: none; }
-.rv-grip {
-  position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%;
-  background: #fff; box-shadow: 0 2px 12px rgba(0, 0, 0, .3); transform: translate(-50%, -50%); color: #1d1d1f; font: 600 15px/1 var(--sans);
-}
-.rv-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
-.rv-range:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
-.reveal:has(.rv-range:focus-visible) .rv-grip { outline: 2px solid var(--fill); outline-offset: 3px; }
-/* chips over the photo: frosted, round, white text */
-.rv-hint, .panorama-open-button, .photo figcaption {
-  position: absolute; z-index: 3; display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: 980px;
-  background: var(--glass); color: #fff; font: 400 14px/1 var(--sans); letter-spacing: -.016em;
-  -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%);
-}
-.rv-hint { left: 16px; bottom: 16px; pointer-events: none; transition: opacity .3s ease; }
-.reveal.unlocked .rv-hint { opacity: 0; }
-.panorama-open-button { right: 16px; bottom: 16px; border: 0; cursor: pointer; transition: background-color .2s ease, transform .4s var(--spring); }
-.panorama-open-button:hover { background: rgba(0, 0, 0, .6); }
-.panorama-open-button:active { transform: scale(.94); }
-.panorama-open-button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-.photo figcaption { left: 16px; top: 16px; gap: 4px; pointer-events: none; }
-.photo figcaption strong { font-weight: 600; }
-
-/* ------------------------------------------------------------------ personal: the song */
-/* one song over a field of characters, drawn by after-hours.js in the page's greys */
-.after-hours { display: flex; flex-direction: column; padding: 0; }
-.after-hours-screen { position: relative; flex: 1; min-height: 400px; overflow: hidden; isolation: isolate; }
-.ah-field { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: pan-y; }
-.after-hours-invitation {
-  position: absolute; z-index: 1; left: 28px; right: 28px; bottom: 22px;
-  display: flex; flex-direction: column; align-items: flex-start; pointer-events: none;
-}
-.after-hours-invitation > * { pointer-events: auto; }
-.after-hours-label { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; color: var(--muted); font-size: 14px; font-weight: 400; }
-.ah-live { width: 7px; height: 7px; border-radius: 50%; background: var(--dim); }
-.after-hours.is-playing .ah-live { background: var(--signal); }
-.after-hours.is-playing .ah-live { animation: ah-pulse 1.72s ease-in-out infinite; }
-@keyframes ah-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.7); opacity: .55; } }
-.after-hours #after-hours-title { font: 600 40px/1.1 var(--display); letter-spacing: 0; }
-.after-hours-track { margin: 10px 0 20px; color: var(--muted); }
-.after-hours-track strong { color: var(--ink); font-weight: 600; }
+.photo-heading { padding-bottom: clamp(4px, 1.3vw, 18px); }
+.photo-heading h2 { color: var(--muted); font: 500 16px/1.4 var(--sans); }
+.photo-credit { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; margin-top: 8px; }
+.photo-credit h3 { font: 600 clamp(48px, 6.5vw, 96px)/1.03 var(--display); letter-spacing: -.052em; }
+.photo-credit p { padding-bottom: .3em; color: var(--muted); text-align: right; font-size: 14px; }
+.photo-credit p span { display: block; color: var(--ink); }
+.photo-stage { aspect-ratio: 3.38; background: #192026; }
+.photo-stage img, .photo-stage video { width: 100%; height: 100%; object-fit: cover; object-position: 46% center; }
+.photo-stage video { object-fit: contain; object-position: center; background: #101112; }
+.photo-tools { display: flex; justify-content: flex-end; flex-wrap: wrap; align-items: center; gap: 0 28px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.media-action { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: 500 14px/1.3 var(--sans); cursor: pointer; }
+.media-action svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.media-action:hover { text-decoration: underline; text-underline-offset: .24em; }
+.after-hours { min-width: 0; scroll-margin-top: 82px; }
+.record-row { display: grid; grid-template-columns: auto 1fr minmax(0, 16%) auto; gap: 18px; align-items: center; padding: 16px 0 8px; }
+.record-disc { display: grid; place-items: center; width: 56px; aspect-ratio: 1; border-radius: 50%; border: 1px solid #45494a; background: repeating-radial-gradient(circle, #232729 0 1px, #303435 1px 2px, #202324 2px 4px); }
+.record-disc::before { content: ""; width: 32%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #15191b 0 1.5px, #8aa2a9 2px); }
+.after-hours-label, .after-hours-privacy { color: var(--muted); font-size: 13px; }
+.after-hours-invitation h3 { margin: 2px 0; font: 600 clamp(22px, 2vw, 28px)/1.12 var(--display); letter-spacing: -.035em; }
+.after-hours-track { color: var(--muted); font-size: 14px; }
 .ah-year { font-variant-numeric: tabular-nums; }
 .ah-year::before { content: "·"; margin: 0 .45em; }
-.after-hours-privacy { margin-top: 10px; color: var(--muted); font-size: 14px; }
-.ah-player:empty { display: none; }
-.ah-player { width: 100%; }
-.ah-player iframe { display: block; width: 100%; height: 152px; border: 0; border-radius: 14px; background: transparent; }
-.after-hours.is-playing .after-hours-play, .after-hours.is-playing .after-hours-privacy { display: none; }
-.after-hours.is-playing .after-hours-screen { min-height: 520px; }
-.after-hours-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; padding: 16px 28px 20px; border-top: 1px solid var(--line); }
-.after-hours-footer .more { font-size: 15px; }
-.after-hours-close {
-  height: 30px; margin-left: auto; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 980px;
-  background: transparent; color: var(--ink); font: 400 14px/1 var(--sans); cursor: pointer;
-}
-.after-hours-close:hover { border-color: var(--ink); }
-.after-hours-status { padding: 0 28px 16px; color: var(--muted); font-size: 14px; }
+.after-hours-screen { height: 66px; min-width: 0; }
+.ah-field { width: 100%; height: 100%; }
+.ah-player { margin: 14px 0 0; }
+.ah-player:focus-visible { outline: 2px solid var(--signal-text); outline-offset: 3px; border-radius: 14px; }
+.ah-player:empty, .after-hours.is-playing .after-hours-play, .after-hours.is-playing .after-hours-privacy { display: none; }
+.ah-player iframe { display: block; width: 100%; height: 152px; border: 0; border-radius: 14px; }
+.after-hours-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; }
+.after-hours-footer .more { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; }
+.after-hours-footer [lang] { margin-inline-start: .3em; }
+.after-hours-privacy { margin-inline-start: auto; }
+.after-hours-status, .personal-aside { color: var(--muted); font-size: 14px; }
+.personal-aside { max-width: 52ch; margin-top: 20px; }
 .after-hours-status:empty { display: none; }
 
 /* ------------------------------------------------------------------ the invitation */
@@ -419,7 +392,6 @@ body.panorama-open { overflow: hidden; }
   .hero-side { grid-column: span 4; }
   .hero-links { margin-left: 0; }
   .sky-hero { min-height: 600px; }
-  .photo { min-height: 340px; }
 }
 @media (max-width: 760px) {
   :root { --gutter: 16px; --gap: 12px; --r: 22px; }
@@ -463,12 +435,17 @@ body.panorama-open { overflow: hidden; }
   .dot[aria-current] { width: 34px; }
   .dot[aria-current] i { width: 26px; }
   .pub { grid-template-columns: 1fr; gap: 6px; padding: 20px 0; }
-  .photo { min-height: 300px; }
-  .rv-hint { display: none; }
-  .card.after-hours { padding: 0; }
-  .after-hours-screen { min-height: 380px; }
-  .after-hours-invitation { left: 24px; right: 24px; }
-  .after-hours-footer { padding: 8px 24px 12px; }
+  .photo-heading h2 { font-size: 14px; }
+  .photo-credit { display: block; }
+  .photo-credit p { margin-top: 10px; text-align: left; font-size: 13px; }
+  .photo-credit p span { display: inline; }
+  .photo-credit p span::after { content: " · "; }
+  .photo-stage { margin-inline: calc(0px - var(--gutter)); aspect-ratio: 1.52; }
+  .photo-tools { justify-content: space-between; gap: 0 12px; padding: 4px 0; }
+  .record-row { grid-template-columns: auto 1fr auto; gap: 12px; }
+  .record-disc { width: 43px; }
+  .after-hours-screen { display: none; }
+  .after-hours-privacy { flex-basis: 100%; }
   .contact { padding: 48px 24px; }
   .contact-line { font-size: clamp(28px, 7.6vw, 36px); }
   .btn { height: 46px; }
@@ -487,7 +464,6 @@ body.panorama-open { overflow: hidden; }
   html { scroll-behavior: auto; }
   .slide, .btn { transition: none; }
   .dot[aria-current] i::after { animation: none; }
-  .after-hours.is-playing .ah-live { animation: none; }
 }
 @media print {
   .portfolio-bar, .sky-hero canvas, .after-hours, .skip-to-profile, .gallery, .contact-actions, .copy-email, .photo { display: none; }

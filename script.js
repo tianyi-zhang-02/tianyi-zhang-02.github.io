@@ -90,25 +90,36 @@ if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
   sections.forEach(function (section) { observer.observe(section); });
 })();
 
-// Slide-to-reveal photo and time-lapse on the homepage.
 (function () {
-  var box = document.querySelector('.reveal');
-  if (!box) return;
-  var range = box.querySelector('.rv-range');
-  var video = box.querySelector('video');
-
-  function updateReveal() {
-    box.style.setProperty('--pos', range.value + '%');
-    if (parseFloat(range.value) >= 96) {
-      box.classList.add('unlocked');
-      if (video && video.paused) video.play().catch(function () {});
-    } else {
-      box.classList.remove('unlocked');
-    }
+  var photo = document.querySelector('.photo-stage img');
+  var video = document.getElementById('mountain-film');
+  var toggle = document.querySelector('[data-film-toggle]');
+  if (!photo || !video || !toggle || !video.canPlayType('video/mp4')) return;
+  var label = toggle.querySelector('span');
+  function showPhoto() {
+    video.pause();
+    video.hidden = true;
+    photo.hidden = false;
+    label.textContent = 'Play time-lapse';
   }
-
-  range.addEventListener('input', updateReveal);
-  updateReveal();
+  function toggleFilm(event) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (!video.hidden) return showPhoto();
+    if (!video.hasAttribute('src')) video.src = toggle.href;
+    video.hidden = false;
+    photo.hidden = true;
+    label.textContent = 'Back to photo';
+    video.play().catch(function () { /* Native controls remain available if autoplay is blocked. */ });
+  }
+  toggle.addEventListener('click', toggleFilm);
+  video.addEventListener('error', function () {
+    showPhoto();
+    label.textContent = 'Open video file';
+    toggle.removeEventListener('click', toggleFilm);
+  });
+  document.querySelector('[data-panorama-open]').addEventListener('click', showPhoto);
+  window.addEventListener('pagehide', showPhoto);
 })();
 
 (function () {
