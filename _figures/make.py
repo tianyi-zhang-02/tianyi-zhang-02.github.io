@@ -8,7 +8,8 @@ figures: the system font, white or black ground, grey for structure, blue and or
 things being compared. Every number comes from the note or post the figure illustrates; the
 peeking curves are computed exactly here, with the definitions of "Run the null first".
 
-Writes images/notes/<name>-<theme>.svg and _blog/posts/null-first/fig<N>-<theme>.svg.
+Writes images/notes/<name>-<theme>.svg, _blog/posts/null-first/fig<N>-<theme>.svg and the featured card's
+cover, _blog/posts/engine-forgets/cover-<theme>.svg (from data/engine-forgets-probe.json).
 Needs numpy and scipy.
 """
 from __future__ import annotations
@@ -302,6 +303,49 @@ def moe(t):
     return svg(W, H, b, "Mixture of experts: the router scores 8 experts, keeps experts 5 and 7, and mixes their outputs.")
 
 
+# ------------------------------------------------- the blog's featured card: the engine-forgets result
+
+ENGINE = SITE / "_blog" / "posts" / "engine-forgets"
+
+
+def engine_cover(t):
+    """The post's key result at card size: the tail-replay gap on a fixed probe grows only under the shortcut."""
+    import json
+    d = json.loads((pathlib.Path(__file__).parent / "data" / "engine-forgets-probe.json").read_text())
+    X0, X1, Y0, Y1 = 64, 400, 330, 56
+    lo, hi = math.log10(.01), math.log10(30)
+    X = lambda s_: X0 + s_ / 200 * (X1 - X0)
+    Y = lambda v: Y0 - (math.log10(v) - lo) / (hi - lo) * (Y0 - Y1)
+    b = [text(X0 - 40, 30, "gap between engine and trainer, nats per token (log)", t["muted"], 13)]
+    for v, lab in ((.01, "0.01"), (.1, "0.1"), (1, "1"), (10, "10")):
+        b.append(line(X0, Y(v), X1, Y(v), t["grid"] if v > .01 else t["axis"]))
+        b.append(text(X0 - 8, Y(v) + 4, lab, t["muted"], 12, "end"))
+    for s_ in (0, 100, 200):
+        b.append(text(X(s_), Y0 + 20, str(s_), t["muted"], 12, "middle"))
+    b.append(text(X1, Y0 + 40, "training step", t["muted"], 12, "end"))
+    c = d["collapse_step"]
+    b.append(line(X(c), Y1, X(c), Y0, t["axis"], 1, "3 4"))
+    b.append(text(X(c) + 6, Y(.013), f"collapse, step {c}", t["muted"], 12))
+    f = [(X(s_), Y(v)) for s_, v in d["weight_offset"]]
+    r = [(X(s_), Y(v)) for s_, v in d["tail_replay"]]
+    b.append(poly(f, t["faint"], 2.5))
+    b.append(poly(r, t["orange"], 3))
+    ring = "#ffffff" if t is THEMES["light"] else "#000000"
+    s0, v0 = d["tail_replay"][0]
+    b.append(circle(X(s0), Y(v0), 5, t["ink"], ring, 2))
+    b.append(text(X(s0) + 8, Y(v0) + 20, f"all start at {v0:.3f}", t["ink"], 13))
+    se, ve = d["exact_final"]
+    b.append(circle(X(se), Y(ve), 6, t["blue"], ring, 2))
+    labels = (("trained through the shortcut", f"{d['tail_replay'][-1][1]:.1f} at step {d['tail_replay'][-1][0]}", r[-1][1], t["orange"]),
+              ("trained through a weight offset", "0.028–0.046 through step 130", f[-1][1], t["muted"]),
+              ("trained exactly", f"{ve:.3f} at step {se}", Y(ve), t["blue"]))
+    for title, sub, y, col in labels:
+        b.append(text(X1 + 18, y - 2, title, col, 14, weight=600))
+        b.append(text(X1 + 18, y + 15, sub, t["muted"], 12))
+    return svg(W, H, b, "The tail-replay gap on a fixed probe: it grows to 13.7 nats per token only in the run trained through the "
+                        "shortcut, stays flat under a weight offset until step 130, and ends at 0.020 under exact training.")
+
+
 # --------------------------------------------------------------- "Run the null first": four figures
 
 FW = 680
@@ -435,6 +479,7 @@ def main() -> None:
         write(NOTES, name, draw)
     for name, draw in (("fig1", null1), ("fig2", null2), ("fig3", null3), ("fig4", null4)):
         write(NULL, name, draw)
+    write(ENGINE, "cover", engine_cover)
     print("peeking check:", {n: (round(CURVES['peek'][n], 3), round(CURVES['bet'][n], 3)) for n in (20, 100, 1000, 5000)})
 
 

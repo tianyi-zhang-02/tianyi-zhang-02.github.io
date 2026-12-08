@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"><title>The tail-replay gap on a fixed probe: it grows to 13.7 nats per token only in the run trained through the shortcut, stays flat under a weight offset until step 130, and ends at 0.020 under exact training.</title>
+<text x="24.0" y="30.0" fill="#a1a1a6" font-size="13" text-anchor="start" font-weight="400">gap between engine and trainer, nats per token (log)</text>
+<line x1="64.0" y1="330.0" x2="400.0" y2="330.0" stroke="#48484a" stroke-width="1.0" stroke-linecap="round"/>
+<text x="56.0" y="334.0" fill="#a1a1a6" font-size="12" text-anchor="end" font-weight="400">0.01</text>
+<line x1="64.0" y1="251.2" x2="400.0" y2="251.2" stroke="#2c2c2e" stroke-width="1.0" stroke-linecap="round"/>
+<text x="56.0" y="255.2" fill="#a1a1a6" font-size="12" text-anchor="end" font-weight="400">0.1</text>
+<line x1="64.0" y1="172.4" x2="400.0" y2="172.4" stroke="#2c2c2e" stroke-width="1.0" stroke-linecap="round"/>
+<text x="56.0" y="176.4" fill="#a1a1a6" font-size="12" text-anchor="end" font-weight="400">1</text>
+<line x1="64.0" y1="93.6" x2="400.0" y2="93.6" stroke="#2c2c2e" stroke-width="1.0" stroke-linecap="round"/>
+<text x="56.0" y="97.6" fill="#a1a1a6" font-size="12" text-anchor="end" font-weight="400">10</text>
+<text x="64.0" y="350.0" fill="#a1a1a6" font-size="12" text-anchor="middle" font-weight="400">0</text>
+<text x="232.0" y="350.0" fill="#a1a1a6" font-size="12" text-anchor="middle" font-weight="400">100</text>
+<text x="400.0" y="350.0" fill="#a1a1a6" font-size="12" text-anchor="middle" font-weight="400">200</text>
+<text x="400.0" y="370.0" fill="#a1a1a6" font-size="12" text-anchor="end" font-weight="400">training step</text>
+<line x1="220.2" y1="56.0" x2="220.2" y2="330.0" stroke="#48484a" stroke-width="1" stroke-linecap="round" stroke-dasharray="3 4"/>
+<text x="226.2" y="321.0" fill="#a1a1a6" font-size="12" text-anchor="start" font-weight="400">collapse, step 93</text>
+<polyline points="64.0,286.2 80.8,279.7 97.6,287.1 114.4,294.3 131.2,295.4 148.0,292.8 164.8,279.8 181.6,277.7 198.4,284.3 215.2,284.6 232.0,281.5 248.8,284.9 265.6,283.2 282.4,283.0 299.2,272.1 316.0,263.6 332.8,258.1 349.6,243.4 366.4,242.3 383.2,159.1" fill="none" stroke="#636366" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="64.0,286.2 80.8,275.6 97.6,267.2 114.4,252.0 131.2,232.9 148.0,226.3 164.8,221.4 181.6,199.1 198.4,170.4 215.2,122.9 232.0,114.5 248.8,114.2 265.6,113.3 282.4,107.3 299.2,99.0 316.0,88.8 332.8,88.1 349.6,89.3 366.4,86.0 383.2,82.9" fill="none" stroke="#e76624" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="64.0" cy="286.2" r="5" fill="#f5f5f7" stroke="#000000" stroke-width="2"/>
+<text x="72.0" y="306.2" fill="#f5f5f7" font-size="13" text-anchor="start" font-weight="400">all start at 0.036</text>
+<circle cx="400.0" cy="305.9" r="6" fill="#2997ff" stroke="#000000" stroke-width="2"/>
+<text x="418.0" y="80.9" fill="#e76624" font-size="14" text-anchor="start" font-weight="600">trained through the shortcut</text>
+<text x="418.0" y="97.9" fill="#a1a1a6" font-size="12" text-anchor="start" font-weight="400">13.7 at step 190</text>
+<text x="418.0" y="157.1" fill="#a1a1a6" font-size="14" text-anchor="start" font-weight="600">trained through a weight offset</text>
+<text x="418.0" y="174.1" fill="#a1a1a6" font-size="12" text-anchor="start" font-weight="400">0.028–0.046 through step 130</text>
+<text x="418.0" y="303.9" fill="#2997ff" font-size="14" text-anchor="start" font-weight="600">trained exactly</text>
+<text x="418.0" y="320.9" fill="#a1a1a6" font-size="12" text-anchor="start" font-weight="400">0.020 at step 200</text>
+</svg>
