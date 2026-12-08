@@ -5,6 +5,10 @@
     if (theme === 'light' || theme === 'dark') {
       root.setAttribute('data-theme', theme);
     }
+    // a post's reading choices (read.js), kept for every post
+    var font = localStorage.getItem('read-font'), size = localStorage.getItem('read-size');
+    if (font === 'sans') root.setAttribute('data-read-font', font);
+    if (size === 'small' || size === 'large') root.setAttribute('data-read-size', size);
   } catch (error) {}
 
   // The homepage opens at its sky card, where the bar keeps its Email button folded away; ascii-page.js

@@ -48,6 +48,9 @@
   --lens: rgba(0, 0, 0, .065);                   /* the bar's current-section mark */
   --menu: #fff;
   --thumb: #fff;                                 /* the selected segment of a switch */
+  --hl: rgba(255, 204, 0, .36);                  /* a highlighted sentence, as in Books */
+  --read-font: ui-serif, "New York", "Iowan Old Style", Charter, Georgia, serif;   /* a post's text: New York on Apple devices; Aa can switch to Sans (read.js) */
+  --read-scale: 1;
 
   /* the sky in the first card, in ink */
   --ascii-ink: #1c1c1c;
@@ -61,6 +64,9 @@
   --ascii-light: 1;
   color-scheme: light;
 }
+:root[data-read-font="sans"] { --read-font: var(--sans); }
+:root[data-read-size="small"] { --read-scale: .9; }
+:root[data-read-size="large"] { --read-scale: 1.12; }
 :root[data-theme="dark"] {
   --page: #000;
   --card: #161617;
@@ -81,6 +87,7 @@
   --lens: rgba(255, 255, 255, .13);
   --menu: #1c1c1e;
   --thumb: #48484a;
+  --hl: rgba(255, 214, 10, .24);
 
   --ascii-ink: #f0f0f0;
   --ascii-dim: #5e5e5e;
@@ -243,8 +250,8 @@ body::before {
 .compact-section { padding-top: var(--section); scroll-margin-top: 0; }
 
 /* a section opens with its title on the left and one link on the right */
-.sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 20px; flex-wrap: wrap; margin-bottom: 16px; }
-.section-title { font: 600 clamp(32px, 3.6vw, 48px)/1.08 var(--display); letter-spacing: -.003em; }
+.sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 20px; flex-wrap: wrap; margin-bottom: 24px; }
+.section-title { font: 600 clamp(32px, 3.9vw, 56px)/1.07 var(--display); letter-spacing: -.005em; }
 
 /* inside a card: the mark and the dates, then the name, the role in ink, the subject in grey */
 .card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 28px; margin-bottom: 22px; }
@@ -416,7 +423,7 @@ body::before {
 
 /* ------------------------------------------------------------------ the invitation */
 .contact { padding: clamp(24px, 3vw, 48px) 32px; background: transparent; text-align: center; }
-.contact-line { max-width: 21ch; margin: 0 auto; font: 600 clamp(32px, 3.6vw, 48px)/1.08 var(--display); letter-spacing: -.003em; }
+.contact-line { max-width: 21ch; margin: 0 auto; font: 600 clamp(32px, 3.9vw, 56px)/1.07 var(--display); letter-spacing: -.005em; }
 .contact-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 32px; }
 .contact-address { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; margin-top: 24px; color: var(--muted); }
 .copy-email {
@@ -436,11 +443,13 @@ body::before {
 .post-list { grid-column: 1 / -1; }
 .post-row a { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 4px 28px; padding: 24px 0; border-top: 1px solid var(--line); }
 .post-row:first-child a { border-top: 0; padding-top: 4px; }
-.post-date { padding-top: 3px; color: var(--muted); font-size: 15px; font-variant-numeric: tabular-nums; }
-.post-name { width: fit-content; font: 600 24px/1.25 var(--display); letter-spacing: .009em; background: linear-gradient(currentColor, currentColor) left bottom / 0 1px no-repeat; transition: background-size .4s var(--ease); }
+/* the small facts around a title (dates, reading time, topics) share one style: 14px grey, figures that line up */
+.post-date, .post-read, .feature-meta, .post-topics, .post-meta { color: var(--muted); font-size: 14px; line-height: 1.43; letter-spacing: -.016em; font-variant-numeric: tabular-nums; }
+.post-date { padding-top: 5px; }
+.post-name { width: fit-content; font: 600 24px/1.25 var(--display); letter-spacing: .009em; text-wrap: balance; background: linear-gradient(currentColor, currentColor) left bottom / 0 1px no-repeat; transition: background-size .4s var(--ease); }
 .post-row a:hover .post-name { background-size: 100% 1px; }
 .post-excerpt { display: -webkit-box; max-width: 46em; margin-top: 8px; overflow: hidden; color: var(--muted); -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.post-read { display: block; margin-top: 8px; color: var(--dim); font-size: 14px; }
+.post-read { display: block; margin-top: 10px; }
 :lang(zh) { letter-spacing: 0; }
 .post-name:lang(zh) { letter-spacing: .01em; }
 
@@ -452,11 +461,10 @@ body::before {
 .post-feature:hover { background: color-mix(in srgb, var(--card) 95%, var(--ink)); }
 .post-feature:hover .post-name { background-size: 100% 1px; }
 .feature-text { display: flex; flex-direction: column; align-items: flex-start; }
-.feature-meta { color: var(--muted); font-size: 15px; font-variant-numeric: tabular-nums; }
-.feature-meta > * + *::before { content: "·"; margin: 0 .5em; color: var(--dim); }
-.post-feature .post-name { margin-top: 12px; font-size: clamp(28px, 2.7vw, 36px); line-height: 1.15; letter-spacing: -.004em; }
+.feature-meta > * + *::before { content: "·"; margin: 0 .5em; }
+.post-feature .post-name { margin-top: 10px; font-size: clamp(30px, 2.9vw, 40px); line-height: 1.1; letter-spacing: -.003em; }
 .post-feature .post-excerpt { display: block; margin-top: 14px; font-size: 19px; line-height: 1.42; }
-.post-topics { display: block; margin-top: 18px; color: var(--dim); font-size: 14px; }
+.post-topics { display: block; margin-top: 20px; }
 .feature-cover { display: block; padding: 16px 18px; border-radius: 20px; background: var(--page); }
 .feature-cover img { width: 100%; height: auto; }
 .post-feature + .post-list .post-row:first-child a { padding-top: 24px; }
@@ -480,29 +488,39 @@ body::before {
 :root.is-filtering::view-transition-old(root), :root.is-filtering::view-transition-new(root) { animation: none; }
 
 /* a post's topics, under its subtitle: small glass pills that open /blog/ on that topic */
-.post-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.post-tags { display: flex; flex-wrap: wrap; gap: 8px; }
 .topic-pill {
   --glass-fill: color-mix(in srgb, var(--card) 82%, transparent);
-  display: inline-flex; align-items: center; min-height: 32px; padding: 0 14px; border-radius: 980px; color: var(--ink); font-size: 14px;
+  display: inline-flex; align-items: center; min-height: 30px; padding: 0 13px; border-radius: 980px; color: var(--ink); font-size: 13px; letter-spacing: -.01em;
   transition: color .2s ease, scale .6s var(--spring), translate .6s var(--spring);
 }
 .topic-pill:hover { color: var(--signal-text); }
 .blog-title { font: 600 clamp(52px, 5.8vw, 80px)/1.05 var(--display); letter-spacing: -.015em; }
-.blog .post-row .post-name { font-size: 28px; }
 .blog > .grid:last-child, .post { padding-bottom: clamp(48px, 6vw, 88px); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.post { max-width: calc(680px + 2 * var(--gutter)); margin: 0 auto; padding: clamp(48px, 6vw, 88px) var(--gutter) 0; }
-.post-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; color: var(--muted); font-size: 15px; }
-.post-meta > * + *::before { content: "·"; margin: 0 .55em; color: var(--dim); }
-.post-crumb { color: var(--signal-text); }
-.post-crumb:hover { text-decoration: underline; text-underline-offset: 3px; }
-.post-title { margin-top: 14px; font: 600 clamp(36px, 4.4vw, 48px)/1.1 var(--display); letter-spacing: -.012em; view-transition-name: post-title; }
+.post { max-width: calc(860px + 2 * var(--gutter)); margin: 0 auto; padding: clamp(40px, 5vw, 72px) var(--gutter) 0; }
+.post-body, .post-foot { max-width: 680px; }
+/* the way back: a small glass button, as at the top of an iOS screen */
+.post-back {
+  --glass-fill: color-mix(in srgb, var(--card) 82%, transparent);
+  display: inline-flex; align-items: center; gap: 2px; min-height: 34px; padding: 0 14px 0 8px; border-radius: 980px;
+  color: var(--signal-text); font-size: 15px; letter-spacing: -.016em; transition: scale .6s var(--spring), translate .6s var(--spring);
+}
+.post-back svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* under the title and its subtitle, one line of small facts closes the head */
+.post-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 0; max-width: 680px; margin-top: 28px; padding-bottom: 28px; border-bottom: 1px solid var(--line); }
+.post-meta > time + span::before { content: "·"; margin: 0 .55em; }
+.post-meta .post-tags { margin: 0 0 0 18px; }
+.post-title { margin-top: 28px; font: 600 clamp(40px, 5vw, 56px)/1.07 var(--display); letter-spacing: -.005em; view-transition-name: post-title; }
 .post-title:lang(zh) { letter-spacing: .01em; line-height: 1.18; }
-.post-body { margin-top: clamp(32px, 4vw, 48px); font-size: 19px; line-height: 1.6; }
-.post-body:lang(zh) { font-size: 18px; line-height: 1.85; }
+/* the text itself: New York at 20px, or SF at 19px with Apple's tracking for that size when Sans is picked */
+.post-body { margin-top: clamp(32px, 4vw, 44px); font-family: var(--read-font); font-size: calc(20px * var(--read-scale)); line-height: 1.58; letter-spacing: 0; }
+:root[data-read-font="sans"] .post-body { font-size: calc(19px * var(--read-scale)); line-height: 1.6; letter-spacing: .012em; }
+.post-body :is(figcaption, table, .callout, .math-block) { font-family: var(--sans); }
+.post-body:lang(zh) { font-size: calc(18px * var(--read-scale)); line-height: 1.85; letter-spacing: 0; }
 .post-body > * + * { margin-top: 1.05em; }
-.post-body h2 { margin-top: 2.1em; font: 600 28px/1.25 var(--display); letter-spacing: .007em; }
+.post-body h2 { margin-top: 2.2em; font: 600 30px/1.2 var(--display); letter-spacing: .004em; text-wrap: balance; }
 .post-body h3 { margin-top: 1.8em; font: 600 21px/1.3 var(--display); }
 .post-body h2 + *, .post-body h3 + * { margin-top: .7em; }
 .post-body a { color: var(--signal-text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
@@ -522,7 +540,45 @@ body::before {
 .post-body table { width: 100%; border-collapse: collapse; font-size: 16px; }
 .post-body th, .post-body td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); text-align: left; }
 .post-body img { margin: 0 auto; border-radius: 16px; }
-.post-dek { margin-top: 16px; color: var(--muted); font: 400 21px/1.42 var(--sans); letter-spacing: .011em; }
+/* key takeaways open the post; a note is the same card, outlined */
+.post-body .callout { margin: 0 0 2.2em; padding: 22px 26px 24px; border-radius: 20px; background: var(--card); font-size: 17px; line-height: 1.5; letter-spacing: -.012em; }
+.post-body .callout.note { margin: 2em 0; background: none; box-shadow: inset 0 0 0 1px var(--line); }
+.post-body .callout-label { color: var(--muted); font-size: 14px; font-weight: 600; letter-spacing: -.016em; }
+.post-body .callout ul { margin-top: 12px; padding-left: 0; list-style: none; }
+.post-body .callout li { position: relative; padding-left: 20px; }
+.post-body .callout li + li { margin-top: 10px; }
+.post-body .callout li::before { content: ""; position: absolute; top: .62em; left: 3px; width: 6px; height: 6px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 55%, transparent); }
+.post-body .callout > * + * { margin-top: 12px; }
+.post-body .callout-foot { color: var(--muted); font-size: 14px; letter-spacing: -.016em; }
+/* a highlighted sentence: a soft marker under the lower half of the line */
+.post-body mark { padding: 0 .06em; border-radius: 3px; background: linear-gradient(transparent 52%, var(--hl) 52%); color: inherit; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+/* a term that explains itself on hover or tap (read.js); its definition is also listed at the end */
+.post-body .term { color: inherit; text-decoration: underline dotted color-mix(in srgb, var(--ink) 45%, transparent); text-decoration-thickness: 1.5px; text-underline-offset: 4px; cursor: help; transition: text-decoration-color .2s ease; }
+.post-body .term:hover, .post-body .term[aria-describedby] { text-decoration-color: var(--signal-text); }
+.term-pop {
+  --glass-fill: color-mix(in srgb, var(--page) 78%, transparent); --glass-blur: 22px;
+  position: fixed; z-index: 60; width: min(320px, calc(100vw - 24px)); padding: 16px 18px 15px; border-radius: 18px;
+  color: var(--ink); font-size: 14px; line-height: 1.45; letter-spacing: -.012em;
+  opacity: 0; scale: .94; transition: opacity .18s ease, scale .4s var(--lens-ease);
+}
+.term-pop.is-open { opacity: 1; scale: 1; }
+.term-pop strong { display: block; font: 600 15px/1.3 var(--display); letter-spacing: -.01em; }
+.term-pop p { margin-top: 6px; }
+.term-pop .term-note { display: inline-block; margin-top: 10px; color: var(--signal-text); }
+.term-pop .term-note::after, .post-terms .term-note::after { content: "\00a0›"; }
+.term-pop .term-note:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* the terms a post used, at its end */
+.post-terms { max-width: 680px; margin-top: clamp(48px, 6vw, 72px); }
+.post-terms h2 { font: 600 21px/1.3 var(--display); letter-spacing: .01em; }
+.post-terms dl { margin: 14px 0 0; }
+.term-entry { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 4px 24px; padding: 14px 0; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.5; letter-spacing: -.012em; }
+.term-entry dt { font-weight: 600; }
+.term-entry dd { margin: 0; color: var(--muted); }
+.term-entry .term-note { display: inline-block; margin-top: 4px; color: var(--signal-text); }
+.term-entry .term-note:hover { text-decoration: underline; text-underline-offset: 3px; }
+.term-entry:target { background: linear-gradient(var(--hl), var(--hl)) no-repeat 0 0 / 100% 100%; }
+
+.post-dek { max-width: 680px; margin-top: 18px; color: var(--muted); font: 400 clamp(19px, 1.7vw, 24px)/1.36 var(--sans); letter-spacing: .009em; }
 .post-body figure { margin: 2em 0 2.2em; }
 .post-body figure img { width: 100%; height: auto; border-radius: 0; }
 .post-body figcaption { margin-top: 12px; color: var(--muted); font-size: 15px; line-height: 1.45; letter-spacing: -.01em; }
@@ -544,6 +600,46 @@ body::before {
 .pager-card:hover { background: color-mix(in srgb, var(--card) 92%, var(--ink)); }
 .pager-label { color: var(--muted); font-size: 14px; }
 .pager-name { font: 600 19px/1.35 var(--display); }
+
+/* a post's title docks into the bar once the large one has scrolled under it, in small type, with the
+   section being read beneath it, the way an iOS title moves into its glass bar (glass.js) */
+.bar-title {
+  position: absolute; top: 50%; left: 50%; display: flex; flex-direction: column; align-items: center; gap: 1px;
+  max-width: calc(100% - 580px); text-align: center; pointer-events: none;
+  opacity: 0; translate: -50% calc(-50% + 8px); transition: opacity .3s ease, translate .5s var(--lens-ease);
+}
+:root.title-docked .bar-title { opacity: 1; translate: -50% -50%; }
+.bar-title strong, .bar-section { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.bar-title strong { color: var(--ink); font: 600 14px/1.25 var(--display); letter-spacing: -.01em; }
+.bar-section { color: var(--muted); font-size: 12px; line-height: 1.3; letter-spacing: -.01em; }
+.bar-section:empty { display: none; }
+
+/* Aa: a post's reading settings, in a glass panel under the bar */
+.read-toggle {
+  flex: none; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: var(--muted); font: 600 15px/1 var(--display); letter-spacing: -.02em; cursor: pointer;
+  transition: color .2s ease, background-color .2s ease;
+}
+.read-toggle:hover, .read-toggle[aria-expanded="true"] { color: var(--ink); background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.read-pop {
+  --glass-fill: color-mix(in srgb, var(--page) 78%, transparent); --glass-blur: 22px;
+  position: fixed; z-index: 55; display: grid; gap: 12px; padding: 16px; border-radius: 22px; transform-origin: calc(100% - 20px) 0;
+  opacity: 0; scale: .9; transition: opacity .18s ease, scale .45s var(--lens-ease);
+}
+.read-pop.is-open { opacity: 1; scale: 1; }
+.read-row { display: grid; grid-template-columns: 44px auto; align-items: center; gap: 12px; color: var(--muted); font-size: 13px; }
+.read-seg { position: relative; display: flex; gap: 2px; padding: 3px; border-radius: 980px; background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.read-seg button {
+  position: relative; z-index: 1; min-width: 58px; height: 32px; padding: 0 12px; border: 0; border-radius: 980px; background: none;
+  color: var(--muted); font: 400 15px/1 var(--sans); cursor: pointer; transition: color .2s ease;
+}
+.read-seg button[aria-pressed="true"], .read-seg button:hover { color: var(--ink); }
+.read-seg [data-font=""] { font-family: ui-serif, "New York", Georgia, serif; }
+.read-seg [data-size="small"] { font-size: 13px; }
+.read-seg [data-size=""] { font-size: 16px; }
+.read-seg [data-size="large"] { font-size: 20px; }
+.read-seg button[data-size] { min-width: 44px; }
+.read-seg .nav-lens { height: 32px; margin-top: -16px; background: var(--thumb); box-shadow: 0 1px 2px rgba(0, 0, 0, .1), 0 3px 10px -4px rgba(0, 0, 0, .2); }
 
 /* the bar on the blog's pages: two links, always shown, the current one on the lens */
 .bar-links { position: relative; display: flex; gap: 2px; }
@@ -657,13 +753,24 @@ body.panorama-open { overflow: hidden; }
   .dot[aria-current] i { width: 26px; }
   .pub { grid-template-columns: 1fr; gap: 6px; padding: 20px 0; }
   .post-row a { grid-template-columns: 1fr; gap: 6px; padding: 20px 0; }
-  .post-row .post-name, .blog .post-row .post-name { font-size: 22px; }
+  .post-row .post-name { font-size: 22px; }
   .post-feature .post-name { font-size: 26px; }
-  .post-body { font-size: 18px; }
-  .post-body:lang(zh) { font-size: 17px; }
+  .post-body { font-size: calc(19px * var(--read-scale)); }
+  :root[data-read-font="sans"] .post-body { font-size: calc(18px * var(--read-scale)); }
+  .post-body:lang(zh) { font-size: calc(17px * var(--read-scale)); }
   .post-body blockquote { font-size: 20px; }
   .post-body pre { margin-inline: calc(0px - var(--gutter)); border-radius: 0; }
   .post-dek { font-size: 19px; }
+  .post-title { margin-top: 22px; font-size: 34px; line-height: 1.12; }
+  .post-meta .post-tags { margin: 0; flex-basis: 100%; }
+  /* on a post the name leads home and ‹ Blog leads back, so the bar drops its two links */
+  :root[data-page="blog"] .portfolio-bar:has(.read-toggle) .bar-links { display: none; }
+  .term-entry { grid-template-columns: 1fr; }
+  /* docked, the title takes the bar's left side and the name and links step aside */
+  .bar-title { left: 18px; align-items: flex-start; max-width: calc(100% - 196px); text-align: left; translate: 0 calc(-50% + 8px); }
+  :root.title-docked .bar-title { translate: 0 -50%; }
+  .portfolio-bar .portfolio-wordmark, .portfolio-bar .bar-links { transition: opacity .25s ease; }
+  :root.title-docked .portfolio-bar :is(.portfolio-wordmark, .bar-links) { opacity: 0; pointer-events: none; }
   .post-feature.has-cover { grid-template-columns: 1fr; }
   .feature-cover { order: -1; padding: 10px 12px; border-radius: 14px; }
   .post-feature .post-excerpt { font-size: 17px; }
@@ -701,6 +808,7 @@ body.panorama-open { overflow: hidden; }
 @media (max-width: 360px) {
   :root.bar-tucked .portfolio-bar { width: calc(100% - 16px); }
   .bar-cta { display: none; }
+  .bar-title { max-width: calc(100% - 120px); }
 }
 @media (prefers-reduced-motion: reduce) {
   @view-transition { navigation: none; }

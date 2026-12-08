@@ -18,8 +18,8 @@
 <link rel="canonical" href="https://tianyi-zhang-02.github.io/blog/null-first/">
 <link rel="alternate" type="application/rss+xml" title="Tianyi Zhang — Blog" href="/blog/feed.xml">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='19' cy='17' r='9' fill='%23b8c6e4'/%3E%3Cellipse cx='19' cy='17' rx='15' ry='4' fill='none' stroke='%23d8c49c' stroke-width='1.6' transform='rotate(-18 19 17)'/%3E%3Ccircle cx='5' cy='6' r='1.6' fill='%23ff9446'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="/site.css?v=54">
-<script src="/theme-init.js?v=8"></script>
+<link rel="stylesheet" href="/site.css?v=59">
+<script src="/theme-init.js?v=10"></script>
 </head>
 <body class="portfolio-refined">
 
@@ -28,34 +28,50 @@
 <header class="portfolio-bar glass" data-refract="28">
   <div class="portfolio-bar-inner">
     <a class="portfolio-wordmark" href="/">Tianyi Zhang</a>
+    <span class="bar-title" aria-hidden="true"><strong>Run the null first</strong><span class="bar-section"></span></span>
     <nav class="bar-links" aria-label="Site">
       <a href="/">Home</a>
       <a href="/blog/" aria-current="true">Blog</a>
     </nav>
-    <button class="theme-toggle" type="button" aria-label="Switch colour theme" title="Switch colour theme">
+    <button class="read-toggle" type="button" aria-label="Reading settings" title="Reading settings" aria-expanded="false" aria-controls="read-pop" hidden>Aa</button><button class="theme-toggle" type="button" aria-label="Switch colour theme" title="Switch colour theme">
       <svg class="tt-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M4.2 12H2M22 12h-2.2M6.5 6.5 4.9 4.9M19.1 19.1l-1.6-1.6M17.5 6.5l1.6-1.6M4.9 19.1l1.6-1.6"/></svg>
       <svg class="tt-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.4A8.4 8.4 0 0 1 9.6 4a8.4 8.4 0 1 0 10.4 10.4Z"/></svg>
     </button>
     <a class="bar-cta" href="mailto:zhangtianyi975@gmail.com">Email</a>
   </div>
 </header>
+<div class="read-pop glass" id="read-pop" role="group" aria-label="Reading settings" hidden>
+  <div class="read-row"><span>Font</span><div class="read-seg" role="group" aria-label="Font"><button type="button" data-font="sans" aria-pressed="false">Sans</button><button type="button" data-font="" aria-pressed="true">Serif</button></div></div>
+  <div class="read-row"><span>Size</span><div class="read-seg" role="group" aria-label="Text size"><button type="button" data-size="small" aria-pressed="false" aria-label="Smaller text">A</button><button type="button" data-size="" aria-pressed="true" aria-label="Default size">A</button><button type="button" data-size="large" aria-pressed="false" aria-label="Larger text">A</button></div></div>
+</div>
 
 <main class="page blog" id="content">
   <article class="post" data-post="null-first">
     <header class="post-head">
-      <p class="post-meta"><a class="post-crumb" href="/blog/">Blog</a><time datetime="2026-12-08">December 8, 2026</time><span>3 min read</span></p>
+      <a class="post-back glass" href="/blog/"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>Blog</a>
       <h1 class="post-title">Run the null first</h1>
       <p class="post-dek">Four checks from a few days of small LLM experiments. Each is a copy of the experiment in which the answer is known to be no.</p>
-      <nav class="post-tags" aria-label="Topics"><a class="topic-pill glass" href="/blog/?topic=evaluation">Evaluation</a></nav>
+      <div class="post-meta"><time datetime="2026-12-08">December 8, 2026</time><span>4 min read</span><nav class="post-tags" aria-label="Topics"><a class="topic-pill glass" href="/blog/?topic=evaluation">Evaluation</a></nav></div>
     </header>
     <div class="post-body">
+<aside class="callout takeaways">
+  <p class="callout-label">Key takeaways</p>
+  <ul>
+    <li>A rule for "mixing notations helps" said yes 94% of the time on made-up tables where the notations were identical. The replacement never does.</li>
+    <li>Checked after every item, an exact 5% test says a model that passes exactly half of its items is better than half 18% of the time by item 100. A betting test stays under 5% however often you look.</li>
+    <li>Regressing length out of hidden-state vectors turned a 26% score into 56% on vectors with no length in them.</li>
+    <li>A model that wrote 100% confidence scored a Brier score of 0.570. A forecaster that never reads the question scores 0.249.</li>
+  </ul>
+  <p class="callout-foot">Build the null run first, then the measurement, then run the model.</p>
+</aside>
+
 <p>This week I ran three small experiments on local models. Does mixing music notations help a model write guitar arrangements? Does a model hold the same arrangement alike when it is written in three notations? Does the confidence a model writes beside its answer mean anything?</p>
 
 <p>The most useful runs of the week hardly touched a model. Each was a copy of an experiment in which I knew the answer was no, put through the same measurement. Four of them changed what I was allowed to conclude, and three caught a method that would have reported an effect that was not there.</p>
 
 <h2>A bar that noise clears</h2>
 
-<p>My first rule for "mixing notations helps" was: on at least 15% of songs, the best notation passes fewer than half of its 10 answers while another notation passes at least half. On made-up tables where all three notations are identical and pass 4 times in 10, it said yes 94% of the time. On tables where one notation really does work on each song, it said yes 3% of the time at 100 songs. It was measuring how close the pass rates sit to its one-half cut, not whether the notations differ.</p>
+<p>My first rule for "mixing notations helps" was: on at least 15% of songs, the best notation passes fewer than half of its 10 answers while another notation passes at least half. On made-up tables where all three notations are identical and pass 4 times in 10, it said yes 94% of the time. On tables where one notation really does work on each song, it said yes 3% of the time at 100 songs. <mark>It was measuring how close the pass rates sit to its one-half cut, not whether the notations differ.</mark></p>
 
 <p>The replacement compares equal groups, 9 answers per song either way, and asks the mixed group to beat every single notation with each 95% interval above zero. On identical notations it never says yes. On a planted effect it says yes 94% of the time at 100 songs and 2% at 16, which is why the song set grew from 16 to 100 before any model ran.</p>
 
@@ -75,13 +91,19 @@
 
 <h2>A forecaster that knows nothing</h2>
 
-<p>Qwen3 8B answered 600 multiplications and wrote 100% confidence on 597 of them. It was right 41.8% of the time: 96.7% on two-digit factors, 0% on four-digit ones. Its Brier score of 0.570 means little on its own. A forecaster that never reads the question and only follows the model's record of right and wrong (Foster, 1999) scores 0.249 on the same outcomes. The stated confidence is worse than knowing nothing.</p>
+<p>Qwen3 8B answered 600 multiplications and wrote 100% confidence on 597 of them. It was right 41.8% of the time: 96.7% on two-digit factors, 0% on four-digit ones. Its <span class="term" tabindex="0" data-term="brier">Brier score</span> of 0.570 means little on its own. A forecaster that never reads the question and only follows the model's record of right and wrong (Foster, 1999) scores 0.249 on the same outcomes. <mark>The stated confidence is worse than knowing nothing.</mark></p>
 
 <h2>The order of work</h2>
 
-<p>None of these methods is new. What changed for me is the order: build the null run first, then the measurement, then run the model. Each null run took from under a second to about three minutes on one Mac, and three of the four needed no model at all.</p>
+<p>None of these methods is new. What changed for me is the order: <mark>build the null run first, then the measurement, then run the model.</mark> Each null run took from under a second to about three minutes on one Mac, and three of the four needed no model at all.</p>
 
     </div>
+    <section class="post-terms" aria-labelledby="terms-title">
+      <h2 id="terms-title">Terms in this post</h2>
+      <dl>
+      <div class="term-entry" id="term-brier"><dt>Brier score</dt><dd><p>The mean squared gap between a stated probability and what happened, scored 1 or 0. Lower is better; a forecaster who always says 50% scores 0.25.</p></dd></div>
+      </dl>
+    </section>
     <footer class="post-foot">
       <nav class="post-pager" aria-label="More posts"><a class="pager-card" href="/blog/engine-forgets/" rel="next" data-post="engine-forgets"><span class="pager-label">Newer</span><span class="pager-name">RL taught the model to remember what the engine forgets</span></a></nav>
       <a class="more" href="/blog/">All posts</a>
@@ -92,6 +114,7 @@
 <footer class="onepage-footer"><span>© <span id="yr">2026</span> Tianyi Zhang</span><span class="footer-links"><a href="/blog/feed.xml">RSS</a><a href="#content">Back to top</a></span></footer>
 
 <script src="/script.js?v=53"></script>
-<script defer src="/glass.js?v=4"></script>
+<script defer src="/glass.js?v=6"></script>
+<script defer src="/read.js?v=fc934850"></script>
 </body>
 </html>

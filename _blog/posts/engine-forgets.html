@@ -8,9 +8,20 @@ topics: Post-training, Inference
 summary: In a small hybrid model, RL on rollouts from an approximate-state engine changed the model so that the approximation got worse. The early push needed one term of GRPO's update.
 ---
 
+<aside class="callout takeaways">
+  <p class="callout-label">Key takeaways</p>
+  <ul>
+    <li>Training through the shortcut made it worse. On a fixed probe the tail-replay gap grew from 0.036 to 4.25 nats per token by step 90, and the run collapsed at step 93. After 200 steps of clean training the same gap was lower than at the start, 0.020.</li>
+    <li>The early growth ran through the slow GDN heads' memory. Clean RL taught them to forget faster; RL through the shortcut taught them to remember longer.</li>
+    <li>It needed one term of GRPO's update, the c part from the group-mean baseline. Without it, the state error rose 17% in ten steps instead of 1.6 to 1.7 times.</li>
+    <li>The reuse features I could run, prefix caching and MTP in vLLM and SGLang, did not change the engine–trainer mismatch at the starting weights. FP8 raised its mean about 4.6 times.</li>
+  </ul>
+  <p class="callout-foot">One seed of a 0.8B model; the intervention covers ten steps.</p>
+</aside>
+
 <p>In RL for language models, the samples come from an inference engine and the gradients come from a trainer. The two are meant to compute the same model, and they never quite do. I spent a few weeks measuring what that gap does to a small hybrid model. This post is about the one result that surprised me.</p>
 
-<p>I expected training to adapt the model to its engine. It did the opposite. The model drifted in exactly the direction that made the engine's shortcut worse, and the early part of that drift needed one term of GRPO.</p>
+<p>I expected training to adapt the model to its engine. It did the opposite. <mark>The model drifted in exactly the direction that made the engine's shortcut worse</mark>, and the early part of that drift needed one term of GRPO.</p>
 
 <h2>A shortcut that bets on forgetting</h2>
 
@@ -24,7 +35,7 @@ summary: In a small hybrid model, RL on rollouts from an approximate-state engin
   <figcaption>Figure 1. Tail replay. The two states at the end of the prompt differ mainly by whatever the window's decays leave of the earlier state. A short convolution that also restarts from zero, and errors passed between layers, add the rest. Not to scale.</figcaption>
 </figure>
 
-<p>For a fast head, the window's decays leave almost nothing of the earlier state, so the rebuild is nearly exact. For a slow head they can leave most of it. In layer 4, head 5, the decays leave up to 75% of the earlier state at the start of training, and the engine drops all of it. So the shortcut is accurate exactly when the slow heads forget quickly. It is a bet on forgetting.</p>
+<p>For a fast head, the window's decays leave almost nothing of the earlier state, so the rebuild is nearly exact. For a slow head they can leave most of it. In layer 4, head 5, the decays leave up to 75% of the earlier state at the start of training, and the engine drops all of it. So the shortcut is accurate exactly when the slow heads forget quickly. <mark>It is a bet on forgetting.</mark></p>
 
 <p>The setup: Qwen3.5-0.8B-Base on GSM8K, GRPO with 8 samples per problem and no correction for the mismatch, AdamW at learning rate 2e-6, on one RTX 4090. Three runs started from the same weights. Run (a) used an exact engine. Run (b) used tail replay. Run (f) used an engine that adds a fixed random offset to the weights, rescaled every 10 steps to track the mismatch tail replay would give on (f)'s weights. I measure the mismatch D as the mean over response tokens of KL(q‖p), where q is the engine's next-token distribution and p the trainer's. Runs (b) and (f) both start at about 0.035 nats per token. Everything here is one seed.</p>
 
@@ -75,7 +86,7 @@ summary: In a small hybrid model, RL on rollouts from an approximate-state engin
 
 <p>Over the heads that hold 90% of E, the E-weighted mean change in the window's summed log α was +0.14 at step 30. A rise means longer memory, and the bar I had set for calling it "lengthened" was +0.05. Most of the rise in E came in the first 10 steps, from 909 to 1,525. E reached 1,731 by step 30 and then stayed there, at 1,742 by step 60. Meanwhile the gap kept growing through the sensitivity part. That part also rose under clean training, and I could not explain it.</p>
 
-<p>So the shortcut bets that the slow heads forget within 254 tokens. Clean RL moved the model toward that bet, and RL through the shortcut moved it away.</p>
+<p>So the shortcut bets that the slow heads forget within 254 tokens. <mark>Clean RL moved the model toward that bet, and RL through the shortcut moved it away.</mark></p>
 
 <h2>A term the clean run lacks</h2>
 
@@ -108,7 +119,7 @@ summary: In a small hybrid model, RL on rollouts from an approximate-state engin
   </tbody>
 </table>
 
-<p>With the c part, E grew by a factor of 1.6 to 1.7 in ten steps and the memory lengthened. Without it, E grew by 17% and the memory test read unchanged. The gap on the training batches told the same story. It stayed flat without the c part, from 0.035 to 0.036, and rose with it, to 0.047 and 0.052. Training accuracy rose about the same in all three runs, from 0.27 to between 0.42 and 0.57 at steps 8 and 9.</p>
+<p><mark>With the c part, E grew by a factor of 1.6 to 1.7 in ten steps and the memory lengthened. Without it, E grew by 17% and the memory test read unchanged.</mark> The gap on the training batches told the same story. It stayed flat without the c part, from 0.035 to 0.036, and rose with it, to 0.047 and 0.052. Training accuracy rose about the same in all three runs, from 0.27 to between 0.42 and 0.57 at steps 8 and 9.</p>
 
 <figure>
   <img class="t-light" src="fig5-light.svg" alt="Two panels over ten training steps. Left, the state error E: both runs with the c part rise from 909 to about 1,450 to 1,525; the run without it rises only to about 1,060. Right, the gap D on each training batch: both runs with the c part rise from 0.035 to about 0.05; the run without it stays near 0.036." width="680" height="300">

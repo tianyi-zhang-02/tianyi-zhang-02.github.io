@@ -211,7 +211,7 @@
   }
   var nav = document.querySelector('.portfolio-bar :is(.section-nav, .bar-links)');
   if (nav) lens(nav, 'a[aria-current]');
-  document.querySelectorAll('.topic-switch').forEach(function (box) { lens(box, 'button[aria-pressed="true"]'); });
+  document.querySelectorAll('.topic-switch, .read-seg').forEach(function (box) { lens(box, 'button[aria-pressed="true"]'); });
 
   /* ---- page to page: a post's title flies between its row and its page ---------------------- */
   // The post page names its title in the stylesheet; here the row that was followed takes the same
@@ -235,6 +235,35 @@
     if (to) name(row(to[1]), e.viewTransition);
   });
   // coming back, the row takes the name in theme-init.js, which runs before the first paint
+
+  /* ---- a post: its title docks into the bar ------------------------------------------------- */
+  // Once the large title has scrolled up under the bar, the bar shows it in small type, and beneath it
+  // the section being read. Nothing runs while the page is still.
+  var docked = document.querySelector('.bar-title');
+  var big = document.querySelector('.post-title');
+  if (docked && big && 'IntersectionObserver' in window) {
+    var section = docked.querySelector('.bar-section');
+    var heads = Array.prototype.slice.call(document.querySelectorAll('.post-body h2'));
+    new IntersectionObserver(function (entries) {
+      var e = entries[0];
+      root.classList.toggle('title-docked', !e.isIntersecting && e.boundingClientRect.top < 64);
+    }, { rootMargin: '-64px 0px 0px 0px' }).observe(big);
+    var reading = null, sectionFrame = 0;
+    var follow = function () {
+      sectionFrame = 0;
+      var now = '';
+      for (var i = 0; i < heads.length && heads[i].getBoundingClientRect().top < 140; i++) now = heads[i].textContent;
+      if (now === reading) return;
+      var first = reading === null;
+      reading = now;
+      section.textContent = now;
+      if (!first && now && !still.matches) {
+        section.animate([{ opacity: 0, transform: 'translateY(5px)' }, { opacity: 1, transform: 'none' }], { duration: 280, easing: 'cubic-bezier(.2, .7, .2, 1)' });
+      }
+    };
+    window.addEventListener('scroll', function () { if (!sectionFrame) sectionFrame = requestAnimationFrame(follow); }, { passive: true });
+    follow();
+  }
 
   /* ---- the bar: on phones it draws in while you scroll down -------------------------------- */
   var phone = matchMedia('(max-width: 760px)');

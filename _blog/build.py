@@ -25,6 +25,15 @@ few lines of front matter:
 A folder beside it with the same name (posts/engine-forgets/) holds its figures; they are copied next
 to the page, so the post refers to them by file name.
 
+Inside a post:
+  - Key takeaways and notes are callouts. In Markdown, open one with "::: takeaways" or "::: note" (or
+    "::: note Any label") on its own line and close it with ":::"; in an HTML post, write
+    <aside class="callout takeaways"><p class="callout-label">Key takeaways</p> ... </aside>.
+  - ==text== in Markdown, or <mark> in HTML, highlights a key sentence.
+  - The terms in terms.json are explained in place: the first use of each in a post becomes a link to
+    our Cooking AGI note that shows its definition on hover or tap, and the post ends with the list of
+    terms it used. Headings, links, code, math, tables, captions and callouts are left alone.
+
 The script writes blog/index.html, blog/<slug>/index.html and blog/feed.xml, and rewrites the latest
 posts between the blog:start and blog:end markers in index.html. Every page it writes is plain HTML
 that shares site.css, script.js and glass.js with the homepage. TeX between \\[ \\], $$ $$, \\( \\) or
@@ -58,6 +67,8 @@ EMAIL = "zhangtianyi975@gmail.com"
 # A post that was folded into another keeps its address, as a page that forwards to the other one.
 MOVED = {"rollout-mismatch": "engine-forgets"}
 HOME_LATEST = 3          # the featured card and the next two posts
+NOTES = "https://tianyi-zhang-02.github.io/cooking-agi/"
+TERMS = json.loads((HERE / "terms.json").read_text(encoding="utf-8"))["terms"]
 
 # ---------------------------------------------------------------------------------------- reading
 
@@ -115,6 +126,16 @@ def render_math(items: list[tuple[str, bool]]) -> list[str]:
     return json.loads(run.stdout)
 
 
+CALLOUT = re.compile(r"^:::[ \t]*(takeaways|note)[ \t]*(.*?)\n(.*?)^:::[ \t]*$", re.S | re.M)
+MARK = re.compile(r"==(?=\S)(.+?)(?<=\S)==")
+LABELS = {"takeaways": "Key takeaways", "note": "Note"}
+
+
+def callout(m: re.Match) -> str:
+    kind, label, inner = m.group(1), m.group(2).strip() or LABELS[m.group(1)], m.group(3)
+    return f'<aside class="callout {kind}" markdown="1">\n<p class="callout-label">{html.escape(label)}</p>\n\n{inner}\n</aside>\n'
+
+
 def to_html(source: str) -> tuple[str, list[tuple[str, bool]]]:
     """Markdown to HTML, with each piece of TeX left as a token for body_html to fill in."""
     found: list[tuple[str, bool]] = []
@@ -126,11 +147,16 @@ def to_html(source: str) -> tuple[str, list[tuple[str, bool]]]:
         token = f"MATHTOKEN{len(found) - 1}X"
         return f"\n\n{token}\n\n" if display else token
 
+    def shorthand(text: str) -> str:
+        text = MATH.sub(stash, text)
+        text = CALLOUT.sub(callout, text)
+        return MARK.sub(r"<mark>\1</mark>", text)
+
     parts = FENCE.split(source)
-    source = "".join(part if i % 2 else MATH.sub(stash, part) for i, part in enumerate(parts))
+    source = "".join(part if i % 2 else shorthand(part) for i, part in enumerate(parts))
     out = markdown.markdown(
         source,
-        extensions=["fenced_code", "tables", "footnotes", "sane_lists", TocExtension(slugify=slugify_unicode, toc_depth="2-3")],
+        extensions=["fenced_code", "tables", "footnotes", "sane_lists", "md_in_html", TocExtension(slugify=slugify_unicode, toc_depth="2-3")],
         output_format="html",
     )
     return out, found
@@ -150,6 +176,61 @@ def body_html(post: dict) -> str:
         out = out.replace(token, math)
     # a wide table scrolls on its own on a phone instead of widening the page
     return re.sub(r"<table\b(.*?)</table>", r'<div class="table-wrap"><table\1</table></div>', out, flags=re.S)
+
+
+SKIP = {"a", "code", "pre", "math", "h1", "h2", "h3", "h4", "figcaption", "table", "aside", "ol"}
+TAG = re.compile(r"<(/?)([a-zA-Z][\w-]*)[^>]*?(/?)>")
+
+
+def link_terms(body: str) -> tuple[str, list[dict]]:
+    """Link the first use of each known term in running text; return the body and the terms used, in order."""
+    used: list[dict] = []
+    left = {t["id"]: t for t in TERMS}
+    out, depth, at = [], 0, 0
+    pattern = lambda m: re.compile(r"(?<![\w-])" + re.escape(m) + r"(?![\w-])")
+
+    def wrap(text: str) -> str:
+        pieces = []
+        while left:
+            hits = [(f.start(), -len(m), t, f) for t in left.values() for m in t["match"] if (f := pattern(m).search(text))]
+            if not hits:
+                break
+            _, _, t, f = min(hits, key=lambda h: (h[0], h[1]))
+            word = f.group(0)
+            if t.get("note"):
+                link = f'<a class="term" href="{NOTES}{t["note"]}" data-term="{t["id"]}">{word}</a>'
+            else:
+                link = f'<span class="term" tabindex="0" data-term="{t["id"]}">{word}</span>'
+            pieces.append(text[:f.start()] + link)
+            text = text[f.end():]
+            used.append(t)
+            del left[t["id"]]
+        return "".join(pieces) + text
+
+    for tag in TAG.finditer(body):
+        text = body[at:tag.start()]
+        out.append(text if depth else wrap(text))
+        out.append(tag.group(0))
+        name = tag.group(2).lower()
+        if name in SKIP and not tag.group(3):
+            depth += -1 if tag.group(1) else 1
+        at = tag.end()
+    tail = body[at:]
+    out.append(tail if depth else wrap(tail))
+    return "".join(out), used
+
+
+def terms_list(used: list[dict]) -> str:
+    """The terms a post used, at its end: what each means and where our note on it is."""
+    if not used:
+        return ""
+    e = html.escape
+    rows = []
+    for t in used:
+        note = f'<a class="term-note" href="{NOTES}{t["note"]}">Our note: {e(t["note_title"])}</a>' if t.get("note") else ""
+        rows.append(f'      <div class="term-entry" id="term-{t["id"]}"><dt>{e(t["title"])}</dt><dd><p>{e(t["def"])}</p>{note}</dd></div>')
+    return ('\n    <section class="post-terms" aria-labelledby="terms-title">\n      <h2 id="terms-title">Terms in this post</h2>\n'
+            '      <dl>\n' + "\n".join(rows) + '\n      </dl>\n    </section>')
 
 
 def plain(fragment: str) -> str:
@@ -206,8 +287,16 @@ THEME_TOGGLE = """<button class="theme-toggle" type="button" aria-label="Switch 
     </button>"""
 
 
+READING = """<button class="read-toggle" type="button" aria-label="Reading settings" title="Reading settings" aria-expanded="false" aria-controls="read-pop" hidden>Aa</button>"""
+READ_POP = """
+<div class="read-pop glass" id="read-pop" role="group" aria-label="Reading settings" hidden>
+  <div class="read-row"><span>Font</span><div class="read-seg" role="group" aria-label="Font"><button type="button" data-font="sans" aria-pressed="false">Sans</button><button type="button" data-font="" aria-pressed="true">Serif</button></div></div>
+  <div class="read-row"><span>Size</span><div class="read-seg" role="group" aria-label="Text size"><button type="button" data-size="small" aria-pressed="false" aria-label="Smaller text">A</button><button type="button" data-size="" aria-pressed="true" aria-label="Default size">A</button><button type="button" data-size="large" aria-pressed="false" aria-label="Larger text">A</button></div></div>
+</div>"""
+
+
 def page(*, title: str, description: str, path: str, kind: str, current: str, main: str, v: dict[str, str],
-         extra_script: str = "") -> str:
+         extra_script: str = "", bar_extra: str = "", reading: bool = False) -> str:
     e = html.escape
     url = ORIGIN + path
     return f"""<!doctype html>
@@ -239,15 +328,15 @@ def page(*, title: str, description: str, path: str, kind: str, current: str, ma
 
 <header class="portfolio-bar glass" data-refract="28">
   <div class="portfolio-bar-inner">
-    <a class="portfolio-wordmark" href="/">{AUTHOR}</a>
+    <a class="portfolio-wordmark" href="/">{AUTHOR}</a>{bar_extra}
     <nav class="bar-links" aria-label="Site">
       <a href="/">Home</a>
       <a href="/blog/" aria-current="{current}">Blog</a>
     </nav>
-    {THEME_TOGGLE}
+    {READING if reading else ""}{THEME_TOGGLE}
     <a class="bar-cta" href="mailto:{EMAIL}">Email</a>
   </div>
-</header>
+</header>{READ_POP if reading else ""}
 
 <main class="page blog" id="content">
 {main}
@@ -338,24 +427,29 @@ def post_page(p: dict, newer: dict | None, older: dict | None, v: dict[str, str]
             pager.append(f'<a class="pager-card" href="/blog/{post["slug"]}/" rel="{rel}" data-post="{post["slug"]}"><span class="pager-label">{label}</span><span class="pager-name"{plang}>{e(post["title"])}</span></a>')
     pager_html = f'\n      <nav class="post-pager" aria-label="More posts">{"".join(pager)}</nav>' if pager else ""
     dek = f'\n      <p class="post-dek"{lang}>{e(p["summary"])}</p>' if p["summary"] else ""
+    tags = ""
     if p["topics"]:
         pills = "".join(f'<a class="topic-pill glass" href="/blog/?topic={topic_slug(t)}">{e(t)}</a>' for t in p["topics"])
-        dek += f'\n      <nav class="post-tags" aria-label="Topics">{pills}</nav>'
+        tags = f'<nav class="post-tags" aria-label="Topics">{pills}</nav>'
 
+    # the head: a glass way back to the list, the title and its subtitle, then one line of small facts
     main = f"""  <article class="post" data-post="{p['slug']}">
     <header class="post-head">
-      <p class="post-meta"><a class="post-crumb" href="/blog/">Blog</a><time datetime="{p['date'].isoformat()}">{long_date(p['date'])}</time><span>{p['minutes']} min read</span></p>
+      <a class="post-back glass" href="/blog/"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>Blog</a>
       <h1 class="post-title"{lang}>{e(p['title'])}</h1>{dek}
+      <div class="post-meta"><time datetime="{p['date'].isoformat()}">{long_date(p['date'])}</time><span>{p['minutes']} min read</span>{tags}</div>
     </header>
     <div class="post-body"{lang}>
 {p['html']}
-    </div>
+    </div>{terms_list(p["terms"])}
     <footer class="post-foot">{pager_html}
       <a class="more" href="/blog/">All posts</a>
     </footer>
   </article>"""
+    # once the title has scrolled under the bar, the bar shows it small, with the section being read
+    docked = f'\n    <span class="bar-title" aria-hidden="true"><strong{lang}>{e(p["title"])}</strong><span class="bar-section"{lang}></span></span>'
     return page(title=f"{p['title']} — {AUTHOR}", description=p["excerpt"], path=f"/blog/{p['slug']}/", kind="article",
-                current="true", main=main, v=v)
+                current="true", main=main, v=v, bar_extra=docked, reading=True, extra_script="read.js")
 
 
 def index_page(posts: list[dict], lead: dict, v: dict[str, str]) -> str:
@@ -430,7 +524,7 @@ def main() -> None:
         sys.exit("two posts share an address: " + ", ".join(sorted(s for s in slugs if slugs.count(s) > 1)))
     posts.sort(key=lambda p: (p["date"], p["order"], p["slug"]), reverse=True)
     for p in posts:
-        p["html"] = body_html(p)
+        p["html"], p["terms"] = link_terms(body_html(p))
         p["excerpt"] = p["summary"] or excerpt(p["html"])
         p["minutes"] = minutes(p["html"])
     lead = next((p for p in posts if p["featured"]), posts[0])
