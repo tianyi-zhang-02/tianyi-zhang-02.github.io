@@ -18,7 +18,7 @@
 <link rel="canonical" href="https://tianyi-zhang-02.github.io/blog/null-first/">
 <link rel="alternate" type="application/rss+xml" title="Tianyi Zhang — Blog" href="/blog/feed.xml">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='19' cy='17' r='9' fill='%23b8c6e4'/%3E%3Cellipse cx='19' cy='17' rx='15' ry='4' fill='none' stroke='%23d8c49c' stroke-width='1.6' transform='rotate(-18 19 17)'/%3E%3Ccircle cx='5' cy='6' r='1.6' fill='%23ff9446'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="/site.css?v=59">
+<link rel="stylesheet" href="/site.css?v=60">
 <script src="/theme-init.js?v=10"></script>
 </head>
 <body class="portfolio-refined">
@@ -75,9 +75,21 @@
 
 <p>The replacement compares equal groups, 9 answers per song either way, and asks the mixed group to beat every single notation with each 95% interval above zero. On identical notations it never says yes. On a planted effect it says yes 94% of the time at 100 songs and 2% at 16, which is why the song set grew from 16 to 100 before any model ran.</p>
 
+<figure>
+  <img class="t-light" src="fig1-light.svg" alt="Two rules for &ldquo;mixing notations helps&rdquo;: the first says yes 94% of the time when the notations are identical, the replacement never does." width="680" height="300">
+  <img class="t-dark" src="fig1-dark.svg" alt="" width="680" height="300" loading="lazy">
+  <figcaption>Figure 1. How often each rule says mixing helps, on made-up tables where the answer is known. The replacement needs 100 songs to find a real effect.</figcaption>
+</figure>
+
 <h2>Looking while the answers come in</h2>
 
-<p>A full run is about a week of answers, and I would look. Take a model that passes exactly half of its items. An exact 5% test, checked after every item, says it is better than half 18% of the time by item 100 and 41% of the time by item 5,000. A betting test, where a wealth of 1 is multiplied by 1&nbsp;+&nbsp;λ(x&nbsp;−&nbsp;½) after each item and the test stops at 20, stays under 5% however often you look (Ville, 1939).</p>
+<p>A full run is about a week of answers, and I would look. Take a model that passes exactly half of its items. An exact 5% test, checked after every item, says it is better than half 18% of the time by item 100 and 41% of the time by item 5,000. A <span class="term" tabindex="0" data-term="betting-test">betting test</span>, where a wealth of 1 is multiplied by 1&nbsp;+&nbsp;λ(x&nbsp;−&nbsp;½) after each item and the test stops at 20, stays under 5% however often you look (Ville, 1939).</p>
+
+<figure>
+  <img class="t-light" src="fig2-light.svg" alt="Line chart: the chance of a wrong yes for an exact 5% test checked after every item rises to 18% by item 100 and 41% by item 5,000; a betting test stays under 5%." width="680" height="350">
+  <img class="t-dark" src="fig2-dark.svg" alt="" width="680" height="350" loading="lazy">
+  <figcaption>Figure 2. The chance of a wrong yes for a model that passes exactly half of its items, computed exactly. The test is checked after every item from the 10th; the bet uses &lambda; = 0.4.</figcaption>
+</figure>
 
 <p>On the probe's own rule the bet was valid but not worth it. It found a planted 18-point gap 79% of the time against 95% for one look at the end, and it saved little: it still used 77 of the 100 songs on average. The probe keeps one look at the end.</p>
 
@@ -87,11 +99,23 @@
 
 <p>The real answer, in Qwen3 8B and Llama 3.2 3B: across notations at most 14.4% of arrangements find their partner, against 98.5% to 100% for the same notation in another layout. By this measure the notations are held apart.</p>
 
+<figure>
+  <img class="t-light" src="fig3-light.svg" alt="Bars: the length correction raises a 26% score to 56% on vectors with no length in them; in the real models at most 14.4% of arrangements find their partner across notations, against 98.5 to 100% in the same notation." width="680" height="268">
+  <img class="t-dark" src="fig3-dark.svg" alt="" width="680" height="268" loading="lazy">
+  <figcaption>Figure 3. The length correction on made-up vectors with no length in them (top), and the measure in the real models (bottom).</figcaption>
+</figure>
+
 <p>My own rule, written before the run, had a hole of the same kind. It asked only whether a score beat the nulls and set no size, so it called all three pairs in Qwen "aligned" while the sizes said the opposite.</p>
 
 <h2>A forecaster that knows nothing</h2>
 
 <p>Qwen3 8B answered 600 multiplications and wrote 100% confidence on 597 of them. It was right 41.8% of the time: 96.7% on two-digit factors, 0% on four-digit ones. Its <span class="term" tabindex="0" data-term="brier">Brier score</span> of 0.570 means little on its own. A forecaster that never reads the question and only follows the model's record of right and wrong (Foster, 1999) scores 0.249 on the same outcomes. <mark>The stated confidence is worse than knowing nothing.</mark></p>
+
+<figure>
+  <img class="t-light" src="fig4-light.svg" alt="Bars: Qwen3 8B stated 100% confidence on 597 of 600 multiplications and was right on 41.8%; its Brier score was 0.570, against 0.249 for a forecaster that never reads the question." width="680" height="320">
+  <img class="t-dark" src="fig4-dark.svg" alt="" width="680" height="320" loading="lazy">
+  <figcaption>Figure 4. What Qwen3 8B said about its answers, how often it was right, and the Brier scores of its confidence and of a forecaster that never reads the question.</figcaption>
+</figure>
 
 <h2>The order of work</h2>
 
@@ -101,6 +125,7 @@
     <section class="post-terms" aria-labelledby="terms-title">
       <h2 id="terms-title">Terms in this post</h2>
       <dl>
+      <div class="term-entry" id="term-betting-test"><dt>Betting test</dt><dd><p>A test that may be checked after every item: start with a wealth of 1, bet a little on each answer, and say yes only when the wealth reaches 1/α, 20 for a 5% test. When the answer is no the bet is a fair game, so by Ville&#x27;s inequality that happens at most α of the time.</p></dd></div>
       <div class="term-entry" id="term-brier"><dt>Brier score</dt><dd><p>The mean squared gap between a stated probability and what happened, scored 1 or 0. Lower is better; a forecaster who always says 50% scores 0.25.</p></dd></div>
       </dl>
     </section>

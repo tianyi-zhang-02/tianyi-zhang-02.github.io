@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"><title>Attention for the token “sat”: weight .10 on The, .80 on cat, .10 on sat; later tokens are masked.</title>
+<text x="40.0" y="34.0" fill="#a1a1a6" font-size="14" text-anchor="start" font-weight="400">the query “sat” weighs every token up to itself</text>
+<line x1="40.0" y1="300.0" x2="592.0" y2="300.0" stroke="#48484a" stroke-width="1" stroke-linecap="round"/>
+<rect x="40.0" y="54.0" width="82.0" height="38.0" rx="10" fill="#1c1c1e"/>
+<text x="81.0" y="78.0" fill="#f5f5f7" font-size="16" text-anchor="middle" font-weight="400">The</text>
+<rect x="54.0" y="282.0" width="54.0" height="18.0" rx="5" fill="#2997ff"/>
+<text x="81.0" y="272.0" fill="#f5f5f7" font-size="15" text-anchor="middle" font-weight="600">.10</text>
+<rect x="134.0" y="54.0" width="82.0" height="38.0" rx="10" fill="#1c1c1e"/>
+<text x="175.0" y="78.0" fill="#f5f5f7" font-size="16" text-anchor="middle" font-weight="400">cat</text>
+<rect x="148.0" y="156.0" width="54.0" height="144.0" rx="5" fill="#2997ff"/>
+<text x="175.0" y="146.0" fill="#f5f5f7" font-size="15" text-anchor="middle" font-weight="600">.80</text>
+<rect x="228.0" y="54.0" width="82.0" height="38.0" rx="10" fill="#2997ff"/>
+<text x="269.0" y="78.0" fill="#ffffff" font-size="16" text-anchor="middle" font-weight="600">sat</text>
+<rect x="242.0" y="282.0" width="54.0" height="18.0" rx="5" fill="#2997ff"/>
+<text x="269.0" y="272.0" fill="#f5f5f7" font-size="15" text-anchor="middle" font-weight="600">.10</text>
+<rect x="322.0" y="54.0" width="82.0" height="38.0" rx="10" fill="#1c1c1e"/>
+<text x="363.0" y="78.0" fill="#f5f5f7" font-size="16" text-anchor="middle" font-weight="400">on</text>
+<rect x="336.0" y="272.0" width="54.0" height="28.0" rx="5" fill="none" stroke="#48484a" stroke-width="1.2" stroke-dasharray="3 3"/>
+<rect x="416.0" y="54.0" width="82.0" height="38.0" rx="10" fill="#1c1c1e"/>
+<text x="457.0" y="78.0" fill="#f5f5f7" font-size="16" text-anchor="middle" font-weight="400">the</text>
+<rect x="430.0" y="272.0" width="54.0" height="28.0" rx="5" fill="none" stroke="#48484a" stroke-width="1.2" stroke-dasharray="3 3"/>
+<rect x="510.0" y="54.0" width="82.0" height="38.0" rx="10" fill="#1c1c1e"/>
+<text x="551.0" y="78.0" fill="#f5f5f7" font-size="16" text-anchor="middle" font-weight="400">mat</text>
+<rect x="524.0" y="272.0" width="54.0" height="28.0" rx="5" fill="none" stroke="#48484a" stroke-width="1.2" stroke-dasharray="3 3"/>
+<text x="457.0" y="324.0" fill="#a1a1a6" font-size="13" text-anchor="middle" font-weight="400">later tokens are masked</text>
+<text x="175.0" y="324.0" fill="#a1a1a6" font-size="13" text-anchor="middle" font-weight="400">weights sum to 1</text>
+<text x="40.0" y="370.0" fill="#f5f5f7" font-size="15" text-anchor="start" font-weight="400">output for “sat” = .10 · v(The) + .80 · v(cat) + .10 · v(sat)</text>
+</svg>

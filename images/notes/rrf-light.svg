@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"><title>Reciprocal rank fusion with k = 10: B scores 0.174, C 0.160, A 0.091, D 0.077.</title>
+<text x="40.0" y="60.0" fill="#0071e3" font-size="14" text-anchor="start" font-weight="600">keyword</text>
+<text x="160.0" y="60.0" fill="#e8590c" font-size="14" text-anchor="start" font-weight="600">dense</text>
+<rect x="40.0" y="78.0" width="104.0" height="38.0" rx="9" fill="none" stroke="#0071e3" stroke-width="1.8"/>
+<text x="53.0" y="103.0" fill="#6e6e73" font-size="13" text-anchor="start" font-weight="400">#1</text>
+<text x="86.0" y="103.0" fill="#1d1d1f" font-size="16" text-anchor="middle" font-weight="600">A</text>
+<text x="132.0" y="103.0" fill="#6e6e73" font-size="12" text-anchor="end" font-weight="400">1/11</text>
+<rect x="160.0" y="78.0" width="104.0" height="38.0" rx="9" fill="none" stroke="#e8590c" stroke-width="1.8"/>
+<text x="173.0" y="103.0" fill="#6e6e73" font-size="13" text-anchor="start" font-weight="400">#1</text>
+<text x="206.0" y="103.0" fill="#1d1d1f" font-size="16" text-anchor="middle" font-weight="600">B</text>
+<text x="252.0" y="103.0" fill="#6e6e73" font-size="12" text-anchor="end" font-weight="400">1/11</text>
+<rect x="40.0" y="128.0" width="104.0" height="38.0" rx="9" fill="none" stroke="#0071e3" stroke-width="1.8"/>
+<text x="53.0" y="153.0" fill="#6e6e73" font-size="13" text-anchor="start" font-weight="400">#2</text>
+<text x="86.0" y="153.0" fill="#1d1d1f" font-size="16" text-anchor="middle" font-weight="600">B</text>
+<text x="132.0" y="153.0" fill="#6e6e73" font-size="12" text-anchor="end" font-weight="400">1/12</text>
+<rect x="160.0" y="128.0" width="104.0" height="38.0" rx="9" fill="none" stroke="#e8590c" stroke-width="1.8"/>
+<text x="173.0" y="153.0" fill="#6e6e73" font-size="13" text-anchor="start" font-weight="400">#2</text>
+<text x="206.0" y="153.0" fill="#1d1d1f" font-size="16" text-anchor="middle" font-weight="600">C</text>
+<text x="252.0" y="153.0" fill="#6e6e73" font-size="12" text-anchor="end" font-weight="400">1/12</text>
+<rect x="40.0" y="178.0" width="104.0" height="38.0" rx="9" fill="none" stroke="#0071e3" stroke-width="1.8"/>
+<text x="53.0" y="203.0" fill="#6e6e73" font-size="13" text-anchor="start" font-weight="400">#3</text>
+<text x="86.0" y="203.0" fill="#1d1d1f" font-size="16" text-anchor="middle" font-weight="600">C</text>
+<text x="132.0" y="203.0" fill="#6e6e73" font-size="12" text-anchor="end" font-weight="400">1/13</text>
+<rect x="160.0" y="178.0" width="104.0" height="38.0" rx="9" fill="none" stroke="#e8590c" stroke-width="1.8"/>
+<text x="173.0" y="203.0" fill="#6e6e73" font-size="13" text-anchor="start" font-weight="400">#3</text>
+<text x="206.0" y="203.0" fill="#1d1d1f" font-size="16" text-anchor="middle" font-weight="600">D</text>
+<text x="252.0" y="203.0" fill="#6e6e73" font-size="12" text-anchor="end" font-weight="400">1/13</text>
+<line x1="280.0" y1="147.0" x2="316.0" y2="147.0" stroke="#6e6e73" stroke-width="1.5" stroke-linecap="round"/><polyline points="310.8,150.5 318.0,147.0 310.8,143.5" fill="none" stroke="#6e6e73" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="338.0" y="60.0" fill="#1d1d1f" font-size="14" text-anchor="start" font-weight="600">fused</text>
+<text x="338.0" y="96.0" fill="#1d1d1f" font-size="16" text-anchor="start" font-weight="600">B</text>
+<rect x="362.0" y="80.0" width="98.4" height="24.0" rx="5" fill="#0071e3"/>
+<rect x="462.4" y="80.0" width="107.6" height="24.0" rx="5" fill="#e8590c"/>
+<text x="580.0" y="97.0" fill="#1d1d1f" font-size="14" text-anchor="start" font-weight="400">0.174</text>
+<text x="338.0" y="142.0" fill="#1d1d1f" font-size="16" text-anchor="start" font-weight="600">C</text>
+<rect x="362.0" y="126.0" width="90.7" height="24.0" rx="5" fill="#0071e3"/>
+<rect x="454.7" y="126.0" width="98.4" height="24.0" rx="5" fill="#e8590c"/>
+<text x="563.1" y="143.0" fill="#1d1d1f" font-size="14" text-anchor="start" font-weight="400">0.160</text>
+<text x="338.0" y="188.0" fill="#1d1d1f" font-size="16" text-anchor="start" font-weight="600">A</text>
+<rect x="362.0" y="172.0" width="107.6" height="24.0" rx="5" fill="#0071e3"/>
+<text x="479.6" y="189.0" fill="#1d1d1f" font-size="14" text-anchor="start" font-weight="400">0.091</text>
+<text x="338.0" y="234.0" fill="#1d1d1f" font-size="16" text-anchor="start" font-weight="600">D</text>
+<rect x="362.0" y="218.0" width="90.7" height="24.0" rx="5" fill="#e8590c"/>
+<text x="462.7" y="235.0" fill="#1d1d1f" font-size="14" text-anchor="start" font-weight="400">0.077</text>
+<text x="40.0" y="300.0" fill="#6e6e73" font-size="13" text-anchor="start" font-weight="400">each list adds 1 / (k + rank) for every document it holds; here k = 10</text>
+<text x="40.0" y="322.0" fill="#6e6e73" font-size="13" text-anchor="start" font-weight="400">B and C are in both lists, so they rise above A, the keyword list's first</text>
+</svg>

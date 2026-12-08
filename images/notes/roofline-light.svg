@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"><title>Roofline of an H100: decode at batch 1, 8 and 64 is memory-bound; at 512 it reaches the compute roof.</title>
+<rect x="78.0" y="40.0" width="369.2" height="290.0" rx="0" fill="#eef5fd"/>
+<rect x="447.2" y="40.0" width="162.8" height="290.0" rx="0" fill="#fdf1ea"/>
+<line x1="78.0" y1="267.0" x2="610.0" y2="267.0" stroke="#e5e5ea" stroke-width="1.0" stroke-linecap="round"/>
+<text x="70.0" y="271.0" fill="#6e6e73" font-size="12" text-anchor="end" font-weight="400">1</text>
+<line x1="78.0" y1="204.0" x2="610.0" y2="204.0" stroke="#e5e5ea" stroke-width="1.0" stroke-linecap="round"/>
+<text x="70.0" y="208.0" fill="#6e6e73" font-size="12" text-anchor="end" font-weight="400">10</text>
+<line x1="78.0" y1="141.0" x2="610.0" y2="141.0" stroke="#e5e5ea" stroke-width="1.0" stroke-linecap="round"/>
+<text x="70.0" y="145.0" fill="#6e6e73" font-size="12" text-anchor="end" font-weight="400">100</text>
+<line x1="78.0" y1="77.9" x2="610.0" y2="77.9" stroke="#e5e5ea" stroke-width="1.0" stroke-linecap="round"/>
+<text x="70.0" y="81.9" fill="#6e6e73" font-size="12" text-anchor="end" font-weight="400">1,000</text>
+<text x="78.0" y="348.0" fill="#6e6e73" font-size="12" text-anchor="middle" font-weight="400">0.1</text>
+<text x="184.4" y="348.0" fill="#6e6e73" font-size="12" text-anchor="middle" font-weight="400">1</text>
+<text x="290.8" y="348.0" fill="#6e6e73" font-size="12" text-anchor="middle" font-weight="400">10</text>
+<text x="397.2" y="348.0" fill="#6e6e73" font-size="12" text-anchor="middle" font-weight="400">100</text>
+<text x="503.6" y="348.0" fill="#6e6e73" font-size="12" text-anchor="middle" font-weight="400">1,000</text>
+<text x="610.0" y="348.0" fill="#6e6e73" font-size="12" text-anchor="middle" font-weight="400">10,000</text>
+<line x1="78.0" y1="330.0" x2="610.0" y2="330.0" stroke="#c7c7cc" stroke-width="1.0" stroke-linecap="round"/>
+<polyline points="78.0,296.9 80.7,295.3 83.3,293.7 86.0,292.1 88.7,290.6 91.4,289.0 94.0,287.4 96.7,285.8 99.4,284.2 102.1,282.6 104.7,281.1 107.4,279.5 110.1,277.9 112.8,276.3 115.4,274.7 118.1,273.1 120.8,271.6 123.4,270.0 126.1,268.4 128.8,266.8 131.5,265.2 134.1,263.6 136.8,262.1 139.5,260.5 142.2,258.9 144.8,257.3 147.5,255.7 150.2,254.1 152.9,252.6 155.5,251.0 158.2,249.4 160.9,247.8 163.5,246.2 166.2,244.6 168.9,243.1 171.6,241.5 174.2,239.9 176.9,238.3 179.6,236.7 182.3,235.1 184.9,233.6 187.6,232.0 190.3,230.4 193.0,228.8 195.6,227.2 198.3,225.6 201.0,224.1 203.6,222.5 206.3,220.9 209.0,219.3 211.7,217.7 214.3,216.1 217.0,214.6 219.7,213.0 222.4,211.4 225.0,209.8 227.7,208.2 230.4,206.6 233.1,205.1 235.7,203.5 238.4,201.9 241.1,200.3 243.7,198.7 246.4,197.2 249.1,195.6 251.8,194.0 254.4,192.4 257.1,190.8 259.8,189.2 262.5,187.7 265.1,186.1 267.8,184.5 270.5,182.9 273.2,181.3 275.8,179.7 278.5,178.2 281.2,176.6 283.8,175.0 286.5,173.4 289.2,171.8 291.9,170.2 294.5,168.7 297.2,167.1 299.9,165.5 302.6,163.9 305.2,162.3 307.9,160.7 310.6,159.2 313.3,157.6 315.9,156.0 318.6,154.4 321.3,152.8 323.9,151.2 326.6,149.7 329.3,148.1 332.0,146.5 334.6,144.9 337.3,143.3 340.0,141.7 342.7,140.2 345.3,138.6 348.0,137.0 350.7,135.4 353.4,133.8 356.0,132.2 358.7,130.7 361.4,129.1 364.1,127.5 366.7,125.9 369.4,124.3 372.1,122.7 374.7,121.2 377.4,119.6 380.1,118.0 382.8,116.4 385.4,114.8 388.1,113.2 390.8,111.7 393.5,110.1 396.1,108.5 398.8,106.9 401.5,105.3 404.2,103.7 406.8,102.2 409.5,100.6 412.2,99.0 414.8,97.4 417.5,95.8 420.2,94.2 422.9,92.7 425.5,91.1 428.2,89.5 430.9,87.9 433.6,86.3 436.2,84.7 438.9,83.2 441.6,81.6 444.3,80.0 446.9,78.4 449.6,78.2 452.3,78.2 454.9,78.2 457.6,78.2 460.3,78.2 463.0,78.2 465.6,78.2 468.3,78.2 471.0,78.2 473.7,78.2 476.3,78.2 479.0,78.2 481.7,78.2 484.4,78.2 487.0,78.2 489.7,78.2 492.4,78.2 495.0,78.2 497.7,78.2 500.4,78.2 503.1,78.2 505.7,78.2 508.4,78.2 511.1,78.2 513.8,78.2 516.4,78.2 519.1,78.2 521.8,78.2 524.5,78.2 527.1,78.2 529.8,78.2 532.5,78.2 535.1,78.2 537.8,78.2 540.5,78.2 543.2,78.2 545.8,78.2 548.5,78.2 551.2,78.2 553.9,78.2 556.5,78.2 559.2,78.2 561.9,78.2 564.6,78.2 567.2,78.2 569.9,78.2 572.6,78.2 575.2,78.2 577.9,78.2 580.6,78.2 583.3,78.2 585.9,78.2 588.6,78.2 591.3,78.2 594.0,78.2 596.6,78.2 599.3,78.2 602.0,78.2 604.7,78.2 607.3,78.2 610.0,78.2" fill="none" stroke="#1d1d1f" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="447.2" y1="78.2" x2="447.2" y2="330.0" stroke="#1d1d1f" stroke-width="1" stroke-linecap="round" stroke-dasharray="4 4"/>
+<text x="453.2" y="320.0" fill="#1d1d1f" font-size="12" text-anchor="start" font-weight="400">ridge ≈ 295 FLOP/byte</text>
+<circle cx="184.4" cy="233.9" r="6" fill="#0071e3" stroke="#ffffff" stroke-width="2"/>
+<text x="174.4" y="223.9" fill="#1d1d1f" font-size="13" text-anchor="end" font-weight="600">batch 1</text>
+<circle cx="280.5" cy="177.0" r="6" fill="#0071e3" stroke="#ffffff" stroke-width="2"/>
+<text x="270.5" y="167.0" fill="#1d1d1f" font-size="13" text-anchor="end" font-weight="600">8</text>
+<circle cx="376.6" cy="120.1" r="6" fill="#0071e3" stroke="#ffffff" stroke-width="2"/>
+<text x="366.6" y="110.1" fill="#1d1d1f" font-size="13" text-anchor="end" font-weight="600">64</text>
+<circle cx="472.7" cy="78.2" r="6" fill="#e8590c" stroke="#ffffff" stroke-width="2"/>
+<text x="476.7" y="102.2" fill="#1d1d1f" font-size="13" text-anchor="middle" font-weight="600">512</text>
+<text x="90.0" y="62.0" fill="#0071e3" font-size="14" text-anchor="start" font-weight="600">memory-bound</text>
+<text x="90.0" y="80.0" fill="#6e6e73" font-size="12" text-anchor="start" font-weight="400">waiting on 3.35 TB/s of memory</text>
+<text x="598.0" y="173.9" fill="#e8590c" font-size="14" text-anchor="end" font-weight="600">compute-bound</text>
+<text x="598.0" y="191.9" fill="#6e6e73" font-size="12" text-anchor="end" font-weight="400">at 989 TFLOPS</text>
+<text x="598.0" y="207.9" fill="#6e6e73" font-size="12" text-anchor="end" font-weight="400">of BF16 math</text>
+<text x="344.0" y="370.0" fill="#6e6e73" font-size="12" text-anchor="middle" font-weight="400">FLOP per byte read (log); decode reads every weight once per step</text>
+<text x="14.0" y="26.0" fill="#6e6e73" font-size="12" text-anchor="start" font-weight="400">TFLOPS (log)</text>
+</svg>

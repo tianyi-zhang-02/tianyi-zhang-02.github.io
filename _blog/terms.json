@@ -3,7 +3,9 @@
   "terms": [
     {
       "id": "inference-engine",
-      "match": ["inference engine"],
+      "match": [
+        "inference engine"
+      ],
       "title": "Inference engine",
       "def": "The serving software that samples the rollouts, such as vLLM or SGLang. Its token probabilities can differ slightly from the trainer's even with identical weights.",
       "note": "05-post-training/post-training-infrastructure.en.html#two-numerical-agreement-a-silent-crack",
@@ -11,7 +13,9 @@
     },
     {
       "id": "gdn",
-      "match": ["Gated DeltaNet"],
+      "match": [
+        "Gated DeltaNet"
+      ],
       "title": "Gated DeltaNet (GDN)",
       "def": "A recurrent layer with a fixed-size state per head. At each token it decays the state, then writes the token in by correcting what the state predicted for it.",
       "note": "00-foundations/deep-dives/gated-deltanet.en.html",
@@ -19,7 +23,10 @@
     },
     {
       "id": "kv-cache",
-      "match": ["attention cache", "KV cache"],
+      "match": [
+        "attention cache",
+        "KV cache"
+      ],
       "title": "KV cache",
       "def": "The keys and values attention keeps for earlier tokens, so a new token does not recompute them.",
       "note": "00-foundations/deep-dives/kv-cache-and-inference.en.html",
@@ -27,7 +34,9 @@
     },
     {
       "id": "tail-replay",
-      "match": ["Tail-Replay"],
+      "match": [
+        "Tail-Replay"
+      ],
       "title": "Tail-Replay",
       "def": "A published prefix-caching method for hybrid models. On a cache hit it keeps the attention cache and rebuilds each GDN state by replaying only the last 5–10% of the prefix from a zero state.",
       "note": "00-foundations/deep-dives/hybrid-prefix-cache.en.html",
@@ -35,7 +44,9 @@
     },
     {
       "id": "grpo",
-      "match": ["GRPO"],
+      "match": [
+        "GRPO"
+      ],
       "title": "GRPO",
       "def": "Group Relative Policy Optimization. Sample several answers to one prompt and score each against the mean reward of its group, so no value model is needed.",
       "note": "05-post-training/after-ppo.en.html",
@@ -43,7 +54,9 @@
     },
     {
       "id": "kl",
-      "match": ["KL(q‖p)"],
+      "match": [
+        "KL(q‖p)"
+      ],
       "title": "KL divergence",
       "def": "How far one probability distribution is from another. KL(q‖p) here compares the engine's next-token distribution q with the trainer's p, in nats per token.",
       "note": "05-post-training/rlhf/kl-estimators.en.html",
@@ -51,7 +64,9 @@
     },
     {
       "id": "baseline",
-      "match": ["group-mean baseline"],
+      "match": [
+        "group-mean baseline"
+      ],
       "title": "Baseline",
       "def": "The reward an answer is compared against. GRPO uses the mean reward of the answer's group; RLOO leaves the answer itself out of that mean.",
       "note": "05-post-training/rloo.en.html",
@@ -59,7 +74,9 @@
     },
     {
       "id": "prefix-caching",
-      "match": ["prefix caching"],
+      "match": [
+        "prefix caching"
+      ],
       "title": "Prefix caching",
       "def": "Computing a shared prompt once and letting every sample continue from the cached result. In a hybrid model the cache also has to hold each recurrent state.",
       "note": "00-foundations/deep-dives/hybrid-prefix-cache.en.html",
@@ -67,7 +84,10 @@
     },
     {
       "id": "engines",
-      "match": ["vLLM", "SGLang"],
+      "match": [
+        "vLLM",
+        "SGLang"
+      ],
       "title": "vLLM and SGLang",
       "def": "Open-source LLM inference engines. RL frameworks use them to generate rollouts.",
       "note": "06-systems/inference-frameworks.en.html",
@@ -75,7 +95,9 @@
     },
     {
       "id": "bf16",
-      "match": ["bf16"],
+      "match": [
+        "bf16"
+      ],
       "title": "bf16",
       "def": "bfloat16: 16-bit floating point with float32's exponent range and fewer mantissa bits, the usual format for training and serving LLMs.",
       "note": "00-foundations/deep-dives/precision-and-memory.en.html",
@@ -83,7 +105,9 @@
     },
     {
       "id": "fp8",
-      "match": ["FP8"],
+      "match": [
+        "FP8"
+      ],
       "title": "FP8",
       "def": "8-bit floating point. An FP8 engine keeps weights, and often the KV cache, in 8 bits, trading some precision for memory and speed.",
       "note": "12-infra/quantization/fp8-and-kv-cache.en.html",
@@ -91,9 +115,19 @@
     },
     {
       "id": "brier",
-      "match": ["Brier score"],
+      "match": [
+        "Brier score"
+      ],
       "title": "Brier score",
       "def": "The mean squared gap between a stated probability and what happened, scored 1 or 0. Lower is better; a forecaster who always says 50% scores 0.25."
+    },
+    {
+      "id": "betting-test",
+      "match": [
+        "betting test"
+      ],
+      "title": "Betting test",
+      "def": "A test that may be checked after every item: start with a wealth of 1, bet a little on each answer, and say yes only when the wealth reaches 1/α, 20 for a 5% test. When the answer is no the bet is a fair game, so by Ville's inequality that happens at most α of the time."
     }
   ]
 }
