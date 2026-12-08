@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0">
+<channel>
+  <title>Tianyi Zhang — Blog</title>
+  <link>https://tianyi-zhang-02.github.io/blog/</link>
+  <description>Writing by Tianyi Zhang.</description>
+  <language>en</language>
+  <item>
+    <title>RL taught the model to remember what the engine forgets</title>
+    <link>https://tianyi-zhang-02.github.io/blog/engine-forgets/</link>
+    <guid>https://tianyi-zhang-02.github.io/blog/engine-forgets/</guid>
+    <pubDate>Tue, 08 Dec 2026 12:00:00 +0000</pubDate>
+    <description>In a small hybrid model, RL on rollouts from an approximate-state engine changed the model so that the approximation got worse. The early push needed one term of GRPO&#x27;s update.</description>
+  </item>
+  <item>
+    <title>Notes from a closed study: rollout mismatch in a small hybrid model</title>
+    <link>https://tianyi-zhang-02.github.io/blog/rollout-mismatch/</link>
+    <guid>https://tianyi-zhang-02.github.io/blog/rollout-mismatch/</guid>
+    <pubDate>Tue, 08 Dec 2026 12:00:00 +0000</pubDate>
+    <description>In RL for language models, the rollouts come from an inference engine and the gradients come from a trainer. The two compute slightly different token probabilities. Call the engine&#x27;s distribution q and the trainer&#x27;s p, and measure the gap as D: the mean over response tokens of the full-vocabulary KL(q‖p), in nats per token. Uncorrected training treats q&#x27;s samples as if they came from p.</description>
+  </item>
+</channel>
+</rss>

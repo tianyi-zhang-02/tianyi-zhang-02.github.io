@@ -1,0 +1,124 @@
+---
+title: RL taught the model to remember what the engine forgets
+date: 2026-12-08
+order: 1
+summary: In a small hybrid model, RL on rollouts from an approximate-state engine changed the model so that the approximation got worse. The early push needed one term of GRPO's update.
+---
+
+<p>In RL for language models, the samples come from an inference engine and the gradients come from a trainer. The two are meant to compute the same model, and they never quite do. I spent a few weeks measuring what that gap does to a small hybrid model. Most of it is in a longer record, linked at the end. This post is about the one result that surprised me.</p>
+
+<p>I expected training to adapt the model to its engine. It did the opposite. The model drifted in exactly the direction that made the engine's shortcut worse, and the early part of that drift needed one term of GRPO.</p>
+
+<h2>A shortcut that bets on forgetting</h2>
+
+<p>Qwen3.5 mixes full-attention layers with Gated DeltaNet (GDN) layers. A GDN head keeps a small matrix as its state. At each token it first scales the state by a decay α between 0 and 1, then writes the token in. After n tokens, what is left of an earlier state is at most the product of those n decays. Heads with α close to 1 remember for a long time. Heads with smaller α forget within a few dozen tokens.</p>
+
+<p>Recomputing these states for a long prompt is expensive, so serving systems look for shortcuts. One published method, Tail-Replay, keeps the attention cache and no recurrent state. On a cache hit, it rebuilds each GDN state by replaying only the last 5–10% of the prefix from a zero state. For serving, its authors report that it keeps 92.8–99.9% of full-prefill quality on LongBench and RULER. I emulated it in Hugging Face Transformers, not with the paper's code, at 10% of the prompt, about 254 tokens here. Then I used it as the engine for RL. The trainer runs the states over the whole prompt.</p>
+
+<figure>
+  <img class="t-light" src="fig1-light.svg" alt="Two timelines over the same prompt. The trainer's GDN state runs from the first token. The engine's starts from zero at the last 10% of the prompt. At the end of the prompt the two states differ by what survives the window." width="680" height="250">
+  <img class="t-dark" src="fig1-dark.svg" alt="" width="680" height="250" loading="lazy">
+  <figcaption>Figure 1. Tail replay. The two states at the end of the prompt differ mainly by whatever the window's decays leave of the earlier state. A short convolution that also restarts from zero, and errors passed between layers, add the rest. Not to scale.</figcaption>
+</figure>
+
+<p>For a fast head, the window's decays leave almost nothing of the earlier state, so the rebuild is nearly exact. For a slow head they can leave most of it. In layer 4, head 5, the decays leave up to 75% of the earlier state at the start of training, and the engine drops all of it. So the shortcut is accurate exactly when the slow heads forget quickly. It is a bet on forgetting.</p>
+
+<p>The setup: Qwen3.5-0.8B-Base on GSM8K, GRPO with 8 samples per problem and no correction for the mismatch, AdamW at learning rate 2e-6, on one RTX 4090. Three runs started from the same weights. Run (a) used an exact engine. Run (b) used tail replay. Run (f) used an engine that adds a fixed random offset to the weights, rescaled every 10 steps to track the mismatch tail replay would give on (f)'s weights. That tracking held until step 180 and broke at step 190. I measure the mismatch D as the mean over response tokens of KL(q‖p), where q is the engine's next-token distribution and p the trainer's. Runs (b) and (f) both start at about 0.035 nats per token. Everything here is one seed.</p>
+
+<h2>The gap grew only under the shortcut</h2>
+
+<p>A batch metric is a poor way to watch this gap, because the problems change every step. So every 10 steps I scored a fixed probe: the same 32 problems with 8 samples each, run through tail replay on the run's current weights. For runs (a) and (f) this asks a hypothetical question: if this model were served through tail replay now, how far apart would engine and trainer be?</p>
+
+<figure>
+  <img class="t-light" src="fig2-light.svg" alt="Line chart of the tail-replay gap on a fixed probe, log scale, over 200 training steps. The run trained through tail replay rises from 0.036 to above 10. The run trained through a weight offset stays near 0.04 until about step 140. The exactly trained run is at 0.020 at step 200." width="680" height="330">
+  <img class="t-dark" src="fig2-dark.svg" alt="" width="680" height="330" loading="lazy">
+  <figcaption>Figure 2. The tail-replay gap on a fixed probe, measured on each run's current weights. All three runs start at 0.036. Run (a) was measured again only at step 200.</figcaption>
+</figure>
+
+<p>Under (b), the gap grew from the first steps: 0.036 at step 0, 0.098 at step 30, 4.25 at step 90. Its training accuracy rose from 0.27 to between 0.5 and 0.75 at every tenth step through step 70, then fell to zero, and the run met its collapse rule at step 93. Under (f), the same measurement stayed between 0.028 and 0.046 through step 130, while (f)'s training accuracy was between 0.56 and 0.81 at every tenth step from step 10 to step 90. Late in that run the measurement rose too, which I did not follow up. After 200 steps of clean training it was lower than at the start, 0.020.</p>
+
+<p>That the mismatch grows during uncorrected training is not new. It has been reported from batch metrics several times, for example in the FP16 paper and in GRACE. Ring-1T, Score Centering and GRACE describe the growth as a feedback loop. The controls are what help here. Training on a different mismatch did not grow this one for 130 steps, and clean training left it lower. So the early growth came from training on the shortcut's own rollouts.</p>
+
+<h2>The slow heads learned to remember</h2>
+
+<p>Where in the weights does the growth live? To find out, I split the probe's change in ln D into three parts that add up exactly. Either the text moved to places where replay does worse, or the rebuilt states got further from the exact ones, or the same state error started to cost more KL. The middle part is read through E, the squared error of the rebuilt GDN states at the end of the prompt, summed over layers and heads.</p>
+
+<p>Gate 1 kept only each run's final weights. For (b), I re-ran it with a checkpoint every 10 steps. The re-run is not bit-identical to the first, and the (b) numbers in this section and in Figure 3 come from it. At step 30 the gap's ln D had risen by 1.20. The state part was +0.64 of that, and the sensitivity part about as much. The state part is the one I could trace into the weights.</p>
+
+<p>Clean training cut E from 909 to 217 by step 200, because the slow heads learned to forget faster. In layer 4, head 5, the share of the earlier state that the decays leave after the window fell from 75% to 17%. Training through tail replay did the opposite. By step 30, E had risen to 1,731, and the same head's share was 92%.</p>
+
+<figure>
+  <img class="t-light" src="fig3-light.svg" alt="Dot plot for ten heads. For each head, the share of earlier state that the decays leave after the window: at the start, after 200 exact training steps, and after 30 tail-replay steps. Exact training moves nearly every head to the left, toward forgetting. Tail-replay training moves them to the right, toward 100%." width="680" height="362">
+  <img class="t-dark" src="fig3-dark.svg" alt="" width="680" height="362" loading="lazy">
+  <figcaption>Figure 3. The ten heads with the most state error at the start, which hold 68% of it. The share is the product of the head's decays over the window, on the probe; it is an upper bound on what is left. Layer 0, head 8 keeps essentially all of its state in every case.</figcaption>
+</figure>
+
+<p>Over the heads that hold 90% of E, the E-weighted mean change in the window's summed log α was +0.14 at step 30. A rise means longer memory, and the bar I had set for calling it "lengthened" was +0.05. Most of the rise in E came in the first 10 steps, from 909 to 1,525. E reached 1,731 by step 30 and then stayed there, at 1,742 by step 60. Meanwhile the gap kept growing through the sensitivity part. That part also rose under clean training, and I could not explain it.</p>
+
+<p>So the shortcut bets that the slow heads forget within 254 tokens. Clean RL moved the model toward that bet, and RL through the shortcut moved it away.</p>
+
+<h2>A term the clean run lacks</h2>
+
+<p>GRPO scores each answer against the mean reward of its group. In expectation, the uncorrected update then splits into two parts. One is the gradient of the engine's own reward with the engine's error held fixed, which EPRO describes; a clean run has it too. The other comes from the group-mean baseline. It is minus the gradient of the mismatch, weighted by how much better or worse each prefix is expected to do than its problem as a whole. With no mismatch it is zero. Han and Hu give this term. I'll call it the c part.</p>
+
+<p>To see what it does, think about moving the trainer away from the engine. The engine sampled each answer, so on average it likes that answer at least as much as the trainer does. Pull the trainer's logits away from the engine's, and the trainer's log-probability of the sampled answers goes down on average. It goes down most where the two already disagreed. GRPO wants to lower the log-probability of the worse answers in each group. In (b)'s first batch, the worse answers carried more mismatch on average: 0.035 against 0.028 nats per token. They were also somewhat longer, 113 tokens against 89, though that gap is within the noise. So part of "lower the worse answers" became "move away from the engine".</p>
+
+<p>I measured this on (b)'s first batch. Take a direction that moves only the trainer away from the engine. The update's component along it was +1.37, with a 90% bootstrap interval over groups of +0.76 to +1.98, and +0.84 of it came from the c part. Only the sign means much here, because the scale depends on how the direction is measured. The numbers also use one approximation: the Jeffreys divergence taken as twice the KL.</p>
+
+<p>The engine cannot follow such a move, because it rebuilds the state from the window and never sees the earlier part. Lengthening the slow heads' memory moves the trainer roughly along this direction. That is suggestive, not a derivation. The direction is not one any real parameter moves alone, and I could not show which heads the push lands on.</p>
+
+<figure>
+  <img class="t-light" src="fig4-light.svg" alt="A loop of four boxes. Worse answers carry more mismatch. GRPO's c part pushes the trainer away from the engine. The slow heads' memory lengthens on the trainer's side. The rebuild drops more state, and the gap rises, which closes the loop. Each arrow is labelled with what supports it." width="680" height="330">
+  <img class="t-dark" src="fig4-dark.svg" alt="" width="680" height="330" loading="lazy">
+  <figcaption>Figure 4. The loop as I read it, with what supports each arrow.</figcaption>
+</figure>
+
+<h2>Removing the term</h2>
+
+<p>Removing the c part exactly is a known correction called score centering. In practice, each token's log-probability is also computed with the engine's error added to the trainer's logits, with the error frozen at the start of the step, and only that copy carries the gradient. The loss value is unchanged bit for bit. Only the gradient differs.</p>
+
+<p>I reran (b) for 10 steps from the same weights and first batch, once without the c part and twice with it. Training here is not bit-reproducible, so the two runs with it show the run-to-run spread. The reading rule was written before the run.</p>
+
+<table>
+  <thead><tr><th></th><th class="num">E at step 10 (start 909)</th><th class="num">Memory change</th><th>Reading</th></tr></thead>
+  <tbody>
+    <tr><td>With c, run 1</td><td class="num">1,525</td><td class="num">+0.118</td><td>lengthened</td></tr>
+    <tr><td>With c, run 2</td><td class="num">1,452</td><td class="num">+0.106</td><td>lengthened</td></tr>
+    <tr><td>Without c</td><td class="num">1,059</td><td class="num">+0.034</td><td>unchanged</td></tr>
+  </tbody>
+</table>
+
+<p>With the c part, E grew by a factor of 1.6 to 1.7 in ten steps and the memory lengthened. Without it, E grew by 17% and the memory test read unchanged. The gap on the training batches told the same story. It stayed flat without the c part, from 0.035 to 0.036, and rose with it, to 0.047 and 0.052. Training accuracy rose about the same in all three runs, from 0.27 to between 0.42 and 0.57 at steps 8 and 9.</p>
+
+<figure>
+  <img class="t-light" src="fig5-light.svg" alt="Two panels over ten training steps. Left, the state error E: both runs with the c part rise from 909 to about 1,450 to 1,525; the run without it rises only to about 1,060. Right, the gap D on each training batch: both runs with the c part rise from 0.035 to about 0.05; the run without it stays near 0.036." width="680" height="300">
+  <img class="t-dark" src="fig5-dark.svg" alt="" width="680" height="300" loading="lazy">
+  <figcaption>Figure 5. Ten steps of (b) with and without the c part. Left: the state error on the probe; run 1 was measured only at step 10. Right: the gap on each step's training batch.</figcaption>
+</figure>
+
+<h2>What this does not show</h2>
+
+<p>This is one seed of a 0.8B model, and the intervention covers ten steps. It shows the c part is needed for the early lengthening. It does not show the c part is enough, or that removing it would have prevented the collapse, since I did not rerun 200 steps without it. It also does not say why the push lands on the slow heads, or what drives the sensitivity part.</p>
+
+<p>Tail-Replay is a serving method, and I do not know of an RL setup that uses it for rollouts. On the features I could run in the engines RL frameworks use, the mismatch did not change measurably. I tried prefix caching in vLLM and SGLang and multi-token prediction in vLLM, all in bf16, on the 0.8B model at its starting weights. An FP8 engine does add mismatch, about 4.6 times the bf16 mean. But it re-quantizes from the trainer's weights at every rollout, so the part of an update it misses stays inside one rounding step. That last point is an argument, not something I measured. Whether an RL engine in use has an error of this shape is an open question.</p>
+
+<p>Most of the pieces are not mine. Tail-Replay is its authors'. That the mismatch grows, and that the growth is a feedback loop, are published. The c term is in Han and Hu, and removing it is score centering. What this adds is narrow. In a hybrid model, the early growth of a state-rebuild mismatch runs through the slow GDN heads' memory, and it needs the c part. Clean training moves the same heads the other way.</p>
+
+<h2>A bet the trainer doesn't know about</h2>
+
+<p>An approximate engine is a bet about the model. Here the bet was that the slow heads forget within 254 tokens. RL knows nothing of that bet, and when the engine also writes the training data, RL can move the model against it.</p>
+
+<p>Next time I check an approximation, I will do it on a fixed probe, on the current weights, with a clean run beside it. Batch metrics alone would have shown the growth, but not that clean training moves the same heads the other way.</p>
+
+<h2>References</h2>
+<ol class="post-refs">
+  <li>Liu et al. <a href="https://arxiv.org/abs/2608.30310">Tail-Replay: Escaping the Curse of Linear Attention in Prefix Caching for Hybrid LLMs</a>. arXiv:2608.30310, 2026. The serving method emulated here.</li>
+  <li>Han and Hu. <a href="https://arxiv.org/abs/2610.22263">Baselines and Score Centering in Policy Gradient Estimation</a>. arXiv:2610.22263, 2026. The c term follows from their Proposition 15.</li>
+  <li>Marek and Ryabinin. <a href="https://arxiv.org/abs/2609.20807">Score Centering Stabilizes Off-policy Reinforcement Learning</a>. arXiv:2609.20807, 2026. The correction that removes the c part; §6 on the feedback loop.</li>
+  <li>Qi et al. <a href="https://arxiv.org/abs/2510.26788">Defeating the Training-Inference Mismatch via FP16</a>. arXiv:2510.26788, 2025.</li>
+  <li><a href="https://arxiv.org/abs/2612.02058">Refresh or Reweight? Two Kinds of Training–Inference Mismatch in LLM Reinforcement Learning</a> (GRACE). arXiv:2612.02058, 2026.</li>
+  <li>Ling Team. <a href="https://arxiv.org/abs/2510.18855">Every Step Evolves: Scaling Reinforcement Learning for Trillion-Scale Thinking Model</a> (Ring-1T). arXiv:2510.18855, 2025.</li>
+  <li><a href="https://arxiv.org/abs/2611.32810">EPRO: Robust Policy Optimization Through an Imperfect Execution-Policy Predictor</a>. arXiv:2611.32810, 2026. The first part of the update, with the error held fixed.</li>
+</ol>
+
+<p class="post-more">The full record of the study, with the runs that did not answer their question and why I stopped, is in <a href="/blog/rollout-mismatch/">Notes from a closed study: rollout mismatch in a small hybrid model</a>.</p>

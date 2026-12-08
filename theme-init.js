@@ -7,9 +7,10 @@
     }
   } catch (error) {}
 
-  // A page opens at its sky card, where the bar keeps its Email button folded away; ascii-page.js
+  // The homepage opens at its sky card, where the bar keeps its Email button folded away; ascii-page.js
   // takes this off once the card has scrolled out. Set before the first paint so the button never flashes.
-  if ('IntersectionObserver' in window) root.classList.add('at-hero');
+  // The blog's pages have no sky card, so their bar always shows it.
+  if (root.getAttribute('data-page') !== 'blog' && 'IntersectionObserver' in window) root.classList.add('at-hero');
 
   // The page's colours follow the visitor's clock and season, set here before the first paint so
   // nothing flashes: the sky's colour (also the page's in the dark theme) and the season's gas
@@ -32,6 +33,19 @@
   var night = [16, 15, 14], noon = [25, 24, 22], dusk = [31, 23, 20];   // a soft warm black that lifts with the day
   var sky = night.map(function (c, i) { return Math.round(c + (noon[i] - c) * day + (dusk[i] - c) * 0.55 * warm); });
   window.skyClock = { hour: hour, day: day, warm: warm, period: period, season: season };
+
+  // Coming back from a blog post, its row on this page takes the post title's name, so the title flies
+  // back into the list. glass.js noted which post was left; this has to be listening before the first
+  // paint, which is when pagereveal fires.
+  window.addEventListener('pagereveal', function (e) {
+    var slug = null;
+    try { slug = sessionStorage.getItem('left-post'); sessionStorage.removeItem('left-post'); } catch (error) {}
+    if (!e.viewTransition || !slug || !/^[\w-]+$/.test(slug) || document.querySelector('.post-title')) return;
+    var title = document.querySelector('[data-post="' + slug + '"] .post-name');
+    if (!title) return;
+    title.style.viewTransitionName = 'post-title';
+    e.viewTransition.finished.finally(function () { title.style.viewTransitionName = ''; });
+  });
 
   root.style.setProperty('--sky', 'rgb(' + sky.join(', ') + ')');
   season.gas.forEach(function (hex, i) {

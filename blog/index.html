@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en" data-page="blog">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blog — Tianyi Zhang</title>
+<meta name="description" content="Writing by Tianyi Zhang.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tianyi-zhang-02.github.io/blog/">
+<meta property="og:title" content="Blog — Tianyi Zhang">
+<meta property="og:description" content="Writing by Tianyi Zhang.">
+<meta property="og:image" content="https://tianyi-zhang-02.github.io/images/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'none'; frame-src 'none'; connect-src 'none'; font-src 'self'; worker-src 'none'; upgrade-insecure-requests">
+<link rel="canonical" href="https://tianyi-zhang-02.github.io/blog/">
+<link rel="alternate" type="application/rss+xml" title="Tianyi Zhang — Blog" href="/blog/feed.xml">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='19' cy='17' r='9' fill='%23b8c6e4'/%3E%3Cellipse cx='19' cy='17' rx='15' ry='4' fill='none' stroke='%23d8c49c' stroke-width='1.6' transform='rotate(-18 19 17)'/%3E%3Ccircle cx='5' cy='6' r='1.6' fill='%23ff9446'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/site.css?v=52">
+<script src="/theme-init.js?v=7"></script>
+</head>
+<body class="portfolio-refined">
+
+<a class="skip-to-profile" href="#content">Skip to content</a>
+
+<header class="portfolio-bar glass" data-refract="28">
+  <div class="portfolio-bar-inner">
+    <a class="portfolio-wordmark" href="/">Tianyi Zhang</a>
+    <nav class="bar-links" aria-label="Site">
+      <a href="/">Home</a>
+      <a href="/blog/" aria-current="page">Blog</a>
+    </nav>
+    <button class="theme-toggle" type="button" aria-label="Switch colour theme" title="Switch colour theme">
+      <svg class="tt-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M4.2 12H2M22 12h-2.2M6.5 6.5 4.9 4.9M19.1 19.1l-1.6-1.6M17.5 6.5l1.6-1.6M4.9 19.1l1.6-1.6"/></svg>
+      <svg class="tt-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.4A8.4 8.4 0 0 1 9.6 4a8.4 8.4 0 1 0 10.4 10.4Z"/></svg>
+    </button>
+    <a class="bar-cta" href="mailto:zhangtianyi975@gmail.com">Email</a>
+  </div>
+</header>
+
+<main class="page blog" id="content">
+  <header class="grid blog-head">
+    <h1 class="blog-title span-12">Blog</h1>
+  </header>
+  <section class="grid" aria-labelledby="all-posts">
+    <h2 class="visually-hidden" id="all-posts">All posts</h2>
+    <ol class="post-list span-12">
+  <li class="post-row">
+    <a href="/blog/engine-forgets/" data-post="engine-forgets">
+      <time class="post-date" datetime="2026-12-08">Dec 8, 2026</time>
+      <div class="post-text">
+        <h3 class="post-name">RL taught the model to remember what the engine forgets</h3>
+        <span class="post-excerpt">In a small hybrid model, RL on rollouts from an approximate-state engine changed the model so that the approximation got worse. The early push needed one term of GRPO&#x27;s update.</span>
+        <span class="post-read">11 min read</span>
+      </div>
+    </a>
+  </li>
+  <li class="post-row">
+    <a href="/blog/rollout-mismatch/" data-post="rollout-mismatch">
+      <time class="post-date" datetime="2026-12-08">Dec 8, 2026</time>
+      <div class="post-text">
+        <h3 class="post-name">Notes from a closed study: rollout mismatch in a small hybrid model</h3>
+        <span class="post-excerpt">In RL for language models, the rollouts come from an inference engine and the gradients come from a trainer. The two compute slightly different token probabilities. Call the engine&#x27;s distribution q and the trainer&#x27;s p, and measure the gap as D: the mean over response tokens of the full-vocabulary KL(q‖p), in nats per token. Uncorrected training treats q&#x27;s samples as if they came from p.</span>
+        <span class="post-read">11 min read</span>
+      </div>
+    </a>
+  </li>
+    </ol>
+  </section>
+</main>
+
+<footer class="onepage-footer"><span>© <span id="yr">2026</span> Tianyi Zhang</span><span class="footer-links"><a href="/blog/feed.xml">RSS</a><a href="#content">Back to top</a></span></footer>
+
+<script src="/script.js?v=52"></script>
+<script defer src="/glass.js?v=2"></script>
+</body>
+</html>

@@ -4,6 +4,8 @@
    what matters and grey for the rest, and one blue for the actions. The first card is a sky
    drawn in characters by ascii-sky.js, in ink on the light theme and lit on the dark one.
    Light is the default; the toggle pins the dark theme, black with dark-grey cards.
+   What floats over the page (the bar, its menu, the controls on figures and the photo, the outlined
+   buttons) is liquid glass; see that section. The blog's pages share all of this (see the blog section).
    Hooks used by the scripts are kept: .sky-hero/.hero-copy, .panorama-*, [data-github-*],
    [data-gallery], .after-hours-*, .section-nav/.sections-toggle/.mobile-shortcut, .copy-email. */
 
@@ -31,11 +33,20 @@
   --signal: #0071e3;               /* small marks: the dot while a song plays, the lit wave */
   --signal-text: #0066cc;          /* the blue as text: links and outlined buttons */
   --fig-bg: #f5f5f4;               /* the notes' own page, behind their figures */
-  --glass: rgba(0, 0, 0, .42);     /* chips laid over photos */
-  --frost: rgba(255, 255, 255, .72);        /* floating glass: the bar, the links over the sky */
-  --frost-ring: rgba(0, 0, 0, .08);
-  --control: rgba(232, 232, 237, .72);      /* round controls under media */
-  --control-hover: rgba(223, 223, 227, .9);
+  --chip: rgba(0, 0, 0, .42);      /* a label laid over a photo */
+  --lens-ease: cubic-bezier(.3, 1.2, .45, 1);   /* glass settling: a small overshoot, no wobble */
+
+  /* liquid glass (see that section) */
+  --glass-fill: rgba(255, 255, 255, .62);
+  --glass-blur: 14px;
+  --glass-sat: 190%;
+  --glass-rim: rgba(255, 255, 255, .96);         /* the two lit corners */
+  --glass-edge: rgba(0, 0, 0, .07);              /* the hairline that keeps the shape on a white page */
+  --glass-shadow: 0 1px 2px rgba(0, 0, 0, .05), 0 10px 30px -12px rgba(0, 0, 0, .24);
+  --glass-bloom: rgba(255, 255, 255, .8);        /* the light where it is pressed */
+  --glass-hover: rgba(255, 255, 255, .8);
+  --lens: rgba(0, 0, 0, .065);                   /* the bar's current-section mark */
+  --menu: #fff;
 
   /* the sky in the first card, in ink */
   --ascii-ink: #1c1c1c;
@@ -60,10 +71,14 @@
   --signal: #2997ff;
   --signal-text: #2997ff;
   --fig-bg: #0c0a08;
-  --frost: rgba(22, 22, 23, .78);
-  --frost-ring: rgba(255, 255, 255, .12);
-  --control: rgba(51, 51, 54, .72);
-  --control-hover: rgba(66, 66, 69, .9);
+  --glass-fill: rgba(42, 42, 46, .52);
+  --glass-rim: rgba(255, 255, 255, .34);
+  --glass-edge: rgba(255, 255, 255, .07);
+  --glass-shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 14px 36px -12px rgba(0, 0, 0, .85);
+  --glass-bloom: rgba(255, 255, 255, .2);
+  --glass-hover: rgba(58, 58, 63, .62);
+  --lens: rgba(255, 255, 255, .13);
+  --menu: #1c1c1e;
 
   --ascii-ink: #f0f0f0;
   --ascii-dim: #5e5e5e;
@@ -106,33 +121,94 @@ p { text-wrap: pretty; }
 
 /* buttons: pills, one filled and one outlined, with a little spring when pressed */
 .btn {
-  display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 22px; border: 1px solid transparent; border-radius: 980px;
+  position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 22px; border: 0; border-radius: 980px;
   font: 400 17px/1 var(--sans); letter-spacing: -.022em; white-space: nowrap; cursor: pointer;
-  transition: transform .4s var(--spring), background-color .2s ease, border-color .2s ease, color .2s ease;
+  transition: scale .6s var(--spring), translate .6s var(--spring), background-color .2s ease, color .2s ease;
 }
-.btn:active { transform: scale(.95); transition-duration: .12s; }
-.btn-fill { background: var(--fill); color: #fff; }
+/* the one tinted glass: blue, lit along its top edge */
+.btn-fill {
+  --glass-bloom: rgba(255, 255, 255, .34);
+  background: var(--fill); color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), inset 0 -1px 0 rgba(0, 0, 0, .1), 0 1px 2px rgba(0, 0, 0, .12);
+}
 .btn-fill:hover { background: color-mix(in srgb, var(--fill) 88%, #fff); }
-.btn-line { border-color: var(--signal-text); background: transparent; color: var(--signal-text); }
-.btn-line:hover { background: var(--signal-text); color: var(--page); }
+/* the second action is clear glass with blue words */
+.btn-line { color: var(--signal-text); }
+.btn-line:hover { background: var(--glass-hover); }
 .btn-sm { height: 36px; padding: 0 16px; font-size: 15px; }
+
+/* ------------------------------------------------------------------ liquid glass
+   After Apple's Liquid Glass, and only for the layer that floats over the page: the bar and its menu,
+   the controls under the figures and on the photo, the copy button and the second button of a pair.
+   Content (cards, text, photos) is never glass, and glass never sits on glass.
+   - It blurs and lifts what passes behind it. In Chromium its edges also bend it: glass.js draws a
+     lens for each [data-refract] element. Safari and Firefox cannot filter the backdrop through SVG,
+     so there it stays frosted.
+   - Its rim is lit on two corners; on a pointer device the light also follows the pointer.
+   - Pressed, a control swells a little, lights up from the point of contact, leans toward the pointer
+     if it is dragged, and springs back on release (glass.js sets --px/--py and --dx/--dy).
+   Reduced transparency makes it solid; reduced motion keeps it still. */
+@property --lx { syntax: "<percentage>"; inherits: true; initial-value: 20%; }
+@property --ly { syntax: "<percentage>"; inherits: true; initial-value: 0%; }
+@property --lit { syntax: "<number>"; inherits: true; initial-value: 0; }
+:where(.glass) { position: relative; }
+.glass {
+  isolation: isolate; background: var(--glass-fill);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  box-shadow: inset 1.5px 1.5px .5px -1px var(--glass-rim), inset -1.5px -1.5px .5px -1.1px var(--glass-rim), 0 0 0 .5px var(--glass-edge), var(--glass-shadow);
+}
+:root.lg-refract .glass[data-refract] {
+  -webkit-backdrop-filter: var(--lg-lens, ) blur(var(--glass-blur)) saturate(var(--glass-sat));
+  backdrop-filter: var(--lg-lens, ) blur(var(--glass-blur)) saturate(var(--glass-sat));
+}
+/* the rim's moving light */
+.glass::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; padding: 1px; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(50% 140% at var(--lx) var(--ly), var(--glass-rim), transparent);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: var(--lit); transition: --lx .5s var(--ease), --ly .5s var(--ease), --lit .45s ease;
+}
+/* the light where it is pressed, under the words */
+:is(.glass, .btn, .bar-cta)::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(circle at var(--px, 50%) var(--py, 50%), var(--glass-bloom), transparent 70%);
+  opacity: 0; transition: opacity .7s ease;
+}
+.is-pressed::after { opacity: 1; transition-duration: .08s; }
+.is-pressed { scale: 1.05; translate: var(--dx, 0px) var(--dy, 0px); transition-duration: .22s; }
+.lg-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+/* the scroll edge: what scrolls up under the bar fades into the page first, as under an iOS bar, so the
+   bar's words stay clear and nothing shows in the gap above it */
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto; z-index: 40; height: 84px; pointer-events: none;
+  background: linear-gradient(var(--page) 16px, color-mix(in srgb, var(--page) 70%, transparent) 44px, transparent);
+}
 
 /* ------------------------------------------------------------------ top bar */
 .portfolio-bar {
-  position: sticky; top: 10px; z-index: 50; width: min(1024px, calc(100% - 2 * var(--gutter))); height: 52px; margin: 10px auto 0; border-radius: 18px;
-  background: var(--frost); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
-  box-shadow: 0 0 0 1px var(--frost-ring), 0 10px 30px -18px rgba(0, 0, 0, .3);
+  --glass-fill: color-mix(in srgb, var(--page) 52%, transparent); --glass-blur: 5px;
+  position: sticky; top: 10px; z-index: 50; width: min(1024px, calc(100% - 2 * var(--gutter))); height: 52px; margin: 10px auto 0; border-radius: 26px;
+  view-transition-name: bar;
+  transition: width .6s var(--lens-ease), height .6s var(--lens-ease), top .6s var(--lens-ease);
 }
 .portfolio-bar-inner { display: flex; align-items: center; gap: 6px; height: 100%; padding: 0 10px 0 22px; }
 .portfolio-wordmark { flex: none; margin-right: auto; color: var(--ink); font: 600 17px/1 var(--display); letter-spacing: -.022em; }
-.section-nav { display: flex; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.section-nav { position: relative; display: flex; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .section-nav::-webkit-scrollbar { display: none; }
 .section-nav a {
-  padding: 8px 12px; border-radius: 980px; color: var(--muted); font-size: 14px; letter-spacing: -.016em; white-space: nowrap;
-  transition: color .2s ease, background-color .25s ease;
+  position: relative; z-index: 1; padding: 8px 12px; border-radius: 980px; color: var(--muted); font-size: 14px; letter-spacing: -.016em; white-space: nowrap;
+  transition: color .2s ease;
 }
-.section-nav a:hover { color: var(--ink); }
-.section-nav a[aria-current] { color: var(--ink); background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.section-nav a:hover, .section-nav a[aria-current] { color: var(--ink); }
+/* the current section sits on a lens that glass.js slides from link to link, its leading edge first */
+.nav-lens {
+  position: absolute; top: 50%; left: 0; width: 0; height: 34px; margin-top: -17px; border-radius: 980px; pointer-events: none;
+  background: var(--lens); box-shadow: inset 0 .5px 0 rgba(255, 255, 255, .55);
+  opacity: 0; scale: .7; transition: opacity .3s ease, scale .5s var(--lens-ease);
+}
+.nav-lens.is-on { opacity: 1; scale: 1; }
 .sections-toggle, .mobile-shortcut { display: none; }
 .theme-toggle {
   flex: none; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%;
@@ -144,11 +220,12 @@ p { text-wrap: pretty; }
 .theme-toggle .tt-sun, :root[data-theme="dark"] .theme-toggle .tt-moon { display: none; }
 :root[data-theme="dark"] .theme-toggle .tt-sun { display: block; }
 .bar-cta {
-  flex: none; display: inline-flex; align-items: center; height: 32px; margin-left: 6px; padding: 0 15px; border-radius: 980px;
-  background: var(--fill); color: #fff; font-size: 14px; transition: background-color .2s ease, transform .4s var(--spring);
+  --glass-bloom: rgba(255, 255, 255, .34);
+  position: relative; isolation: isolate; flex: none; display: inline-flex; align-items: center; height: 34px; margin-left: 6px; padding: 0 16px; border-radius: 980px;
+  background: var(--fill); color: #fff; font-size: 14px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28);
+  transition: background-color .2s ease, scale .6s var(--spring), translate .6s var(--spring);
 }
 .bar-cta:hover { background: color-mix(in srgb, var(--fill) 88%, #fff); }
-.bar-cta:active { transform: scale(.94); }
 :root.at-hero .bar-cta { display: none; }
 
 /* ------------------------------------------------------------------ the grid of cards */
@@ -259,7 +336,7 @@ p { text-wrap: pretty; }
 .slide:hover .slide-name { text-decoration: underline; text-underline-offset: 3px; }
 .slide-meta { color: var(--muted); white-space: nowrap; }
 .gallery-nav { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 20px; }
-.dots { display: flex; align-items: center; height: 48px; padding: 0 14px; border-radius: 980px; background: var(--control); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); }
+.dots { display: flex; align-items: center; height: 48px; padding: 0 14px; border-radius: 980px; }
 .dot { display: grid; place-items: center; width: 20px; height: 48px; padding: 0; border: 0; background: none; cursor: pointer; transition: width .45s var(--ease); }
 .dot i { position: relative; display: block; width: 8px; height: 8px; overflow: hidden; border-radius: 4px; background: color-mix(in srgb, var(--ink) 26%, transparent); transition: width .45s var(--ease), background-color .3s ease; }
 .dot:hover i { background: color-mix(in srgb, var(--ink) 45%, transparent); }
@@ -270,10 +347,9 @@ p { text-wrap: pretty; }
 @keyframes dot-fill { from { transform: scaleX(0); } to { transform: none; } }
 .gallery-pause {
   display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%;
-  background: var(--control); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); color: var(--ink); cursor: pointer; transition: background-color .2s ease, transform .4s var(--spring);
+  color: var(--ink); cursor: pointer; transition: background-color .2s ease, scale .6s var(--spring), translate .6s var(--spring);
 }
-.gallery-pause:hover { background: var(--control-hover); }
-.gallery-pause:active { transform: scale(.9); }
+.gallery-pause:hover { background: var(--glass-hover); }
 .gallery-pause svg { width: 16px; height: 16px; fill: currentColor; }
 .gallery-pause .i-play, .gallery.is-paused .gallery-pause .i-pause { display: none; }
 .gallery.is-paused .gallery-pause .i-play { display: block; }
@@ -302,7 +378,17 @@ p { text-wrap: pretty; }
 .photo-stage { aspect-ratio: 3.38; background: #192026; }
 .photo-stage img, .photo-stage video { width: 100%; height: 100%; object-fit: cover; object-position: 46% center; }
 .photo-stage video { object-fit: contain; object-position: center; background: #101112; }
-.photo-tools { display: flex; justify-content: flex-end; flex-wrap: wrap; align-items: center; gap: 0 28px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+/* the photo's two actions are clear glass laid on its lower corner, over a little dimming so the words
+   stay white on snow; while the film plays they move to the top, clear of the player's own controls */
+.photo { position: relative; }
+.photo-tools { position: absolute; right: 16px; bottom: 16px; z-index: 1; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.photo:has(video:not([hidden])) .photo-tools { top: 16px; bottom: auto; }
+.photo-tools .media-action {
+  --glass-fill: rgba(24, 24, 26, .3); --glass-rim: rgba(255, 255, 255, .55); --glass-edge: rgba(255, 255, 255, .1); --glass-bloom: rgba(255, 255, 255, .3);
+  --glass-shadow: 0 6px 20px -8px rgba(0, 0, 0, .45); --glass-blur: 5px;
+  min-height: 40px; padding: 0 16px 0 13px; border-radius: 980px; color: #fff; transition: background-color .2s ease, scale .6s var(--spring), translate .6s var(--spring);
+}
+.photo-tools .media-action:hover { --glass-fill: rgba(24, 24, 26, .44); text-decoration: none; }
 .media-action { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: 500 14px/1.3 var(--sans); cursor: pointer; }
 .media-action svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .media-action:hover { text-decoration: underline; text-underline-offset: .24em; }
@@ -335,13 +421,98 @@ p { text-wrap: pretty; }
 .contact-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 32px; }
 .contact-address { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; margin-top: 24px; color: var(--muted); }
 .copy-email {
-  height: 30px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 980px; background: transparent; color: var(--ink);
-  font: 400 14px/1 var(--sans); cursor: pointer; transition: background-color .2s ease, border-color .2s ease, color .2s ease, transform .4s var(--spring);
+  height: 32px; padding: 0 14px; border: 0; border-radius: 980px; color: var(--ink);
+  font: 400 14px/1 var(--sans); cursor: pointer; transition: background-color .2s ease, color .2s ease, scale .6s var(--spring), translate .6s var(--spring);
 }
-.copy-email:hover { border-color: var(--ink); }
-.copy-email:active { transform: scale(.92); }
-.copy-email.is-done { border-color: var(--ink); background: var(--ink); color: var(--page); }
+.copy-email:hover { background: var(--glass-hover); }
+.copy-email.is-done { background: var(--ink); color: var(--page); }
 .contact-note { margin-top: 8px; color: var(--muted); font-size: 14px; }
+
+/* ------------------------------------------------------------------ blog
+   The homepage's Blog section and /blog/ list posts as ruled rows, like the publications: the date,
+   then the title, its first paragraph in grey and the reading time. A post is one column of text at
+   a reading measure, under the same bar. Chinese posts set a little looser, without the Latin
+   tracking. Going from a row to its post, the title flies into place (cross-document view
+   transitions; glass.js names the row that was followed), and the bar stays put. */
+.post-list { grid-column: 1 / -1; }
+.post-row a { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 4px 28px; padding: 24px 0; border-top: 1px solid var(--line); }
+.post-row:first-child a { border-top: 0; padding-top: 4px; }
+.post-date { padding-top: 3px; color: var(--muted); font-size: 15px; font-variant-numeric: tabular-nums; }
+.post-name { width: fit-content; font: 600 24px/1.25 var(--display); letter-spacing: .009em; background: linear-gradient(currentColor, currentColor) left bottom / 0 1px no-repeat; transition: background-size .4s var(--ease); }
+.post-row a:hover .post-name { background-size: 100% 1px; }
+.post-excerpt { display: -webkit-box; max-width: 46em; margin-top: 8px; overflow: hidden; color: var(--muted); -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.post-read { display: block; margin-top: 8px; color: var(--dim); font-size: 14px; }
+:lang(zh) { letter-spacing: 0; }
+.post-name:lang(zh) { letter-spacing: .01em; }
+
+.blog .blog-head { padding-top: clamp(56px, 7vw, 96px); padding-bottom: clamp(24px, 3vw, 40px); }
+.blog-title { font: 600 clamp(52px, 5.8vw, 80px)/1.05 var(--display); letter-spacing: -.015em; }
+.blog .post-name { font-size: 28px; }
+.blog > .grid:last-child, .post { padding-bottom: clamp(48px, 6vw, 88px); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.post { max-width: calc(680px + 2 * var(--gutter)); margin: 0 auto; padding: clamp(48px, 6vw, 88px) var(--gutter) 0; }
+.post-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; color: var(--muted); font-size: 15px; }
+.post-meta > * + *::before { content: "·"; margin: 0 .55em; color: var(--dim); }
+.post-crumb { color: var(--signal-text); }
+.post-crumb:hover { text-decoration: underline; text-underline-offset: 3px; }
+.post-title { margin-top: 14px; font: 600 clamp(36px, 4.4vw, 48px)/1.1 var(--display); letter-spacing: -.012em; view-transition-name: post-title; }
+.post-title:lang(zh) { letter-spacing: .01em; line-height: 1.18; }
+.post-body { margin-top: clamp(32px, 4vw, 48px); font-size: 19px; line-height: 1.6; }
+.post-body:lang(zh) { font-size: 18px; line-height: 1.85; }
+.post-body > * + * { margin-top: 1.05em; }
+.post-body h2 { margin-top: 2.1em; font: 600 28px/1.25 var(--display); letter-spacing: .007em; }
+.post-body h3 { margin-top: 1.8em; font: 600 21px/1.3 var(--display); }
+.post-body h2 + *, .post-body h3 + * { margin-top: .7em; }
+.post-body a { color: var(--signal-text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.post-body strong { font-weight: 600; }
+.post-body ul, .post-body ol { padding-left: 1.3em; }
+.post-body ul { list-style: disc; }
+.post-body ol { list-style: decimal; }
+.post-body li + li { margin-top: .35em; }
+.post-body li::marker { color: var(--dim); }
+/* a quoted line is set larger, in ink, the way a product page lifts one sentence */
+.post-body blockquote { margin: 1.6em 0; font: 600 22px/1.5 var(--display); letter-spacing: .005em; }
+.post-body blockquote:lang(zh) { font-size: 21px; line-height: 1.65; }
+.post-body blockquote p + p { margin-top: .6em; }
+.post-body pre { padding: 18px 22px; overflow-x: auto; border-radius: 16px; background: var(--card); font: 14px/1.65 var(--mono); letter-spacing: 0; }
+.post-body :not(pre) > code { padding: .1em .35em; border-radius: 6px; background: var(--card); font: .88em var(--mono); letter-spacing: 0; }
+.post-body hr { height: 1px; margin: 2.4em 0; border: 0; background: var(--line); }
+.post-body table { width: 100%; border-collapse: collapse; font-size: 16px; }
+.post-body th, .post-body td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); text-align: left; }
+.post-body img { margin: 0 auto; border-radius: 16px; }
+.post-dek { margin-top: 16px; color: var(--muted); font: 400 21px/1.42 var(--sans); letter-spacing: .011em; }
+.post-body figure { margin: 2em 0 2.2em; }
+.post-body figure img { width: 100%; height: auto; border-radius: 0; }
+.post-body figcaption { margin-top: 12px; color: var(--muted); font-size: 15px; line-height: 1.45; letter-spacing: -.01em; }
+.table-wrap { overflow-x: auto; }
+.post-body td.num, .post-body th.num { text-align: right; }
+.post-body th { color: var(--muted); font-weight: 500; }
+.post-body sub { font-size: .75em; line-height: 0; }
+.post-body .post-refs { padding-left: 1.3em; color: var(--muted); font-size: 15px; line-height: 1.5; }
+.post-body .post-refs li + li { margin-top: .6em; }
+.post-body .post-more { margin-top: 2.4em; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); }
+.math-block { overflow-x: auto; overflow-y: hidden; padding: 4px 0; font-size: 1.08em; }
+.post-body math { font-family: "STIX Two Math", "Latin Modern Math", math; }
+.footnote { margin-top: 3em; color: var(--muted); font-size: 15px; }
+.post-foot { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; margin-top: clamp(56px, 7vw, 88px); padding-top: 32px; border-top: 1px solid var(--line); }
+.post-pager { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--gap); width: 100%; }
+.pager-card { display: flex; flex-direction: column; gap: 6px; padding: 22px 24px; border-radius: 22px; background: var(--card); transition: background-color .2s ease; }
+.pager-card[rel="next"] { text-align: right; }
+.pager-card:only-child[rel="next"] { grid-column: 1 / -1; }
+.pager-card:hover { background: color-mix(in srgb, var(--card) 92%, var(--ink)); }
+.pager-label { color: var(--muted); font-size: 14px; }
+.pager-name { font: 600 19px/1.35 var(--display); }
+
+/* the bar on the blog's pages: two links, always shown, the current one on the lens */
+.bar-links { position: relative; display: flex; gap: 2px; }
+.bar-links a { position: relative; z-index: 1; padding: 8px 12px; border-radius: 980px; color: var(--muted); font-size: 14px; letter-spacing: -.016em; transition: color .2s ease; }
+.bar-links a:hover, .bar-links a[aria-current] { color: var(--ink); }
+.footer-links { display: flex; gap: 20px; }
+
+@view-transition { navigation: auto; }
+::view-transition-group(*) { animation-duration: .5s; animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
+::view-transition-old(post-title), ::view-transition-new(post-title) { height: 100%; }
 
 /* ------------------------------------------------------------------ footer */
 .onepage-footer {
@@ -377,7 +548,7 @@ p { text-wrap: pretty; }
   transform: translate(-50%, -50%) translate3d(0, 0, 0) scale(1); transform-origin: center; will-change: transform; pointer-events: none;
 }
 .panorama-status {
-  position: absolute; left: 14px; bottom: 12px; padding: 8px 12px; border-radius: 980px; background: var(--glass);
+  position: absolute; left: 14px; bottom: 12px; padding: 8px 12px; border-radius: 980px; background: var(--chip);
   -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: #e8e8ed; font-size: 13px; pointer-events: none;
 }
 .panorama-foot { display: flex; justify-content: space-between; gap: 16px; padding: 10px 22px; border-top: 1px solid rgba(255, 255, 255, .12); color: #a1a1a6; font-size: 13px; }
@@ -399,14 +570,24 @@ body.panorama-open { overflow: hidden; }
   .portfolio-bar { top: 8px; width: calc(100% - 16px); margin-top: 8px; border-radius: 16px; }
   .portfolio-bar-inner { gap: 4px; padding: 0 6px 0 16px; }
   .sections-toggle:not([hidden]), .mobile-shortcut { display: inline-flex; align-items: center; }
-  .sections-toggle { min-height: 44px; padding: 0 8px; border: 0; background: transparent; color: var(--ink); font: 400 15px/1 var(--sans); cursor: pointer; }
-  .section-nav { display: none; }
-  .section-nav.is-open {
-    position: absolute; top: calc(100% + 8px); right: 0; display: grid; gap: 0; min-width: 12rem; padding: 6px;
-    max-height: calc(100dvh - 72px); overflow-y: auto; border-radius: 16px; background: var(--page); color: var(--ink);
-    box-shadow: 0 0 0 1px var(--line), 0 20px 40px -16px rgba(0, 0, 0, .28);
+  .sections-toggle { min-height: 44px; padding: 0 8px; white-space: nowrap; border: 0; background: transparent; color: var(--ink); font: 400 15px/1 var(--sans); cursor: pointer; }
+  /* while you scroll down the bar draws in, and it comes back as soon as you scroll up (glass.js) */
+  :root.bar-tucked .portfolio-bar { top: 6px; width: calc(100% - 40px); height: 46px; }
+  /* the menu opens out of its button and folds back into it. It is solid: inside the bar's glass a
+     second backdrop blur has nothing behind it to blur, so the page would show through unblurred */
+  .section-nav {
+    position: absolute; top: calc(100% + 8px); right: 0; display: none; gap: 0; min-width: 12rem; padding: 6px;
+    max-height: calc(100dvh - 72px); overflow-y: auto; border-radius: 22px; color: var(--ink);
+    background: var(--menu);
+    box-shadow: inset 1.5px 1.5px .5px -1px var(--glass-rim), inset -1.5px -1.5px .5px -1.1px var(--glass-rim), 0 0 0 .5px var(--glass-edge), 0 24px 48px -16px rgba(0, 0, 0, .32);
+    transform-origin: calc(100% - 64px) -24px; opacity: 0; scale: .35 .2;
+    transition: opacity .2s ease, scale .32s var(--ease), display .32s allow-discrete;
   }
-  .section-nav.is-open a { display: flex; align-items: center; min-height: 44px; color: var(--ink); font-size: 16px; border-radius: 10px; }
+  .section-nav.is-open { display: grid; opacity: 1; scale: 1; transition: opacity .18s ease, scale .55s var(--lens-ease), display .55s allow-discrete; }
+  @starting-style { .section-nav.is-open { opacity: 0; scale: .35 .2; } }
+  .section-nav .nav-lens { display: none; }
+  .section-nav.is-open a { display: flex; align-items: center; min-height: 44px; color: var(--ink); font-size: 16px; border-radius: 16px; }
+  .section-nav.is-open a[aria-current] { background: var(--lens); }
   .theme-toggle { width: 40px; height: 40px; }
   .bar-cta { height: 34px; }
 
@@ -435,6 +616,15 @@ body.panorama-open { overflow: hidden; }
   .dot[aria-current] { width: 34px; }
   .dot[aria-current] i { width: 26px; }
   .pub { grid-template-columns: 1fr; gap: 6px; padding: 20px 0; }
+  .post-row a { grid-template-columns: 1fr; gap: 6px; padding: 20px 0; }
+  .post-name, .blog .post-name { font-size: 22px; }
+  .post-body { font-size: 18px; }
+  .post-body:lang(zh) { font-size: 17px; }
+  .post-body blockquote { font-size: 20px; }
+  .post-body pre { margin-inline: calc(0px - var(--gutter)); border-radius: 0; }
+  .post-dek { font-size: 19px; }
+  .post-body figure img { width: calc(100% + 2 * var(--gutter)); max-width: none; margin-inline: calc(0px - var(--gutter)); }
+  .bar-links a { padding: 8px 10px; }
   .photo-heading h2 { font-size: 14px; }
   .photo-credit { display: block; }
   .photo-credit p { margin-top: 10px; text-align: left; font-size: 13px; }
@@ -460,13 +650,24 @@ body.panorama-open { overflow: hidden; }
   .panorama-foot span:last-child { display: none; }
 }
 
+/* the narrowest phones: the bar keeps its width and leaves Email to the hero and the invitation */
+@media (max-width: 360px) {
+  :root.bar-tucked .portfolio-bar { width: calc(100% - 16px); }
+  .bar-cta { display: none; }
+}
 @media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
   html { scroll-behavior: auto; }
-  .slide, .btn { transition: none; }
+  .slide, .btn, .portfolio-bar, .nav-lens, .section-nav { transition: none; }
+  .is-pressed { scale: none; translate: none; }
   .dot[aria-current] i::after { animation: none; }
 }
+@media (prefers-reduced-transparency: reduce) {
+  .glass, :root.lg-refract .glass[data-refract] { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--page); }
+  .photo-tools .media-action { background: #1d1d1f; }
+}
 @media print {
-  .portfolio-bar, .sky-hero canvas, .after-hours, .skip-to-profile, .gallery, .contact-actions, .copy-email, .photo { display: none; }
+  body::before, .portfolio-bar, .sky-hero canvas, .after-hours, .skip-to-profile, .gallery, .contact-actions, .copy-email, .photo { display: none; }
   .card { background: none; }
   .sky-hero { min-height: 0; }
   .sky-hero::after { display: none; }

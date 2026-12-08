@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en" data-page="blog">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notes from a closed study: rollout mismatch in a small hybrid model — Tianyi Zhang</title>
+<meta name="description" content="In RL for language models, the rollouts come from an inference engine and the gradients come from a trainer. The two compute slightly different token probabilities. Call the engine&#x27;s distribution q and the trainer&#x27;s p, and measure the gap as D: the mean over response tokens of the full-vocabulary KL(q‖p), in nats per token. Uncorrected training treats q&#x27;s samples as if they came from p.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://tianyi-zhang-02.github.io/blog/rollout-mismatch/">
+<meta property="og:title" content="Notes from a closed study: rollout mismatch in a small hybrid model — Tianyi Zhang">
+<meta property="og:description" content="In RL for language models, the rollouts come from an inference engine and the gradients come from a trainer. The two compute slightly different token probabilities. Call the engine&#x27;s distribution q and the trainer&#x27;s p, and measure the gap as D: the mean over response tokens of the full-vocabulary KL(q‖p), in nats per token. Uncorrected training treats q&#x27;s samples as if they came from p.">
+<meta property="og:image" content="https://tianyi-zhang-02.github.io/images/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'none'; frame-src 'none'; connect-src 'none'; font-src 'self'; worker-src 'none'; upgrade-insecure-requests">
+<link rel="canonical" href="https://tianyi-zhang-02.github.io/blog/rollout-mismatch/">
+<link rel="alternate" type="application/rss+xml" title="Tianyi Zhang — Blog" href="/blog/feed.xml">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='19' cy='17' r='9' fill='%23b8c6e4'/%3E%3Cellipse cx='19' cy='17' rx='15' ry='4' fill='none' stroke='%23d8c49c' stroke-width='1.6' transform='rotate(-18 19 17)'/%3E%3Ccircle cx='5' cy='6' r='1.6' fill='%23ff9446'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/site.css?v=52">
+<script src="/theme-init.js?v=7"></script>
+</head>
+<body class="portfolio-refined">
+
+<a class="skip-to-profile" href="#content">Skip to content</a>
+
+<header class="portfolio-bar glass" data-refract="28">
+  <div class="portfolio-bar-inner">
+    <a class="portfolio-wordmark" href="/">Tianyi Zhang</a>
+    <nav class="bar-links" aria-label="Site">
+      <a href="/">Home</a>
+      <a href="/blog/" aria-current="true">Blog</a>
+    </nav>
+    <button class="theme-toggle" type="button" aria-label="Switch colour theme" title="Switch colour theme">
+      <svg class="tt-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M4.2 12H2M22 12h-2.2M6.5 6.5 4.9 4.9M19.1 19.1l-1.6-1.6M17.5 6.5l1.6-1.6M4.9 19.1l1.6-1.6"/></svg>
+      <svg class="tt-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.4A8.4 8.4 0 0 1 9.6 4a8.4 8.4 0 1 0 10.4 10.4Z"/></svg>
+    </button>
+    <a class="bar-cta" href="mailto:zhangtianyi975@gmail.com">Email</a>
+  </div>
+</header>
+
+<main class="page blog" id="content">
+  <article class="post" data-post="rollout-mismatch">
+    <header class="post-head">
+      <p class="post-meta"><a class="post-crumb" href="/blog/">Blog</a><time datetime="2026-12-08">December 8, 2026</time><span>11 min read</span></p>
+      <h1 class="post-title">Notes from a closed study: rollout mismatch in a small hybrid model</h1>
+    </header>
+    <div class="post-body">
+<p><em>One model, one task, one seed. Parts of this are already published, and those parts are marked.</em></p>
+<p>In RL for language models, the rollouts come from an inference engine and the gradients come from a trainer. The two compute slightly different token probabilities. Call the engine's distribution q and the trainer's p, and measure the gap as D: the mean over response tokens of the full-vocabulary KL(q‖p), in nats per token. Uncorrected training treats q's samples as if they came from p.</p>
+<p>Hybrid models such as Qwen3.5 have a source of mismatch that plain full-attention models do not. Their Gated DeltaNet (GDN) layers keep a recurrent state, and an engine can save time by rebuilding that state approximately instead of recomputing it over the whole prompt. Tail-Replay (<a href="https://arxiv.org/abs/2608.30310">2608.30310</a>), a published prefix-caching method, does this: on a cache hit it keeps the exact attention KV cache and rebuilds the GDN states by replaying a short, recent suffix of the cached prompt. I wanted to know whether this kind of mismatch hurts RL differently from the spread-out perturbations that published tolerance studies use. I did not get an answer to that question. This post is about what I found instead, and why I stopped.</p>
+<h2 id="setup">Setup</h2>
+<p>Qwen3.5-0.8B-Base on GSM8K, GRPO with no mismatch correction, 200 steps, on one RTX 4090. The three arms that ran start from the same weights:</p>
+<ul>
+<li><strong>(a) exact:</strong> the engine computes what the trainer computes.</li>
+<li><strong>(b) tail replay:</strong> my emulation of Tail-Replay in HF Transformers, not the paper's code. For each group, the GDN states at the end of the prompt are rebuilt by running only the last 10% of the prompt from a zero state; the paper's replay budget is 5–10%. The attention KV cache stays exact.</li>
+<li><strong>(f) weight offset:</strong> the engine adds a fixed random offset to the weights, the perturbation used in <a href="https://arxiv.org/abs/2611.11450">2611.11450</a>. That paper keeps the offset's size fixed. Here the size was adjusted during training, so that (f)'s mismatch tracked what tail replay gives on (f)'s current weights.</li>
+</ul>
+<p>(b) and (f) both start at D ≈ 0.035. The plan was 15 runs: these three arms and two with random noise on the prompt state, three seeds each. On seed 0, (f)'s matching held through step 180. At step 190 the tail-replay error on (f)'s weights jumped about elevenfold, and the offset, which could change by at most 1.4× per check, could not follow. That failed a pre-registered check and left only outcomes that could not answer the main question, so I stopped after three runs.</p>
+<h2 id="both-mismatched-runs-broke-the-model">Both mismatched runs broke the model</h2>
+<p>Accuracy is mean@4 on the 1,319 GSM8K test problems. The last row was measured after the runs stopped, as an extra check; (f) was scored at its final offset size.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>(a) exact</th>
+<th>(b) tail replay</th>
+<th>(f) weight offset</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Step 0</td>
+<td>0.175</td>
+<td>0.175</td>
+<td>0.175</td>
+</tr>
+<tr>
+<td>Step 200, exact model</td>
+<td>0.560</td>
+<td>0.0002</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td>Step 200, through its own engine</td>
+<td>–</td>
+<td>0.0011</td>
+<td>0.192</td>
+</tr>
+</tbody>
+</table></div>
+<p>(b)'s training reward rose from 0.27 to 0.75 by step 30, then fell to 0 by step 100. Its mismatch on the training batch grew from the first step: D was 0.035 at step 0, 0.098 at step 30, 0.39 at step 70 and 3.9 at step 90. The run met the collapse rule at step 93. For (f), the tail-replay error on its weights stayed near its start for about 130 steps and then grew, and the offset was scaled up to follow it. (f)'s exact model rose to 0.550 by step 50 and then fell: 0.472 at step 100 and 0.379 at step 150, on a 500-problem subset.</p>
+<p>That the mismatch grows during uncorrected training is reported in several places, including the FP16 paper (<a href="https://arxiv.org/abs/2510.26788">2510.26788</a>) and GRACE (<a href="https://arxiv.org/abs/2612.02058">2612.02058</a>). That the growth is a feedback loop is proved under assumptions in Ring-1T (<a href="https://arxiv.org/abs/2510.18855">2510.18855</a>), argued in Score Centering (<a href="https://arxiv.org/abs/2609.20807">2609.20807</a>) and measured in GRACE. Corrections that stop it are published too. What I spent the rest of the time on was narrower. In a hybrid model, what in the weights changes when tail-replay mismatch grows?</p>
+<h2 id="the-reuse-i-could-run-added-no-mismatch">The reuse I could run added no mismatch</h2>
+<p>First, a side result that may be useful to anyone running RL engines. One GitHub report (vLLM #64584) found that an approximate-reuse feature on DeepSeek-V4.1 raised the number of tokens above 1 nat 3.7× while the mean barely moved. I looked for anything similar in the features I could run: Qwen3.5-0.8B-Base in bf16 on vLLM 0.34.0 and SGLang 0.5.23, with prefix caching on and off, and with MTP (multi-token prediction, a form of speculative decoding) on vLLM. This was at the initial weights, not during training. Each run scored 512 problems × 8 samples, about 460k tokens, and each condition ran twice. The measure here is |log q − log p| on each sampled token.</p>
+<ul>
+<li>In every run, the mean was 0.0138–0.0143. None of about 5.5M tokens was above 1 nat. For comparison, tail replay put 1.5% of the probe's tokens above 1 nat at step 0.</li>
+<li>vLLM's prefix cache cut the time for one batch of 4,096 samples from 179 s to 87–90 s. It changed the engine's own log-probs by about as much as the engine–trainer gap, but it did not change the gap. MTP made the batch slower.</li>
+</ul>
+<p>FP8, which is not reuse, raised the mean about 4.6× on either engine, to 0.064–0.065. Its tail was only 1.4–1.8× heavier than bf16's shape scaled to that mean, and none of its tokens above 1 nat was the first response token.</p>
+<p>So, at least here, prefix caching and MTP left the engine–trainer mismatch where it was. Arm (b)'s mismatch comes from approximate reuse, which none of these features does.</p>
+<h2 id="where-the-growth-sits">Where the growth sits</h2>
+<p>To follow the growth I used a fixed probe: the same 32 problems × 8 samples, scored through tail replay on each run's current weights, every 10 steps. Published growth curves read the mismatch on each step's training batch, so the problems change from step to step. The probe keeps them fixed. Run on a clean model as well, it tells training on mismatched rollouts apart from learning in general.</p>
+<p>On (a)'s final weights the probe gave 0.020, against 0.036 at the start, while the policy's entropy on the probe fell from 1.17 to 0.32–0.33. Clean training sharpened the policy and lowered the replay error. GRACE attributes the growth to the trainer sharpening; here, sharpening alone did not grow it. This is one checkpoint of one seed, and (a)'s earlier steps were not measured.</p>
+<p>The probe's samples still change as the weights change. So I split the change in the probe's ln D into three parts, which add up exactly:</p>
+<ul>
+<li><strong>text:</strong> the engine's samples move to text where replay does worse;</li>
+<li><strong>state:</strong> the rebuild loses more of the state;</li>
+<li><strong>sensitivity:</strong> the same state loss costs more KL.</li>
+</ul>
+<p>The state part is read through E, the squared error of the rebuilt GDN states at the end of the prompt, summed over layers and heads. In a GDN layer, each token scales a head's state by a decay α between 0 and 1, and its delta-rule update cannot enlarge what is left. So the part of the earlier state that survives the replay window is at most the product of α over the window times its size. (The rebuild also restarts a short convolution from zeros, which adds a second error term.) E therefore sits in the slow heads, whose window carry Σ log α is close to 0. It rises when their memory lengthens or when the state entering the window grows.</p>
+<p>Clean training and tail-replay training moved the same heads in opposite directions, though over different spans:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>E at the start</th>
+<th>E later</th>
+<th>Carry of one slow head (layer 4, head 5)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(a) exact, at step 200</td>
+<td>909</td>
+<td>217</td>
+<td>−0.28 → −1.76</td>
+</tr>
+<tr>
+<td>(b) tail replay, re-run, at step 30</td>
+<td>909</td>
+<td>1,731</td>
+<td>−0.28 → −0.09</td>
+</tr>
+</tbody>
+</table></div>
+<p>For (a), a reading rule fixed before the data assigned the change to "state". For (b), I re-ran it with checkpoints, and step 30 read "state + sensitivity". A carry test, the E-weighted mean change in carry over the heads holding 90% of E, read "lengthened": +0.14 over 26 heads, against a bar of 0.05. The bar is low because a carry cannot rise above 0; in (a)'s heads, the largest possible value was about +0.15. Most of the state part was in place by step 10. After that E stayed flat (1,742 at step 60), and the further growth was in the sensitivity part. The sensitivity part also rose under clean training, and I did not explain it.</p>
+<h2 id="a-term-the-lengthening-needs">A term the lengthening needs</h2>
+<p>Why would training on tail-replay rollouts lengthen the slow heads' memory, when clean training shortens it?</p>
+<p>In expectation, the uncorrected GRPO update splits into two parts. One is the gradient of the engine's own reward with the error held fixed; this form is in EPRO (<a href="https://arxiv.org/abs/2611.32810">2611.32810</a>). The other comes from GRPO's group-mean baseline. It is minus the gradient of a mismatch weighted by each prefix's value relative to the prompt's, a term Han and Hu give in <a href="https://arxiv.org/abs/2610.22263">2610.22263</a> (Prop. 15). I'll call it the c part. With no mismatch it is zero, so the exact arm does not have it.</p>
+<p>Take the direction that moves the trainer away from the engine: an interpolation of the boundary state that only the trainer sees. On (b)'s step-0 batch, the update's component along it was +1.37, with a 90% bootstrap interval over groups of [+0.76, +1.98]. The c part contributed +0.84 [+0.36, +1.31]. Only the signs carry meaning; the scale depends on how the direction is measured. The c part is positive mainly because, within a group, responses that scored below the group mean carried more mismatch per token (0.035 against 0.028 nats), and partly because they were longer (113 against 89 tokens). So at step 0 the c part pushes the trainer away from the engine, which raises D. (This uses one approximation: the Jeffreys divergence taken as twice the KL.)</p>
+<p>That says nothing about which weights move. To test whether the c part is needed for the memory lengthening, I removed it and retrained (b) for 10 steps, from the same weights and the same first batch. Write the engine's logits as z_q = z_p + e, where z_p are the trainer's logits and e is the error. Removing the c part exactly means replacing each token's score ∇log p(y_t) with the score of the family softmax(z_p + e), with e frozen at its value at the start of the step. The loss value is unchanged bit for bit; only the gradient differs. This is the score-centering correction of <a href="https://arxiv.org/abs/2609.20807">2609.20807</a>.</p>
+<p>Two runs with the c part gave the run-to-run spread. The reading rule was written before the run. In the table, x = ln(E at step 10 / E at step 0), and k is the carry test's statistic.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Run</th>
+<th>x</th>
+<th>k</th>
+<th>Carry test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>with c, run 1</td>
+<td>+0.517</td>
+<td>+0.118</td>
+<td>lengthened</td>
+</tr>
+<tr>
+<td>with c, run 2</td>
+<td>+0.468</td>
+<td>+0.106</td>
+<td>lengthened</td>
+</tr>
+<tr>
+<td>without c</td>
+<td>+0.153</td>
+<td>+0.034</td>
+<td>unchanged</td>
+</tr>
+</tbody>
+</table></div>
+<p>By the rule, the reading is "c needed". Without the c part, E still rose 17%, but the carry test read "unchanged" (+0.034, below the 0.05 bar). The training batch's D stayed flat without c (0.0346 → 0.0362 over steps 0–9) and rose with it (to 0.047 and 0.052). Batch accuracy rose alike in all three runs, from 0.273 at step 0 to 0.42–0.57 at steps 8 and 9. These last numbers are descriptive and noisy.</p>
+<h2 id="what-this-does-not-show">What this does not show</h2>
+<ul>
+<li>Anything beyond one seed, one small model, and 10 steps for the intervention.</li>
+<li>That the c part is enough. The other part was never removed, so its role is untested.</li>
+<li>Anything about the growth after step 10, which sat in the sensitivity part.</li>
+<li>That removing the c part prevents the collapse. I did not rerun the 200 steps without it.</li>
+<li>Why the c part's push lands on the slow heads. The mechanism per head is open.</li>
+<li>That Tail-Replay in a real engine behaves the same. Mine is an emulation, and the reuse features I could run on vLLM and SGLang did not include it. I know of no RL setup that uses it for rollouts.</li>
+</ul>
+<p>What is not mine: removing the c part is score centering, and that score centering stops the drift is that paper's result. The growth and the feedback loop are published too. What this study adds is narrow: in a hybrid model, the early growth of a state-rebuild mismatch goes through the slow GDN heads' memory, and it needs the c part; clean training moves the same heads the other way. It is measured on a fixed probe, with one seed.</p>
+<h2 id="why-i-stopped">Why I stopped</h2>
+<p>Before the last run I had set a stop-loss: if the c part turned out to be needed, write one more protocol on a mismatch that real stacks have; otherwise close. The natural candidate was an FP8 engine, emulated in the same setup. An independent review of that protocol showed that a 10-step test was close to decided by arithmetic. If the engine is re-quantized from the trainer's weights at every rollout, its error changes only by the part of an update that does not cross a rounding boundary. Over 10 steps at lr 2e-6, with two AdamW updates per step, a weight moves by at most about 4e-5. The spacing between FP8 (E4M3) values near a weight is 6–12% of the weight's own size. So growth by this route was close to ruled out in advance, though a change in sensitivity could still have shown. This is an argument, not a measurement. A fair test would need about 30 steps and more than two GPU-hours for its first stage, and its best outcome would add little to what is published. I closed the study there.</p>
+<h2 id="what-i-would-keep">What I would keep</h2>
+<p>If you run RL on a hybrid model: at the starting weights of this small model, in bf16, prefix caching and MTP did not change the engine–trainer mismatch, and a token-level count like the one above is a cheap way to check your own. My emulation of Tail-Replay behaved differently. Without a correction, its mismatch on the training batch rose from 0.035 to 3.9 nats per token by step 90, and the run collapsed at step 93. One seed does not show that the first caused the second.</p>
+<p>On method: the most useful measurement here was a fixed probe at the current weights, with a clean run as the control. Batch metrics alone would have shown the growth, but not that clean training moves the same error the other way.</p>
+    </div>
+    <footer class="post-foot">
+      <nav class="post-pager" aria-label="More posts"><a class="pager-card" href="/blog/engine-forgets/" rel="next" data-post="engine-forgets"><span class="pager-label">Newer</span><span class="pager-name">RL taught the model to remember what the engine forgets</span></a></nav>
+      <a class="more" href="/blog/">All posts</a>
+    </footer>
+  </article>
+</main>
+
+<footer class="onepage-footer"><span>© <span id="yr">2026</span> Tianyi Zhang</span><span class="footer-links"><a href="/blog/feed.xml">RSS</a><a href="#content">Back to top</a></span></footer>
+
+<script src="/script.js?v=52"></script>
+<script defer src="/glass.js?v=2"></script>
+</body>
+</html>

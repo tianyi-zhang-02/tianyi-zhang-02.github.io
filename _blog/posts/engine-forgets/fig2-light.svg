@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 330" width="680" height="330" role="img" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"><title>The tail-replay gap on a fixed probe, measured on each run's current weights. It grows only in the run trained through tail replay.</title>
+<line x1="62.0" y1="286.0" x2="520.0" y2="286.0" stroke="#e5e5ea" stroke-width="1" stroke-linecap="butt"/>
+<text x="54.0" y="290.0" fill="#6e6e73" font-size="12" text-anchor="end" font-weight="400">0.01</text>
+<line x1="62.0" y1="206.6" x2="520.0" y2="206.6" stroke="#e5e5ea" stroke-width="1" stroke-linecap="butt"/>
+<text x="54.0" y="210.6" fill="#6e6e73" font-size="12" text-anchor="end" font-weight="400">0.1</text>
+<line x1="62.0" y1="127.3" x2="520.0" y2="127.3" stroke="#e5e5ea" stroke-width="1" stroke-linecap="butt"/>
+<text x="54.0" y="131.3" fill="#6e6e73" font-size="12" text-anchor="end" font-weight="400">1</text>
+<line x1="62.0" y1="47.9" x2="520.0" y2="47.9" stroke="#e5e5ea" stroke-width="1" stroke-linecap="butt"/>
+<text x="54.0" y="51.9" fill="#6e6e73" font-size="12" text-anchor="end" font-weight="400">10</text>
+<text x="62.0" y="306.0" fill="#6e6e73" font-size="12" text-anchor="middle" font-weight="400">0</text>
+<text x="176.5" y="306.0" fill="#6e6e73" font-size="12" text-anchor="middle" font-weight="400">50</text>
+<text x="291.0" y="306.0" fill="#6e6e73" font-size="12" text-anchor="middle" font-weight="400">100</text>
+<text x="405.5" y="306.0" fill="#6e6e73" font-size="12" text-anchor="middle" font-weight="400">150</text>
+<text x="520.0" y="306.0" fill="#6e6e73" font-size="12" text-anchor="middle" font-weight="400">200</text>
+<line x1="62.0" y1="286.0" x2="520.0" y2="286.0" stroke="#c7c7cc" stroke-width="1" stroke-linecap="butt"/>
+<text x="520.0" y="324.0" fill="#6e6e73" font-size="12" text-anchor="end" font-weight="400">training step</text>
+<text x="8.0" y="16.0" fill="#6e6e73" font-size="12" text-anchor="start" font-weight="400">nats per token, log scale</text>
+<line x1="275.0" y1="24.0" x2="275.0" y2="286.0" stroke="#e5e5ea" stroke-width="1" stroke-linecap="butt"/>
+<text x="269.0" y="278.3" fill="#6e6e73" font-size="12" text-anchor="end" font-weight="400">(b) collapses at step 93</text>
+<polyline points="62.0,241.9 84.9,235.3 107.8,242.8 130.7,250.1 153.6,251.1 176.5,248.6 199.4,235.5 222.3,233.3 245.2,240.0 268.1,240.2 291.0,237.2 313.9,240.6 336.8,238.9 359.7,238.7 382.6,227.7 405.5,219.1 428.4,213.6 451.3,198.7 474.2,197.7 497.1,113.8" fill="none" stroke="#8e8e93" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="62.0,241.9 84.9,231.2 107.8,222.7 130.7,207.4 153.6,188.2 176.5,181.6 199.4,176.6 222.3,154.2 245.2,125.2 268.1,77.4 291.0,69.0 313.9,68.7 336.8,67.7 359.7,61.7 382.6,53.4 405.5,43.0 428.4,42.4 451.3,43.5 474.2,40.2 497.1,37.1" fill="none" stroke="#e8590c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="497.1" cy="37.1" r="4.5" fill="#e8590c" stroke="#ffffff" stroke-width="2"/>
+<circle cx="497.1" cy="113.8" r="4.5" fill="#8e8e93" stroke="#ffffff" stroke-width="2"/>
+<circle cx="62.0" cy="241.9" r="4.5" fill="#8e8e93" stroke="#ffffff" stroke-width="2"/>
+<circle cx="520.0" cy="261.7" r="4.5" fill="#0071e3" stroke="#ffffff" stroke-width="2"/>
+<text x="532.0" y="35.1" fill="#1d1d1f" font-size="12" text-anchor="start" font-weight="400">(b) trained through</text>
+<text x="532.0" y="50.1" fill="#1d1d1f" font-size="12" text-anchor="start" font-weight="400">tail replay</text>
+<text x="532.0" y="111.8" fill="#1d1d1f" font-size="12" text-anchor="start" font-weight="400">(f) trained through</text>
+<text x="532.0" y="126.8" fill="#1d1d1f" font-size="12" text-anchor="start" font-weight="400">a weight offset</text>
+<text x="532.0" y="259.7" fill="#1d1d1f" font-size="12" text-anchor="start" font-weight="400">(a) trained exactly,</text>
+<text x="532.0" y="274.7" fill="#1d1d1f" font-size="12" text-anchor="start" font-weight="400">measured at the end</text>
+</svg>

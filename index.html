@@ -19,14 +19,15 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; frame-src https://open.spotify.com; connect-src https://api.github.com; font-src 'self'; worker-src 'none'; upgrade-insecure-requests">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='19' cy='17' r='9' fill='%23b8c6e4'/%3E%3Cellipse cx='19' cy='17' rx='15' ry='4' fill='none' stroke='%23d8c49c' stroke-width='1.6' transform='rotate(-18 19 17)'/%3E%3Ccircle cx='5' cy='6' r='1.6' fill='%23ff9446'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="site.css?v=50">
-<script src="theme-init.js?v=5"></script>
+<link rel="alternate" type="application/rss+xml" title="Tianyi Zhang — Blog" href="/blog/feed.xml">
+<link rel="stylesheet" href="site.css?v=52">
+<script src="theme-init.js?v=7"></script>
 </head>
 <body class="portfolio-refined">
 
 <a class="skip-to-profile" href="#profile">Skip to profile</a>
 
-<header class="portfolio-bar">
+<header class="portfolio-bar glass" data-refract="44">
   <div class="portfolio-bar-inner">
     <a class="portfolio-wordmark" href="#profile" aria-label="Tianyi Zhang — back to the top">Tianyi Zhang</a>
     <button type="button" class="sections-toggle" aria-controls="page-sections" aria-expanded="false" hidden>Sections ▾</button>
@@ -35,6 +36,7 @@
       <a href="#experience">Experience</a>
       <a href="#work">Open source</a>
       <a href="#publications">Research</a>
+      <a href="#blog">Blog</a>
       <a href="#personal">Personal</a>
       <a class="mobile-shortcut" href="#after-hours">After hours</a>
     </nav>
@@ -58,7 +60,7 @@
         <p class="hero-line">Representation learning, LLM post-training, and model &amp; agent evaluation. <strong>Particularly how models learn from sparse or noisy feedback.</strong></p>
         <div class="hero-actions">
           <a class="btn btn-fill" href="mailto:zhangtianyi975@gmail.com">Email me</a>
-          <a class="btn btn-line" href="resume/Tianyi_Zhang_Resume_EN.pdf" target="_blank" rel="noopener">Resume</a>
+          <a class="btn btn-line glass" href="resume/Tianyi_Zhang_Resume_EN.pdf" target="_blank" rel="noopener">Resume</a>
           <nav class="hero-links" aria-label="Elsewhere">
             <a href="https://scholar.google.com/citations?hl=en&amp;view_op=list_works&amp;user=46rbYk0AAAAJ">Scholar</a>
             <a href="https://github.com/tianyi-zhang-02">GitHub</a>
@@ -149,7 +151,7 @@
           </a>
         </div>
         <div class="gallery-nav" hidden>
-          <div class="dots">
+          <div class="dots glass" data-refract="16">
             <button class="dot" type="button" aria-label="Show: Attention, row by row" aria-current="true"><i></i></button>
             <button class="dot" type="button" aria-label="Show: Where the roofline bends"><i></i></button>
             <button class="dot" type="button" aria-label="Show: Fusing two rankings"><i></i></button>
@@ -157,7 +159,7 @@
             <button class="dot" type="button" aria-label="Show: An agent in a maze"><i></i></button>
             <button class="dot" type="button" aria-label="Show: A router picks two experts"><i></i></button>
           </div>
-          <button class="gallery-pause" type="button" aria-label="Pause the figures">
+          <button class="gallery-pause glass" data-refract="16" type="button" aria-label="Pause the figures">
             <svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="2.6" height="10" rx="1"/><rect x="9.4" y="3" width="2.6" height="10" rx="1"/></svg>
             <svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6a.6.6 0 0 0 .9.5l7.6-4.8a.6.6 0 0 0 0-1L5.9 2.7a.6.6 0 0 0-.9.5Z"/></svg>
           </button>
@@ -165,7 +167,7 @@
       </div>
       <div class="card-actions">
         <a class="btn btn-fill btn-sm" href="https://tianyi-zhang-02.github.io/cooking-agi/index.en.html">Read in English</a>
-        <a class="btn btn-line btn-sm" href="https://tianyi-zhang-02.github.io/cooking-agi/index.zh.html" lang="zh-Hans">中文</a>
+        <a class="btn btn-line glass btn-sm" href="https://tianyi-zhang-02.github.io/cooking-agi/index.zh.html" lang="zh-Hans">中文</a>
         <a class="repo-link" href="https://github.com/tianyi-zhang-02/cooking-agi">GitHub <span class="oss-stars" role="img" aria-label="36 GitHub stars"><span aria-hidden="true">☆</span> <span data-github-star-count>36</span></span></a>
       </div>
     </article>
@@ -222,6 +224,37 @@
     </ol>
   </section>
 
+  <!-- writing: the latest posts, newest first; _blog/build.py writes the rows -->
+  <section class="grid compact-section" id="blog" aria-labelledby="blog-title">
+    <header class="sec-head span-12">
+      <h2 class="section-title" id="blog-title">Blog</h2>
+      <a class="more" href="/blog/">All posts</a>
+    </header>
+    <ol class="post-list span-12">
+<!-- blog:start (written by _blog/build.py) -->
+  <li class="post-row">
+    <a href="/blog/engine-forgets/" data-post="engine-forgets">
+      <time class="post-date" datetime="2026-12-08">Dec 8, 2026</time>
+      <div class="post-text">
+        <h3 class="post-name">RL taught the model to remember what the engine forgets</h3>
+        <span class="post-excerpt">In a small hybrid model, RL on rollouts from an approximate-state engine changed the model so that the approximation got worse. The early push needed one term of GRPO&#x27;s update.</span>
+        <span class="post-read">11 min read</span>
+      </div>
+    </a>
+  </li>
+  <li class="post-row">
+    <a href="/blog/rollout-mismatch/" data-post="rollout-mismatch">
+      <time class="post-date" datetime="2026-12-08">Dec 8, 2026</time>
+      <div class="post-text">
+        <h3 class="post-name">Notes from a closed study: rollout mismatch in a small hybrid model</h3>
+        <span class="post-excerpt">In RL for language models, the rollouts come from an inference engine and the gradients come from a trainer. The two compute slightly different token probabilities. Call the engine&#x27;s distribution q and the trainer&#x27;s p, and measure the gap as D: the mean over response tokens of the full-vocabulary KL(q‖p), in nats per token. Uncorrected training treats q&#x27;s samples as if they came from p.</span>
+        <span class="post-read">11 min read</span>
+      </div>
+    </a>
+  </li><!-- blog:end -->
+    </ol>
+  </section>
+
   <section class="grid compact-section" id="personal" aria-labelledby="personal-title">
     <header class="photo-heading span-12">
       <h2 id="personal-title">Photography</h2>
@@ -236,8 +269,8 @@
         <video id="mountain-film" aria-label="Time-lapse of Namcha Barwa" preload="none" controls muted playsinline hidden></video>
       </div>
       <div class="photo-tools">
-        <a class="media-action" href="images/namcha-barwa-full.jpg" data-panorama-open><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg><span>View panorama</span></a>
-        <a class="media-action" href="videos/namcha-barwa.mp4" data-film-toggle aria-controls="mountain-film"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m10 8.5 5 3.5-5 3.5z" fill="currentColor" stroke="none"/></svg><span>Play time-lapse</span></a>
+        <a class="media-action glass" data-refract="22" href="images/namcha-barwa-full.jpg" data-panorama-open><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg><span>View panorama</span></a>
+        <a class="media-action glass" data-refract="22" href="videos/namcha-barwa.mp4" data-film-toggle aria-controls="mountain-film"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m10 8.5 5 3.5-5 3.5z" fill="currentColor" stroke="none"/></svg><span>Play time-lapse</span></a>
       </div>
     </figure>
 
@@ -270,9 +303,9 @@
       <h2 class="contact-line" id="contact-title">Always glad to hear about a research collaboration or an interesting problem.</h2>
       <div class="contact-actions">
         <a class="btn btn-fill" href="mailto:zhangtianyi975@gmail.com">Email me</a>
-        <a class="btn btn-line" href="resume/Tianyi_Zhang_Resume_EN.pdf" target="_blank" rel="noopener">Resume</a>
+        <a class="btn btn-line glass" href="resume/Tianyi_Zhang_Resume_EN.pdf" target="_blank" rel="noopener">Resume</a>
       </div>
-      <p class="contact-address"><span>zhangtianyi975@gmail.com</span><button class="copy-email" type="button" data-copy="zhangtianyi975@gmail.com" hidden>Copy address</button></p>
+      <p class="contact-address"><span>zhangtianyi975@gmail.com</span><button class="copy-email glass" type="button" data-copy="zhangtianyi975@gmail.com" hidden>Copy address</button></p>
       <p class="contact-note">Resume updated <time datetime="2026-11-18">November 18, 2026</time></p>
     </div>
   </section>
@@ -306,5 +339,6 @@
 <script defer src="ascii-page.js?v=3"></script>
 <script defer src="after-hours.js?v=5"></script>
 <script defer src="portfolio.js?v=11"></script>
+<script defer src="glass.js?v=2"></script>
 </body>
 </html>
