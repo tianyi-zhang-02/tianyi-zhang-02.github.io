@@ -37,7 +37,7 @@ That the mismatch grows during uncorrected training is reported in several place
 
 ## The reuse I could run added no mismatch
 
-First, a side result that may be useful to anyone running RL engines. One GitHub report (vLLM #64584) found that an approximate-reuse feature on DeepSeek-V4.1 raised the number of tokens above 1 nat 3.7× while the mean barely moved. I looked for anything similar in the features I could run: Qwen3.5-0.8B-Base in bf16 on vLLM 0.34.0 and SGLang 0.5.23, with prefix caching on and off, and with MTP (multi-token prediction, a form of speculative decoding) on vLLM. This was at the initial weights, not during training. Each run scored 512 problems × 8 samples, about 460k tokens, and each condition ran twice. The measure here is |log q − log p| on each sampled token.
+First, a side result that may be useful to anyone running RL engines. One GitHub report ([vLLM #64584](https://github.com/vllm-project/vllm/issues/64584)) found that an approximate-reuse feature on DeepSeek-V4.1 raised the number of tokens above 1 nat 3.7× while the mean barely moved. I looked for anything similar in the features I could run: Qwen3.5-0.8B-Base in bf16 on vLLM 0.34.0 and SGLang 0.5.23, with prefix caching on and off, and with MTP (multi-token prediction, a form of speculative decoding) on vLLM. This was at the initial weights, not during training. Each run scored 512 problems × 8 samples, about 460k tokens, and each condition ran twice. The measure here is |log q − log p| on each sampled token.
 
 - In every run, the mean was 0.0138–0.0143. None of about 5.5M tokens was above 1 nat. For comparison, tail replay put 1.5% of the probe's tokens above 1 nat at step 0.
 - vLLM's prefix cache cut the time for one batch of 4,096 samples from 179 s to 87–90 s. It changed the engine's own log-probs by about as much as the engine–trainer gap, but it did not change the gap. MTP made the batch slower.
@@ -109,3 +109,15 @@ Before the last run I had set a stop-loss: if the c part turned out to be needed
 If you run RL on a hybrid model: at the starting weights of this small model, in bf16, prefix caching and MTP did not change the engine–trainer mismatch, and a token-level count like the one above is a cheap way to check your own. My emulation of Tail-Replay behaved differently. Without a correction, its mismatch on the training batch rose from 0.035 to 3.9 nats per token by step 90, and the run collapsed at step 93. One seed does not show that the first caused the second.
 
 On method: the most useful measurement here was a fixed probe at the current weights, with a clean run as the control. Batch metrics alone would have shown the growth, but not that clean training moves the same error the other way.
+
+## Papers and reports cited
+
+- Qi et al., [Defeating the Training-Inference Mismatch via FP16](https://arxiv.org/abs/2510.26788), arXiv 2510.26788, 2025.
+- Ring-1T, [Every Step Evolves](https://arxiv.org/abs/2510.18855), arXiv 2510.18855, 2025.
+- Liu, Qi, Wu, Liu and Chen, [Tail-Replay: Escaping the Curse of Linear Attention in Prefix Caching for Hybrid LLMs](https://arxiv.org/abs/2608.30310), arXiv 2608.30310, 2026.
+- Marek and Ryabinin, [Score Centering Stabilizes Off-policy Reinforcement Learning](https://arxiv.org/abs/2609.20807), arXiv 2609.20807, 2026.
+- Han and Hu, [Baselines and Score Centering in Policy Gradient Estimation](https://arxiv.org/abs/2610.22263), arXiv 2610.22263, 2026.
+- [How Much Training-Inference Mismatch Can On-Policy Distillation Tolerate?](https://arxiv.org/abs/2611.11450), arXiv 2611.11450, 2026.
+- [EPRO: Robust Policy Optimization Through an Imperfect Execution-Policy Predictor](https://arxiv.org/abs/2611.32810), arXiv 2611.32810, 2026.
+- Li, Lu and Gao, [Refresh or Reweight? Two Kinds of Training-Inference Mismatch in LLM RL](https://arxiv.org/abs/2612.02058) (GRACE), arXiv 2612.02058, 2026.
+- [vLLM issue #64584](https://github.com/vllm-project/vllm/issues/64584).

@@ -43,7 +43,7 @@
 <main class="page blog" id="content">
   <article class="post" data-post="rollout-mismatch">
     <header class="post-head">
-      <p class="post-meta"><a class="post-crumb" href="/blog/">Blog</a><time datetime="2026-12-08">December 8, 2026</time><span>11 min read</span></p>
+      <p class="post-meta"><a class="post-crumb" href="/blog/">Blog</a><time datetime="2026-12-08">December 8, 2026</time><span>12 min read</span></p>
       <h1 class="post-title">Notes from a closed study: rollout mismatch in a small hybrid model</h1>
     </header>
     <div class="post-body">
@@ -93,7 +93,7 @@
 <p>(b)'s training reward rose from 0.27 to 0.75 by step 30, then fell to 0 by step 100. Its mismatch on the training batch grew from the first step: D was 0.035 at step 0, 0.098 at step 30, 0.39 at step 70 and 3.9 at step 90. The run met the collapse rule at step 93. For (f), the tail-replay error on its weights stayed near its start for about 130 steps and then grew, and the offset was scaled up to follow it. (f)'s exact model rose to 0.550 by step 50 and then fell: 0.472 at step 100 and 0.379 at step 150, on a 500-problem subset.</p>
 <p>That the mismatch grows during uncorrected training is reported in several places, including the FP16 paper (<a href="https://arxiv.org/abs/2510.26788">2510.26788</a>) and GRACE (<a href="https://arxiv.org/abs/2612.02058">2612.02058</a>). That the growth is a feedback loop is proved under assumptions in Ring-1T (<a href="https://arxiv.org/abs/2510.18855">2510.18855</a>), argued in Score Centering (<a href="https://arxiv.org/abs/2609.20807">2609.20807</a>) and measured in GRACE. Corrections that stop it are published too. What I spent the rest of the time on was narrower. In a hybrid model, what in the weights changes when tail-replay mismatch grows?</p>
 <h2 id="the-reuse-i-could-run-added-no-mismatch">The reuse I could run added no mismatch</h2>
-<p>First, a side result that may be useful to anyone running RL engines. One GitHub report (vLLM #64584) found that an approximate-reuse feature on DeepSeek-V4.1 raised the number of tokens above 1 nat 3.7× while the mean barely moved. I looked for anything similar in the features I could run: Qwen3.5-0.8B-Base in bf16 on vLLM 0.34.0 and SGLang 0.5.23, with prefix caching on and off, and with MTP (multi-token prediction, a form of speculative decoding) on vLLM. This was at the initial weights, not during training. Each run scored 512 problems × 8 samples, about 460k tokens, and each condition ran twice. The measure here is |log q − log p| on each sampled token.</p>
+<p>First, a side result that may be useful to anyone running RL engines. One GitHub report (<a href="https://github.com/vllm-project/vllm/issues/64584">vLLM #64584</a>) found that an approximate-reuse feature on DeepSeek-V4.1 raised the number of tokens above 1 nat 3.7× while the mean barely moved. I looked for anything similar in the features I could run: Qwen3.5-0.8B-Base in bf16 on vLLM 0.34.0 and SGLang 0.5.23, with prefix caching on and off, and with MTP (multi-token prediction, a form of speculative decoding) on vLLM. This was at the initial weights, not during training. Each run scored 512 problems × 8 samples, about 460k tokens, and each condition ran twice. The measure here is |log q − log p| on each sampled token.</p>
 <ul>
 <li>In every run, the mean was 0.0138–0.0143. None of about 5.5M tokens was above 1 nat. For comparison, tail replay put 1.5% of the probe's tokens above 1 nat at step 0.</li>
 <li>vLLM's prefix cache cut the time for one batch of 4,096 samples from 179 s to 87–90 s. It changed the engine's own log-probs by about as much as the engine–trainer gap, but it did not change the gap. MTP made the batch slower.</li>
@@ -188,6 +188,18 @@
 <h2 id="what-i-would-keep">What I would keep</h2>
 <p>If you run RL on a hybrid model: at the starting weights of this small model, in bf16, prefix caching and MTP did not change the engine–trainer mismatch, and a token-level count like the one above is a cheap way to check your own. My emulation of Tail-Replay behaved differently. Without a correction, its mismatch on the training batch rose from 0.035 to 3.9 nats per token by step 90, and the run collapsed at step 93. One seed does not show that the first caused the second.</p>
 <p>On method: the most useful measurement here was a fixed probe at the current weights, with a clean run as the control. Batch metrics alone would have shown the growth, but not that clean training moves the same error the other way.</p>
+<h2 id="papers-and-reports-cited">Papers and reports cited</h2>
+<ul>
+<li>Qi et al., <a href="https://arxiv.org/abs/2510.26788">Defeating the Training-Inference Mismatch via FP16</a>, arXiv 2510.26788, 2025.</li>
+<li>Ring-1T, <a href="https://arxiv.org/abs/2510.18855">Every Step Evolves</a>, arXiv 2510.18855, 2025.</li>
+<li>Liu, Qi, Wu, Liu and Chen, <a href="https://arxiv.org/abs/2608.30310">Tail-Replay: Escaping the Curse of Linear Attention in Prefix Caching for Hybrid LLMs</a>, arXiv 2608.30310, 2026.</li>
+<li>Marek and Ryabinin, <a href="https://arxiv.org/abs/2609.20807">Score Centering Stabilizes Off-policy Reinforcement Learning</a>, arXiv 2609.20807, 2026.</li>
+<li>Han and Hu, <a href="https://arxiv.org/abs/2610.22263">Baselines and Score Centering in Policy Gradient Estimation</a>, arXiv 2610.22263, 2026.</li>
+<li><a href="https://arxiv.org/abs/2611.11450">How Much Training-Inference Mismatch Can On-Policy Distillation Tolerate?</a>, arXiv 2611.11450, 2026.</li>
+<li><a href="https://arxiv.org/abs/2611.32810">EPRO: Robust Policy Optimization Through an Imperfect Execution-Policy Predictor</a>, arXiv 2611.32810, 2026.</li>
+<li>Li, Lu and Gao, <a href="https://arxiv.org/abs/2612.02058">Refresh or Reweight? Two Kinds of Training-Inference Mismatch in LLM RL</a> (GRACE), arXiv 2612.02058, 2026.</li>
+<li><a href="https://github.com/vllm-project/vllm/issues/64584">vLLM issue #64584</a>.</li>
+</ul>
     </div>
     <footer class="post-foot">
       <nav class="post-pager" aria-label="More posts"><a class="pager-card" href="/blog/engine-forgets/" rel="next" data-post="engine-forgets"><span class="pager-label">Newer</span><span class="pager-name">RL taught the model to remember what the engine forgets</span></a></nav>
