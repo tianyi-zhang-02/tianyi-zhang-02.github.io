@@ -13,6 +13,11 @@ few lines of front matter:
     summary: One line.     (optional; shown under the title and in the lists. Without it the lists
                             show the first paragraph and the post shows no subtitle)
     order: 1               (optional; on the same date a higher order is listed first)
+    topics: Inference, RL  (optional; /blog/ can be narrowed to one topic, and a post links to its topics)
+    featured: true         (optional; the post /blog/ and the homepage show first, as a card. Without
+                            one, the newest post is featured)
+    cover: fig2            (optional; a figure from the post's folder for that card; fig2 means
+                            fig2-light.svg and fig2-dark.svg if both exist, else the file fig2)
     lang: zh-Hans          (optional; en by default)
     draft: true            (optional; a draft is not built)
     ---
@@ -31,6 +36,7 @@ Needs Python 3.9+ and the markdown package (pip install markdown).
 from __future__ import annotations
 
 import datetime as dt
+import hashlib
 import html
 import json
 import pathlib
@@ -49,7 +55,9 @@ OUT = SITE / "blog"
 ORIGIN = "https://tianyi-zhang-02.github.io"
 AUTHOR = "Tianyi Zhang"
 EMAIL = "zhangtianyi975@gmail.com"
-HOME_LATEST = 3
+# A post that was folded into another keeps its address, as a page that forwards to the other one.
+MOVED = {"rollout-mismatch": "engine-forgets"}
+HOME_LATEST = 3          # the featured card and the next two posts
 
 # ---------------------------------------------------------------------------------------- reading
 
@@ -91,6 +99,9 @@ def read_post(path: pathlib.Path) -> dict | None:
         "lang": meta.get("lang", "en"),
         "summary": meta.get("summary", ""),
         "order": int(meta.get("order", 0)),
+        "topics": [t.strip() for t in meta.get("topics", "").split(",") if t.strip()],
+        "featured": meta.get("featured", "").lower() == "true",
+        "cover": meta.get("cover", ""),
         "kind": path.suffix,
         "assets": path.with_suffix("") if path.with_suffix("").is_dir() else None,
         "source": body,
@@ -179,7 +190,10 @@ def versions() -> dict[str, str]:
 
 
 def asset(name: str, v: dict[str, str]) -> str:
-    return f"/{name}?v={v[name]}" if name in v else f"/{name}"
+    """The homepage's version of a shared file; a file only the blog loads is versioned by its content."""
+    if name in v:
+        return f"/{name}?v={v[name]}"
+    return f"/{name}?v={hashlib.sha1((SITE / name).read_bytes()).hexdigest()[:8]}"
 
 
 ICON = re.search(r'<link rel="icon" href="([^"]+)">', (SITE / "index.html").read_text(encoding="utf-8")).group(1)
@@ -192,7 +206,8 @@ THEME_TOGGLE = """<button class="theme-toggle" type="button" aria-label="Switch 
     </button>"""
 
 
-def page(*, title: str, description: str, path: str, kind: str, current: str, main: str, v: dict[str, str]) -> str:
+def page(*, title: str, description: str, path: str, kind: str, current: str, main: str, v: dict[str, str],
+         extra_script: str = "") -> str:
     e = html.escape
     url = ORIGIN + path
     return f"""<!doctype html>
@@ -241,24 +256,72 @@ def page(*, title: str, description: str, path: str, kind: str, current: str, ma
 <footer class="onepage-footer"><span>© <span id="yr">{dt.date.today().year}</span> {AUTHOR}</span><span class="footer-links"><a href="/blog/feed.xml">RSS</a><a href="#content">Back to top</a></span></footer>
 
 <script src="{asset('script.js', v)}"></script>
-<script defer src="{asset('glass.js', v)}"></script>
+<script defer src="{asset('glass.js', v)}"></script>{f"""
+<script defer src="{asset(extra_script, v)}"></script>""" if extra_script else ""}
 </body>
 </html>
 """
 
 
-def rows(posts: list[dict], heading: str) -> str:
+def topic_slug(topic: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", topic.lower()).strip("-")
+
+
+def all_topics(posts: list[dict]) -> list[str]:
+    """Every topic in use, the most used first."""
+    counts: dict[str, int] = {}
+    for p in posts:
+        for t in p["topics"]:
+            counts[t] = counts.get(t, 0) + 1
+    return sorted(counts, key=lambda t: (-counts[t], t.lower()))
+
+
+def cover_images(p: dict) -> str:
+    name = p["cover"]
+    if not name or not p["assets"]:
+        return ""
+    if (p["assets"] / f"{name}-light.svg").exists() and (p["assets"] / f"{name}-dark.svg").exists():
+        return (f'<img class="t-light" src="/blog/{p["slug"]}/{name}-light.svg" alt="" decoding="async">'
+                f'<img class="t-dark" src="/blog/{p["slug"]}/{name}-dark.svg" alt="" loading="lazy" decoding="async">')
+    if (p["assets"] / name).exists():
+        return f'<img src="/blog/{p["slug"]}/{name}" alt="" decoding="async">'
+    sys.exit(f"{p['slug']}: cover {name} not found in its folder")
+
+
+def topics_line(p: dict) -> str:
+    return f'<span class="post-topics">{" · ".join(html.escape(t) for t in p["topics"])}</span>' if p["topics"] else ""
+
+
+def feature_card(p: dict, heading: str, extra: str = "") -> str:
+    """The featured post: a card with its title, subtitle and, if it has one, a figure."""
+    e = html.escape
+    lang = f' lang="{p["lang"]}"' if p["lang"] != "en" else ""
+    cover = cover_images(p)
+    figure = f'\n    <span class="feature-cover">{cover}</span>' if cover else ""
+    return f"""<a class="card post-feature{' has-cover' if cover else ''}{extra}" href="/blog/{p['slug']}/" data-post="{p['slug']}">
+    <span class="feature-text">
+      <span class="feature-meta"><time datetime="{p['date'].isoformat()}">{short_date(p['date'])}</time><span>{p['minutes']} min read</span></span>
+      <{heading} class="post-name"{lang}>{e(p['title'])}</{heading}>
+      <span class="post-excerpt"{lang}>{e(p['excerpt'])}</span>
+      {topics_line(p)}
+    </span>{figure}
+  </a>"""
+
+
+def rows(posts: list[dict], heading: str, featured: str = "") -> str:
     e = html.escape
     out = []
     for p in posts:
         lang = f' lang="{p["lang"]}"' if p["lang"] != "en" else ""
-        out.append(f"""  <li class="post-row">
+        topics = " ".join(topic_slug(t) for t in p["topics"])
+        cls = "post-row is-featured" if p["slug"] == featured else "post-row"
+        out.append(f"""  <li class="{cls}" data-topics="{topics}">
     <a href="/blog/{p['slug']}/" data-post="{p['slug']}">
       <time class="post-date" datetime="{p['date'].isoformat()}">{short_date(p['date'])}</time>
       <div class="post-text">
         <{heading} class="post-name"{lang}>{e(p['title'])}</{heading}>
         <span class="post-excerpt"{lang}>{e(p['excerpt'])}</span>
-        <span class="post-read">{p['minutes']} min read</span>
+        <span class="post-read">{p['minutes']} min read{(" · " + " · ".join(e(t) for t in p["topics"])) if p["topics"] else ""}</span>
       </div>
     </a>
   </li>""")
@@ -275,6 +338,10 @@ def post_page(p: dict, newer: dict | None, older: dict | None, v: dict[str, str]
             pager.append(f'<a class="pager-card" href="/blog/{post["slug"]}/" rel="{rel}" data-post="{post["slug"]}"><span class="pager-label">{label}</span><span class="pager-name"{plang}>{e(post["title"])}</span></a>')
     pager_html = f'\n      <nav class="post-pager" aria-label="More posts">{"".join(pager)}</nav>' if pager else ""
     dek = f'\n      <p class="post-dek"{lang}>{e(p["summary"])}</p>' if p["summary"] else ""
+    if p["topics"]:
+        pills = "".join(f'<a class="topic-pill glass" href="/blog/?topic={topic_slug(t)}">{e(t)}</a>' for t in p["topics"])
+        dek += f'\n      <nav class="post-tags" aria-label="Topics">{pills}</nav>'
+
     main = f"""  <article class="post" data-post="{p['slug']}">
     <header class="post-head">
       <p class="post-meta"><a class="post-crumb" href="/blog/">Blog</a><time datetime="{p['date'].isoformat()}">{long_date(p['date'])}</time><span>{p['minutes']} min read</span></p>
@@ -291,18 +358,45 @@ def post_page(p: dict, newer: dict | None, older: dict | None, v: dict[str, str]
                 current="true", main=main, v=v)
 
 
-def index_page(posts: list[dict], v: dict[str, str]) -> str:
+def index_page(posts: list[dict], lead: dict, v: dict[str, str]) -> str:
+    e = html.escape
+    topics = all_topics(posts)
+    switch = ""
+    if len(topics) > 1:
+        buttons = '<button type="button" data-topic="" aria-pressed="true">All</button>' + "".join(
+            f'<button type="button" data-topic="{topic_slug(t)}" aria-pressed="false">{e(t)}</button>' for t in topics)
+        switch = f'\n    <div class="topic-switch glass span-12" role="group" aria-label="Show posts on" data-refract="16" hidden>{buttons}</div>'
     main = f"""  <header class="grid blog-head">
-    <h1 class="blog-title span-12">Blog</h1>
+    <h1 class="blog-title span-12">Blog</h1>{switch}
   </header>
-  <section class="grid" aria-labelledby="all-posts">
+  <section class="grid blog-list" aria-labelledby="all-posts">
     <h2 class="visually-hidden" id="all-posts">All posts</h2>
+    {feature_card(lead, "h3", " span-12")}
     <ol class="post-list span-12">
-{rows(posts, "h3")}
+{rows(posts, "h3", lead["slug"])}
     </ol>
+    <p class="post-none span-12" hidden>No posts on this topic yet.</p>
   </section>"""
     return page(title=f"Blog — {AUTHOR}", description=f"Writing by {AUTHOR}.", path="/blog/", kind="website",
-                current="page", main=main, v=v)
+                current="page", main=main, v=v, extra_script="blog.js")
+
+
+def moved_page(new: dict) -> str:
+    e = html.escape
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{e(new['title'])} — {AUTHOR}</title>
+<meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0; url=/blog/{new['slug']}/">
+<link rel="canonical" href="{ORIGIN}/blog/{new['slug']}/">
+</head>
+<body>
+<p>This post is now part of <a href="/blog/{new['slug']}/">{e(new['title'])}</a>.</p>
+</body>
+</html>
+"""
 
 
 def feed(posts: list[dict]) -> str:
@@ -313,7 +407,8 @@ def feed(posts: list[dict]) -> str:
     <link>{ORIGIN}/blog/{p['slug']}/</link>
     <guid>{ORIGIN}/blog/{p['slug']}/</guid>
     <pubDate>{dt.datetime.combine(p['date'], dt.time(12)).strftime('%a, %d %b %Y %H:%M:%S +0000')}</pubDate>
-    <description>{e(p['excerpt'])}</description>
+    <description>{e(p['excerpt'])}</description>{"".join(f"""
+    <category>{e(t)}</category>""" for t in p["topics"])}
   </item>""" for p in posts)
     return f"""<?xml version="1.0" encoding="utf-8"?>
 <rss version="2.0">
@@ -338,10 +433,11 @@ def main() -> None:
         p["html"] = body_html(p)
         p["excerpt"] = p["summary"] or excerpt(p["html"])
         p["minutes"] = minutes(p["html"])
+    lead = next((p for p in posts if p["featured"]), posts[0])
     v = versions()
 
     OUT.mkdir(exist_ok=True)
-    keep = {p["slug"] for p in posts}
+    keep = {p["slug"] for p in posts} | set(MOVED)
     for old in OUT.iterdir():                      # a post that was removed or turned back into a draft
         if old.is_dir() and old.name not in keep:
             shutil.rmtree(old)
@@ -355,7 +451,13 @@ def main() -> None:
             shutil.copytree(p["assets"], folder)
         folder.mkdir(exist_ok=True)
         (folder / "index.html").write_text(post_page(p, newer, older, v), encoding="utf-8")
-    (OUT / "index.html").write_text(index_page(posts, v), encoding="utf-8")
+    by_slug = {p["slug"]: p for p in posts}
+    for old, new in MOVED.items():
+        if old in by_slug or new not in by_slug:
+            sys.exit(f"moved post {old} -> {new}: {old} must be gone and {new} must exist")
+        (OUT / old).mkdir(exist_ok=True)
+        (OUT / old / "index.html").write_text(moved_page(by_slug[new]), encoding="utf-8")
+    (OUT / "index.html").write_text(index_page(posts, lead, v), encoding="utf-8")
     (OUT / "feed.xml").write_text(feed(posts), encoding="utf-8")
 
     home_path = SITE / "index.html"
@@ -363,7 +465,12 @@ def main() -> None:
     block = re.compile(r"(<!-- blog:start[^>]*-->\n).*?(\s*<!-- blog:end -->)", re.S)
     if not block.search(home):
         sys.exit("index.html: blog:start / blog:end markers not found")
-    home = block.sub(lambda m: m.group(1) + rows(posts[:HOME_LATEST], "h3") + m.group(2), home)
+    rest = [p for p in posts if p is not lead][:HOME_LATEST - 1]
+    latest = f"""    {feature_card(lead, "h3", " span-12")}
+    <ol class="post-list span-12">
+{rows(rest, "h3")}
+    </ol>"""
+    home = block.sub(lambda m: m.group(1) + latest + m.group(2), home)
     home_path.write_text(home, encoding="utf-8")
     print(f"built {len(posts)} post(s): " + ", ".join(p["slug"] for p in posts))
 

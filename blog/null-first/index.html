@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en" data-page="blog">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run the null first — Tianyi Zhang</title>
+<meta name="description" content="Four checks from a few days of small LLM experiments. Each is a copy of the experiment in which the answer is known to be no.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://tianyi-zhang-02.github.io/blog/null-first/">
+<meta property="og:title" content="Run the null first — Tianyi Zhang">
+<meta property="og:description" content="Four checks from a few days of small LLM experiments. Each is a copy of the experiment in which the answer is known to be no.">
+<meta property="og:image" content="https://tianyi-zhang-02.github.io/images/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'none'; frame-src 'none'; connect-src 'none'; font-src 'self'; worker-src 'none'; upgrade-insecure-requests">
+<link rel="canonical" href="https://tianyi-zhang-02.github.io/blog/null-first/">
+<link rel="alternate" type="application/rss+xml" title="Tianyi Zhang — Blog" href="/blog/feed.xml">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='19' cy='17' r='9' fill='%23b8c6e4'/%3E%3Cellipse cx='19' cy='17' rx='15' ry='4' fill='none' stroke='%23d8c49c' stroke-width='1.6' transform='rotate(-18 19 17)'/%3E%3Ccircle cx='5' cy='6' r='1.6' fill='%23ff9446'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/site.css?v=54">
+<script src="/theme-init.js?v=8"></script>
+</head>
+<body class="portfolio-refined">
+
+<a class="skip-to-profile" href="#content">Skip to content</a>
+
+<header class="portfolio-bar glass" data-refract="28">
+  <div class="portfolio-bar-inner">
+    <a class="portfolio-wordmark" href="/">Tianyi Zhang</a>
+    <nav class="bar-links" aria-label="Site">
+      <a href="/">Home</a>
+      <a href="/blog/" aria-current="true">Blog</a>
+    </nav>
+    <button class="theme-toggle" type="button" aria-label="Switch colour theme" title="Switch colour theme">
+      <svg class="tt-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M4.2 12H2M22 12h-2.2M6.5 6.5 4.9 4.9M19.1 19.1l-1.6-1.6M17.5 6.5l1.6-1.6M4.9 19.1l1.6-1.6"/></svg>
+      <svg class="tt-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.4A8.4 8.4 0 0 1 9.6 4a8.4 8.4 0 1 0 10.4 10.4Z"/></svg>
+    </button>
+    <a class="bar-cta" href="mailto:zhangtianyi975@gmail.com">Email</a>
+  </div>
+</header>
+
+<main class="page blog" id="content">
+  <article class="post" data-post="null-first">
+    <header class="post-head">
+      <p class="post-meta"><a class="post-crumb" href="/blog/">Blog</a><time datetime="2026-12-08">December 8, 2026</time><span>3 min read</span></p>
+      <h1 class="post-title">Run the null first</h1>
+      <p class="post-dek">Four checks from a few days of small LLM experiments. Each is a copy of the experiment in which the answer is known to be no.</p>
+      <nav class="post-tags" aria-label="Topics"><a class="topic-pill glass" href="/blog/?topic=evaluation">Evaluation</a></nav>
+    </header>
+    <div class="post-body">
+<p>This week I ran three small experiments on local models. Does mixing music notations help a model write guitar arrangements? Does a model hold the same arrangement alike when it is written in three notations? Does the confidence a model writes beside its answer mean anything?</p>
+
+<p>The most useful runs of the week hardly touched a model. Each was a copy of an experiment in which I knew the answer was no, put through the same measurement. Four of them changed what I was allowed to conclude, and three caught a method that would have reported an effect that was not there.</p>
+
+<h2>A bar that noise clears</h2>
+
+<p>My first rule for "mixing notations helps" was: on at least 15% of songs, the best notation passes fewer than half of its 10 answers while another notation passes at least half. On made-up tables where all three notations are identical and pass 4 times in 10, it said yes 94% of the time. On tables where one notation really does work on each song, it said yes 3% of the time at 100 songs. It was measuring how close the pass rates sit to its one-half cut, not whether the notations differ.</p>
+
+<p>The replacement compares equal groups, 9 answers per song either way, and asks the mixed group to beat every single notation with each 95% interval above zero. On identical notations it never says yes. On a planted effect it says yes 94% of the time at 100 songs and 2% at 16, which is why the song set grew from 16 to 100 before any model ran.</p>
+
+<h2>Looking while the answers come in</h2>
+
+<p>A full run is about a week of answers, and I would look. Take a model that passes exactly half of its items. An exact 5% test, checked after every item, says it is better than half 18% of the time by item 100 and 41% of the time by item 5,000. A betting test, where a wealth of 1 is multiplied by 1&nbsp;+&nbsp;λ(x&nbsp;−&nbsp;½) after each item and the test stops at 20, stays under 5% however often you look (Ville, 1939).</p>
+
+<p>On the probe's own rule the bet was valid but not worth it. It found a planted 18-point gap 79% of the time against 95% for one look at the end, and it saved little: it still used 77 of the 100 songs on average. The probe keeps one look at the end.</p>
+
+<h2>A correction that creates the effect</h2>
+
+<p>Inside the model, the texts of one arrangement have related lengths, and a pooled hidden-state vector can carry its text's length. Regressing length out looked like the fix. On made-up vectors with no length in them, the correction raised a 26% score to 56%: it wrote each text's length into the vectors of both notations. Vectors that hold only length also beat a free shuffle (4.9% against 0.8%), so a score now also has to beat a shuffle among texts of nearly the same length.</p>
+
+<p>The real answer, in Qwen3 8B and Llama 3.2 3B: across notations at most 14.4% of arrangements find their partner, against 98.5% to 100% for the same notation in another layout. By this measure the notations are held apart.</p>
+
+<p>My own rule, written before the run, had a hole of the same kind. It asked only whether a score beat the nulls and set no size, so it called all three pairs in Qwen "aligned" while the sizes said the opposite.</p>
+
+<h2>A forecaster that knows nothing</h2>
+
+<p>Qwen3 8B answered 600 multiplications and wrote 100% confidence on 597 of them. It was right 41.8% of the time: 96.7% on two-digit factors, 0% on four-digit ones. Its Brier score of 0.570 means little on its own. A forecaster that never reads the question and only follows the model's record of right and wrong (Foster, 1999) scores 0.249 on the same outcomes. The stated confidence is worse than knowing nothing.</p>
+
+<h2>The order of work</h2>
+
+<p>None of these methods is new. What changed for me is the order: build the null run first, then the measurement, then run the model. Each null run took from under a second to about three minutes on one Mac, and three of the four needed no model at all.</p>
+
+    </div>
+    <footer class="post-foot">
+      <nav class="post-pager" aria-label="More posts"><a class="pager-card" href="/blog/engine-forgets/" rel="next" data-post="engine-forgets"><span class="pager-label">Newer</span><span class="pager-name">RL taught the model to remember what the engine forgets</span></a></nav>
+      <a class="more" href="/blog/">All posts</a>
+    </footer>
+  </article>
+</main>
+
+<footer class="onepage-footer"><span>© <span id="yr">2026</span> Tianyi Zhang</span><span class="footer-links"><a href="/blog/feed.xml">RSS</a><a href="#content">Back to top</a></span></footer>
+
+<script src="/script.js?v=53"></script>
+<script defer src="/glass.js?v=4"></script>
+</body>
+</html>

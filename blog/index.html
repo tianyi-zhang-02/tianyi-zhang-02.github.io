@@ -18,8 +18,8 @@
 <link rel="canonical" href="https://tianyi-zhang-02.github.io/blog/">
 <link rel="alternate" type="application/rss+xml" title="Tianyi Zhang — Blog" href="/blog/feed.xml">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='19' cy='17' r='9' fill='%23b8c6e4'/%3E%3Cellipse cx='19' cy='17' rx='15' ry='4' fill='none' stroke='%23d8c49c' stroke-width='1.6' transform='rotate(-18 19 17)'/%3E%3Ccircle cx='5' cy='6' r='1.6' fill='%23ff9446'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="/site.css?v=52">
-<script src="/theme-init.js?v=7"></script>
+<link rel="stylesheet" href="/site.css?v=54">
+<script src="/theme-init.js?v=8"></script>
 </head>
 <body class="portfolio-refined">
 
@@ -43,37 +43,49 @@
 <main class="page blog" id="content">
   <header class="grid blog-head">
     <h1 class="blog-title span-12">Blog</h1>
+    <div class="topic-switch glass span-12" role="group" aria-label="Show posts on" data-refract="16" hidden><button type="button" data-topic="" aria-pressed="true">All</button><button type="button" data-topic="evaluation" aria-pressed="false">Evaluation</button><button type="button" data-topic="inference" aria-pressed="false">Inference</button><button type="button" data-topic="post-training" aria-pressed="false">Post-training</button></div>
   </header>
-  <section class="grid" aria-labelledby="all-posts">
+  <section class="grid blog-list" aria-labelledby="all-posts">
     <h2 class="visually-hidden" id="all-posts">All posts</h2>
+    <a class="card post-feature has-cover span-12" href="/blog/engine-forgets/" data-post="engine-forgets">
+    <span class="feature-text">
+      <span class="feature-meta"><time datetime="2026-12-08">Dec 8, 2026</time><span>14 min read</span></span>
+      <h3 class="post-name">RL taught the model to remember what the engine forgets</h3>
+      <span class="post-excerpt">In a small hybrid model, RL on rollouts from an approximate-state engine changed the model so that the approximation got worse. The early push needed one term of GRPO&#x27;s update.</span>
+      <span class="post-topics">Post-training · Inference</span>
+    </span>
+    <span class="feature-cover"><img class="t-light" src="/blog/engine-forgets/fig2-light.svg" alt="" decoding="async"><img class="t-dark" src="/blog/engine-forgets/fig2-dark.svg" alt="" loading="lazy" decoding="async"></span>
+  </a>
     <ol class="post-list span-12">
-  <li class="post-row">
+  <li class="post-row is-featured" data-topics="post-training inference">
     <a href="/blog/engine-forgets/" data-post="engine-forgets">
       <time class="post-date" datetime="2026-12-08">Dec 8, 2026</time>
       <div class="post-text">
         <h3 class="post-name">RL taught the model to remember what the engine forgets</h3>
         <span class="post-excerpt">In a small hybrid model, RL on rollouts from an approximate-state engine changed the model so that the approximation got worse. The early push needed one term of GRPO&#x27;s update.</span>
-        <span class="post-read">11 min read</span>
+        <span class="post-read">14 min read · Post-training · Inference</span>
       </div>
     </a>
   </li>
-  <li class="post-row">
-    <a href="/blog/rollout-mismatch/" data-post="rollout-mismatch">
+  <li class="post-row" data-topics="evaluation">
+    <a href="/blog/null-first/" data-post="null-first">
       <time class="post-date" datetime="2026-12-08">Dec 8, 2026</time>
       <div class="post-text">
-        <h3 class="post-name">Notes from a closed study: rollout mismatch in a small hybrid model</h3>
-        <span class="post-excerpt">In RL for language models, the rollouts come from an inference engine and the gradients come from a trainer. The two compute slightly different token probabilities. Call the engine&#x27;s distribution q and the trainer&#x27;s p, and measure the gap as D: the mean over response tokens of the full-vocabulary KL(q‖p), in nats per token. Uncorrected training treats q&#x27;s samples as if they came from p.</span>
-        <span class="post-read">12 min read</span>
+        <h3 class="post-name">Run the null first</h3>
+        <span class="post-excerpt">Four checks from a few days of small LLM experiments. Each is a copy of the experiment in which the answer is known to be no.</span>
+        <span class="post-read">3 min read · Evaluation</span>
       </div>
     </a>
   </li>
     </ol>
+    <p class="post-none span-12" hidden>No posts on this topic yet.</p>
   </section>
 </main>
 
 <footer class="onepage-footer"><span>© <span id="yr">2026</span> Tianyi Zhang</span><span class="footer-links"><a href="/blog/feed.xml">RSS</a><a href="#content">Back to top</a></span></footer>
 
-<script src="/script.js?v=52"></script>
-<script defer src="/glass.js?v=2"></script>
+<script src="/script.js?v=53"></script>
+<script defer src="/glass.js?v=4"></script>
+<script defer src="/blog.js?v=4064e7c8"></script>
 </body>
 </html>

@@ -41,7 +41,8 @@
     var slug = null;
     try { slug = sessionStorage.getItem('left-post'); sessionStorage.removeItem('left-post'); } catch (error) {}
     if (!e.viewTransition || !slug || !/^[\w-]+$/.test(slug) || document.querySelector('.post-title')) return;
-    var title = document.querySelector('[data-post="' + slug + '"] .post-name');
+    var title = Array.prototype.find.call(document.querySelectorAll('[data-post="' + slug + '"] .post-name'),
+      function (el) { return el.offsetParent !== null; });
     if (!title) return;
     title.style.viewTransitionName = 'post-title';
     e.viewTransition.finished.finally(function () { title.style.viewTransitionName = ''; });

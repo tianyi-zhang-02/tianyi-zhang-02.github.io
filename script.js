@@ -33,63 +33,6 @@ if (yr) yr.textContent = new Date().getFullYear();
   label();
 })();
 
-// Draw-on animation for the Fig. 1 ROC curves (home only); skipped for reduced-motion users.
-if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  document.querySelectorAll('.draw').forEach(function (p, i) {
-    var L = p.getTotalLength();
-    p.style.strokeDasharray = L;
-    p.style.strokeDashoffset = L;
-    p.getBoundingClientRect(); // force layout
-    p.style.transition = 'stroke-dashoffset 1.1s ' + (0.25 + i * 0.35) + 's cubic-bezier(.4,0,.2,1)';
-    p.style.strokeDashoffset = '0';
-  });
-}
-
-// One-page sidebar: expandable sub-navigation, mobile menu, and scroll spy.
-(function () {
-  var nav = document.getElementById('side-nav');
-  if (!nav) return;
-
-  var groups = Array.prototype.slice.call(nav.querySelectorAll('.side-group'));
-  var toggle = document.querySelector('.nav-toggle');
-  var links = Array.prototype.slice.call(nav.querySelectorAll('a[href^="#"]'));
-
-  links.forEach(function (link) {
-    link.addEventListener('click', function (event) {
-      var id = link.getAttribute('href').slice(1);
-      var target = document.getElementById(id);
-      if (target) {
-        event.preventDefault();
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        history.replaceState(null, '', '#' + id);
-      }
-      document.body.classList.remove('nav-open');
-      if (toggle) toggle.setAttribute('aria-expanded', 'false');
-    });
-  });
-
-  if (toggle) {
-    toggle.addEventListener('click', function () {
-      var open = document.body.classList.toggle('nav-open');
-      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-    });
-  }
-
-  var sections = Array.prototype.slice.call(document.querySelectorAll('.onepage-section[data-section]'));
-  if (!('IntersectionObserver' in window)) return;
-
-  var observer = new IntersectionObserver(function (entries) {
-    entries.forEach(function (entry) {
-      if (!entry.isIntersecting) return;
-      var id = entry.target.getAttribute('data-section');
-      var active = nav.querySelector('[data-nav-section="' + id + '"]');
-      groups.forEach(function (group) { group.classList.toggle('active', group === active); });
-    });
-  }, { rootMargin: '-18% 0px -68% 0px', threshold: 0 });
-
-  sections.forEach(function (section) { observer.observe(section); });
-})();
-
 (function () {
   var photo = document.querySelector('.photo-stage img');
   var video = document.getElementById('mountain-film');
@@ -338,30 +281,5 @@ if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         try { localStorage.setItem(cacheKey, JSON.stringify({ count: count, savedAt: Date.now() })); } catch (error) {}
       })
       .catch(function () {});
-  });
-})();
-
-// Load the third-party Spotify player only after an explicit visitor action.
-(function () {
-  var mount = document.querySelector('[data-spotify-embed]');
-  if (!mount) return;
-  var button = mount.querySelector('[data-spotify-load]');
-  if (!button) return;
-
-  button.addEventListener('click', function () {
-    var source = mount.getAttribute('data-src');
-    if (!source) return;
-
-    var frame = document.createElement('iframe');
-    frame.className = 'spotify-embed';
-    frame.src = source;
-    frame.width = '100%';
-    frame.height = '352';
-    frame.loading = 'lazy';
-    frame.title = "Tianyi's Spotify playlist";
-    frame.referrerPolicy = 'no-referrer';
-    frame.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
-    frame.allowFullscreen = true;
-    mount.replaceWith(frame);
   });
 })();

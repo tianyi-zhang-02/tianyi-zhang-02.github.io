@@ -20,8 +20,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; frame-src https://open.spotify.com; connect-src https://api.github.com; font-src 'self'; worker-src 'none'; upgrade-insecure-requests">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='19' cy='17' r='9' fill='%23b8c6e4'/%3E%3Cellipse cx='19' cy='17' rx='15' ry='4' fill='none' stroke='%23d8c49c' stroke-width='1.6' transform='rotate(-18 19 17)'/%3E%3Ccircle cx='5' cy='6' r='1.6' fill='%23ff9446'/%3E%3C/svg%3E">
 <link rel="alternate" type="application/rss+xml" title="Tianyi Zhang — Blog" href="/blog/feed.xml">
-<link rel="stylesheet" href="site.css?v=52">
-<script src="theme-init.js?v=7"></script>
+<link rel="stylesheet" href="site.css?v=54">
+<script src="theme-init.js?v=8"></script>
 </head>
 <body class="portfolio-refined">
 
@@ -224,35 +224,34 @@
     </ol>
   </section>
 
-  <!-- writing: the latest posts, newest first; _blog/build.py writes the rows -->
+  <!-- the blog: its featured post and the two newest after it -->
   <section class="grid compact-section" id="blog" aria-labelledby="blog-title">
     <header class="sec-head span-12">
       <h2 class="section-title" id="blog-title">Blog</h2>
       <a class="more" href="/blog/">All posts</a>
     </header>
+<!-- blog:start (written by _blog/build.py: the featured post as a card, then the next two) -->
+    <a class="card post-feature has-cover span-12" href="/blog/engine-forgets/" data-post="engine-forgets">
+    <span class="feature-text">
+      <span class="feature-meta"><time datetime="2026-12-08">Dec 8, 2026</time><span>14 min read</span></span>
+      <h3 class="post-name">RL taught the model to remember what the engine forgets</h3>
+      <span class="post-excerpt">In a small hybrid model, RL on rollouts from an approximate-state engine changed the model so that the approximation got worse. The early push needed one term of GRPO&#x27;s update.</span>
+      <span class="post-topics">Post-training · Inference</span>
+    </span>
+    <span class="feature-cover"><img class="t-light" src="/blog/engine-forgets/fig2-light.svg" alt="" decoding="async"><img class="t-dark" src="/blog/engine-forgets/fig2-dark.svg" alt="" loading="lazy" decoding="async"></span>
+  </a>
     <ol class="post-list span-12">
-<!-- blog:start (written by _blog/build.py) -->
-  <li class="post-row">
-    <a href="/blog/engine-forgets/" data-post="engine-forgets">
+  <li class="post-row" data-topics="evaluation">
+    <a href="/blog/null-first/" data-post="null-first">
       <time class="post-date" datetime="2026-12-08">Dec 8, 2026</time>
       <div class="post-text">
-        <h3 class="post-name">RL taught the model to remember what the engine forgets</h3>
-        <span class="post-excerpt">In a small hybrid model, RL on rollouts from an approximate-state engine changed the model so that the approximation got worse. The early push needed one term of GRPO&#x27;s update.</span>
-        <span class="post-read">11 min read</span>
+        <h3 class="post-name">Run the null first</h3>
+        <span class="post-excerpt">Four checks from a few days of small LLM experiments. Each is a copy of the experiment in which the answer is known to be no.</span>
+        <span class="post-read">3 min read · Evaluation</span>
       </div>
     </a>
   </li>
-  <li class="post-row">
-    <a href="/blog/rollout-mismatch/" data-post="rollout-mismatch">
-      <time class="post-date" datetime="2026-12-08">Dec 8, 2026</time>
-      <div class="post-text">
-        <h3 class="post-name">Notes from a closed study: rollout mismatch in a small hybrid model</h3>
-        <span class="post-excerpt">In RL for language models, the rollouts come from an inference engine and the gradients come from a trainer. The two compute slightly different token probabilities. Call the engine&#x27;s distribution q and the trainer&#x27;s p, and measure the gap as D: the mean over response tokens of the full-vocabulary KL(q‖p), in nats per token. Uncorrected training treats q&#x27;s samples as if they came from p.</span>
-        <span class="post-read">12 min read</span>
-      </div>
-    </a>
-  </li><!-- blog:end -->
-    </ol>
+    </ol><!-- blog:end -->
   </section>
 
   <section class="grid compact-section" id="personal" aria-labelledby="personal-title">
@@ -334,11 +333,11 @@
   </div>
 </dialog>
 
-<script src="script.js?v=52"></script>
+<script src="script.js?v=53"></script>
 <script defer src="ascii-sky.js?v=6"></script>
-<script defer src="ascii-page.js?v=3"></script>
+<script defer src="ascii-page.js?v=4"></script>
 <script defer src="after-hours.js?v=5"></script>
 <script defer src="portfolio.js?v=11"></script>
-<script defer src="glass.js?v=2"></script>
+<script defer src="glass.js?v=4"></script>
 </body>
 </html>

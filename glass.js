@@ -167,18 +167,20 @@
     lensed.forEach(function (el) { draw(el); resized.observe(el); });
   }
 
-  /* ---- the bar: a sliding lens under the current section ----------------------------------- */
-  var nav = document.querySelector('.portfolio-bar :is(.section-nav, .bar-links)');
-  if (nav) {
+  /* ---- lenses: the bar's current section, the blog's topic switch ---------------------------- */
+  // Whatever is current (a link with aria-current, a button with aria-pressed="true") sits on a lens
+  // that slides to the next one, its leading edge first.
+  function lens(box, current) {
     var mark = document.createElement('span');
     mark.className = 'nav-lens';
     mark.setAttribute('aria-hidden', 'true');
-    nav.insertBefore(mark, nav.firstChild);
+    box.insertBefore(mark, box.firstChild);
     var at = null;
     var place = function (animate) {
-      var link = nav.querySelector('a[aria-current]');
-      if (!link || !link.offsetWidth) { mark.classList.remove('is-on'); at = null; return; }
-      var to = { left: link.offsetLeft, width: link.offsetWidth };
+      var item = box.querySelector(current);
+      if (!item || !item.offsetWidth) { mark.classList.remove('is-on'); at = null; return; }
+      var to = { left: item.offsetLeft, width: item.offsetWidth };
+      if (at && at.left === to.left && at.width === to.width) return;   // already there, or on its way
       var moving = mark.getAnimations();
       if (moving.length && at) {               // still sliding: carry on from where it is now
         var now = getComputedStyle(mark);
@@ -186,7 +188,7 @@
       }
       moving.forEach(function (a) { a.cancel(); });
       if (at && animate && !still.matches && (at.left !== to.left)) {
-        // the leading edge goes first: the lens stretches over both links, then lets go of the old one
+        // the lens stretches over both, then lets go of the old one
         var span = to.left > at.left
           ? { left: at.left, width: to.left + to.width - at.left }
           : { left: to.left, width: at.left + at.width - to.left };
@@ -201,18 +203,25 @@
       mark.classList.add('is-on');
       at = to;
     };
-    new MutationObserver(function () { place(true); }).observe(nav, { subtree: true, attributes: true, attributeFilter: ['aria-current'] });
-    window.addEventListener('resize', function () { place(false); });
+    new MutationObserver(function () { place(true); }).observe(box, { subtree: true, attributes: true, attributeFilter: ['aria-current', 'aria-pressed'] });
+    // shown, hidden or resized: put it in place without a slide
+    if ('ResizeObserver' in window) new ResizeObserver(function () { place(false); }).observe(box);
+    else window.addEventListener('resize', function () { place(false); });
     place(false);
   }
+  var nav = document.querySelector('.portfolio-bar :is(.section-nav, .bar-links)');
+  if (nav) lens(nav, 'a[aria-current]');
+  document.querySelectorAll('.topic-switch').forEach(function (box) { lens(box, 'button[aria-pressed="true"]'); });
 
   /* ---- page to page: a post's title flies between its row and its page ---------------------- */
   // The post page names its title in the stylesheet; here the row that was followed takes the same
   // name for the length of the transition. A post being left notes its address for the next page
   // (the site sends no referrer).
   var post = document.querySelector('.post[data-post]');
-  function row(slug) {
-    return slug && !post ? document.querySelector('[data-post="' + slug + '"] .post-name') : null;
+  function row(slug) {                        // the visible one: a featured post is both a card and a row
+    if (!slug || post) return null;
+    return Array.prototype.find.call(document.querySelectorAll('[data-post="' + slug + '"] .post-name'),
+      function (el) { return el.offsetParent !== null; }) || null;
   }
   function name(title, transition) {
     if (!title || !transition) return;

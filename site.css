@@ -47,6 +47,7 @@
   --glass-hover: rgba(255, 255, 255, .8);
   --lens: rgba(0, 0, 0, .065);                   /* the bar's current-section mark */
   --menu: #fff;
+  --thumb: #fff;                                 /* the selected segment of a switch */
 
   /* the sky in the first card, in ink */
   --ascii-ink: #1c1c1c;
@@ -79,6 +80,7 @@
   --glass-hover: rgba(58, 58, 63, .62);
   --lens: rgba(255, 255, 255, .13);
   --menu: #1c1c1e;
+  --thumb: #48484a;
 
   --ascii-ink: #f0f0f0;
   --ascii-dim: #5e5e5e;
@@ -234,7 +236,6 @@ body::before {
   max-width: calc(var(--wide) + 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--gutter);
 }
 .span-4 { grid-column: span 4; }
-.span-8 { grid-column: span 8; }
 .span-12 { grid-column: 1 / -1; }
 .card { position: relative; overflow: hidden; border-radius: var(--r); background: var(--card); padding: 32px; }
 .card[id] { scroll-margin-block-start: 76px; }
@@ -244,8 +245,6 @@ body::before {
 /* a section opens with its title on the left and one link on the right */
 .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 20px; flex-wrap: wrap; margin-bottom: 16px; }
 .section-title { font: 600 clamp(32px, 3.6vw, 48px)/1.08 var(--display); letter-spacing: -.003em; }
-.sec-lede { max-width: 34em; margin: -16px 0 28px; color: var(--muted); font: 400 21px/1.38 var(--sans); letter-spacing: .011em; }
-.sec-lede strong { color: var(--ink); font-weight: 600; }
 
 /* inside a card: the mark and the dates, then the name, the role in ink, the subject in grey */
 .card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 28px; margin-bottom: 22px; }
@@ -445,9 +444,51 @@ body::before {
 :lang(zh) { letter-spacing: 0; }
 .post-name:lang(zh) { letter-spacing: .01em; }
 
-.blog .blog-head { padding-top: clamp(56px, 7vw, 96px); padding-bottom: clamp(24px, 3vw, 40px); }
+.blog .blog-head { padding-top: clamp(56px, 7vw, 96px); padding-bottom: clamp(28px, 3.4vw, 44px); }
+
+/* the featured post: a card with its title, subtitle and topics, and its key figure on the page's white */
+.post-feature { display: grid; gap: 24px 48px; margin-bottom: 8px; padding: clamp(28px, 3.4vw, 48px); transition: background-color .25s ease; }
+.post-feature.has-cover { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: center; }
+.post-feature:hover { background: color-mix(in srgb, var(--card) 95%, var(--ink)); }
+.post-feature:hover .post-name { background-size: 100% 1px; }
+.feature-text { display: flex; flex-direction: column; align-items: flex-start; }
+.feature-meta { color: var(--muted); font-size: 15px; font-variant-numeric: tabular-nums; }
+.feature-meta > * + *::before { content: "·"; margin: 0 .5em; color: var(--dim); }
+.post-feature .post-name { margin-top: 12px; font-size: clamp(28px, 2.7vw, 36px); line-height: 1.15; letter-spacing: -.004em; }
+.post-feature .post-excerpt { display: block; margin-top: 14px; font-size: 19px; line-height: 1.42; }
+.post-topics { display: block; margin-top: 18px; color: var(--dim); font-size: 14px; }
+.feature-cover { display: block; padding: 16px 18px; border-radius: 20px; background: var(--page); }
+.feature-cover img { width: 100%; height: auto; }
+.post-feature + .post-list .post-row:first-child a { padding-top: 24px; }
+/* on /blog/ the featured post is also a row, shown only when the list is narrowed to a topic */
+.blog-list:not(.is-narrowed) .post-row.is-featured { display: none; }
+.blog-list:not(.is-narrowed) .post-row.is-featured + .post-row a { border-top: 0; }
+.post-none { color: var(--muted); }
+
+/* the topic switch: a glass track with a white thumb that slides to the topic picked (glass.js) */
+.topic-switch {
+  --glass-fill: color-mix(in srgb, var(--card) 82%, transparent);
+  justify-self: start; display: flex; gap: 2px; max-width: 100%; margin-top: 28px; padding: 4px; overflow-x: auto; scrollbar-width: none; border-radius: 980px;
+}
+.topic-switch::-webkit-scrollbar { display: none; }
+.topic-switch button {
+  position: relative; z-index: 1; flex: none; height: 40px; padding: 0 20px; border: 0; border-radius: 980px; background: none;
+  color: var(--muted); font: 400 17px/1 var(--sans); letter-spacing: -.016em; white-space: nowrap; cursor: pointer; transition: color .2s ease;
+}
+.topic-switch button:hover, .topic-switch button[aria-pressed="true"] { color: var(--ink); }
+.topic-switch .nav-lens { height: 40px; margin-top: -20px; background: var(--thumb); box-shadow: 0 1px 2px rgba(0, 0, 0, .1), 0 4px 12px -4px rgba(0, 0, 0, .2); }
+:root.is-filtering::view-transition-old(root), :root.is-filtering::view-transition-new(root) { animation: none; }
+
+/* a post's topics, under its subtitle: small glass pills that open /blog/ on that topic */
+.post-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.topic-pill {
+  --glass-fill: color-mix(in srgb, var(--card) 82%, transparent);
+  display: inline-flex; align-items: center; min-height: 32px; padding: 0 14px; border-radius: 980px; color: var(--ink); font-size: 14px;
+  transition: color .2s ease, scale .6s var(--spring), translate .6s var(--spring);
+}
+.topic-pill:hover { color: var(--signal-text); }
 .blog-title { font: 600 clamp(52px, 5.8vw, 80px)/1.05 var(--display); letter-spacing: -.015em; }
-.blog .post-name { font-size: 28px; }
+.blog .post-row .post-name { font-size: 28px; }
 .blog > .grid:last-child, .post { padding-bottom: clamp(48px, 6vw, 88px); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -558,7 +599,7 @@ body.panorama-open { overflow: hidden; }
 @media (max-width: 900px) {
   .feature, .nemo { grid-template-columns: 1fr; gap: 28px; padding: 40px; }
   .feature { grid-template-areas: "intro" "visual" "links"; grid-template-rows: auto; }
-  .span-4, .span-8 { grid-column: 1 / -1; }
+  .span-4 { grid-column: 1 / -1; }
   .hero .sky-hero { grid-column: span 8; }
   .hero-side { grid-column: span 4; }
   .hero-links { margin-left: 0; }
@@ -605,7 +646,6 @@ body.panorama-open { overflow: hidden; }
 
   .section-title { font-size: clamp(30px, 8.6vw, 38px); }
   .sec-head { margin-bottom: 18px; }
-  .sec-lede { margin: -8px 0 18px; font-size: 18px; }
   .sec-head .more, .card-actions .more, .after-hours-footer .more, .onepage-footer a { display: inline-flex; align-items: center; min-height: 44px; }
   .card h3 { font-size: 22px; }
   .feature h3 { font-size: 32px; }
@@ -617,12 +657,19 @@ body.panorama-open { overflow: hidden; }
   .dot[aria-current] i { width: 26px; }
   .pub { grid-template-columns: 1fr; gap: 6px; padding: 20px 0; }
   .post-row a { grid-template-columns: 1fr; gap: 6px; padding: 20px 0; }
-  .post-name, .blog .post-name { font-size: 22px; }
+  .post-row .post-name, .blog .post-row .post-name { font-size: 22px; }
+  .post-feature .post-name { font-size: 26px; }
   .post-body { font-size: 18px; }
   .post-body:lang(zh) { font-size: 17px; }
   .post-body blockquote { font-size: 20px; }
   .post-body pre { margin-inline: calc(0px - var(--gutter)); border-radius: 0; }
   .post-dek { font-size: 19px; }
+  .post-feature.has-cover { grid-template-columns: 1fr; }
+  .feature-cover { order: -1; padding: 10px 12px; border-radius: 14px; }
+  .post-feature .post-excerpt { font-size: 17px; }
+  .topic-switch { margin-top: 20px; }
+  .topic-switch button { height: 36px; padding: 0 14px; font-size: 15px; }
+  .topic-switch .nav-lens { height: 36px; margin-top: -18px; }
   .post-body figure img { width: calc(100% + 2 * var(--gutter)); max-width: none; margin-inline: calc(0px - var(--gutter)); }
   .bar-links a { padding: 8px 10px; }
   .photo-heading h2 { font-size: 14px; }

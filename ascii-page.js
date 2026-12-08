@@ -4,7 +4,6 @@
   'use strict';
   var root = document.documentElement;
 
-  /* ---- the bar: transparent over the sky, the page's colours below it ------------------------ */
   var hero = document.querySelector('.sky-hero');
   if (hero && 'IntersectionObserver' in window) {
     new IntersectionObserver(function (e) { root.classList.toggle('at-hero', e[0].isIntersecting); },
