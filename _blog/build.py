@@ -34,8 +34,9 @@ Inside a post:
     our Cooking AGI note that shows its definition on hover or tap, and the post ends with the list of
     terms it used. Headings, links, code, math, tables, captions and callouts are left alone.
 
-The script writes blog/index.html, blog/<slug>/index.html and blog/feed.xml, and rewrites the latest
-posts between the blog:start and blog:end markers in index.html. Every page it writes is plain HTML
+The script writes blog/index.html, blog/<slug>/index.html, blog/feed.xml and the site's 404.html, and
+rewrites the latest posts between the blog:start and blog:end markers in index.html. A post whose folder
+holds share.png (made by share.py: its title beside its cover figure) uses it as its link preview. Every page it writes is plain HTML
 that shares site.css, script.js and glass.js with the homepage. TeX between \\[ \\], $$ $$, \\( \\) or
 $ $ becomes MathML through the vendored KaTeX (math.cjs, needs Node); Jekyll on GitHub Pages ignores
 this folder because its name starts with an underscore.
@@ -316,9 +317,14 @@ READ_POP = """
 
 
 def page(*, title: str, description: str, path: str, kind: str, current: str, main: str, v: dict[str, str],
-         extra_script: str = "", bar_extra: str = "", reading: bool = False) -> str:
+         extra_script: str = "", bar_extra: str = "", reading: bool = False, image: tuple[str, str] | None = None,
+         listed: bool = True) -> str:
+    """image: (path, alt) of the page's share picture, 1200 x 630; the homepage's otherwise.
+    listed=False is for the 404 page: no canonical address, and search engines are asked to skip it."""
     e = html.escape
     url = ORIGIN + path
+    img, alt = image or ("/images/og.png", "Tianyi Zhang, beside a ringed planet drawn in characters")
+    where = f'<link rel="canonical" href="{url}">' if listed else '<meta name="robots" content="noindex">'
     return f"""<!doctype html>
 <html lang="en" data-page="blog">
 <head>
@@ -332,11 +338,14 @@ def page(*, title: str, description: str, path: str, kind: str, current: str, ma
 <meta property="og:url" content="{url}">
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(description)}">
-<meta property="og:image" content="{ORIGIN}/images/og.png">
+<meta property="og:image" content="{ORIGIN}{img}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{e(alt)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="{CSP}">
-<link rel="canonical" href="{url}">
+{where}
 <link rel="alternate" type="application/rss+xml" title="{AUTHOR} — Blog" href="/blog/feed.xml">
 <link rel="icon" href="{ICON}">
 <link rel="stylesheet" href="{asset('site.css', v)}">
@@ -351,7 +360,7 @@ def page(*, title: str, description: str, path: str, kind: str, current: str, ma
     <a class="portfolio-wordmark" href="/">{AUTHOR}</a>{bar_extra}
     <nav class="bar-links" aria-label="Site">
       <a href="/">Home</a>
-      <a href="/blog/" aria-current="{current}">Blog</a>
+      <a href="/blog/"{f' aria-current="{current}"' if current else ""}>Blog</a>
     </nav>
     {READING if reading else ""}{THEME_TOGGLE}
     <a class="bar-cta" href="mailto:{EMAIL}">Email</a>
@@ -470,8 +479,25 @@ def post_page(p: dict, newer: dict | None, older: dict | None, v: dict[str, str]
   </article>"""
     # once the title has scrolled under the bar, the bar shows it small, with the section being read
     docked = f'\n    <span class="bar-title" aria-hidden="true"><strong{lang}>{e(p["title"])}</strong><span class="bar-section"{lang}></span></span>'
+    # the share picture made by share.py: the title beside the cover figure
+    share = (f"/blog/{p['slug']}/share.png", f"{p['title']}: the post's title beside its key figure") \
+        if p["assets"] and (p["assets"] / "share.png").exists() else None
     return page(title=f"{p['title']} — {AUTHOR}", description=p["excerpt"], path=f"/blog/{p['slug']}/", kind="article",
-                current="true", main=main, v=v, bar_extra=docked, reading=True, extra_script="read.js")
+                current="true", main=main, v=v, bar_extra=docked, reading=True, extra_script="read.js", image=share)
+
+
+def not_found_page(v: dict[str, str]) -> str:
+    """GitHub Pages serves /404.html for any address with no page; it links home and to the blog."""
+    main = """  <section class="grid not-found">
+    <div class="span-12">
+      <p class="not-found-code">404</p>
+      <h1 class="blog-title">Page not found</h1>
+      <p class="not-found-text">The address may be mistyped, or the page has moved.</p>
+      <div class="not-found-actions"><a class="btn btn-fill" href="/">Home</a><a class="btn btn-line glass" href="/blog/">Blog</a></div>
+    </div>
+  </section>"""
+    return page(title=f"Page not found — {AUTHOR}", description="There is no page at this address.", path="/404.html",
+                kind="website", current="", main=main, v=v, listed=False)
 
 
 def index_page(posts: list[dict], lead: dict, v: dict[str, str]) -> str:
@@ -574,6 +600,7 @@ def main() -> None:
         (OUT / old).mkdir(exist_ok=True)
         (OUT / old / "index.html").write_text(moved_page(by_slug[new]), encoding="utf-8")
     (OUT / "index.html").write_text(index_page(posts, lead, v), encoding="utf-8")
+    (SITE / "404.html").write_text(not_found_page(v), encoding="utf-8")
     (OUT / "feed.xml").write_text(feed(posts), encoding="utf-8")
 
     home_path = SITE / "index.html"
