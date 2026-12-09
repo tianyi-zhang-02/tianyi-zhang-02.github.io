@@ -25,6 +25,8 @@ if (yr) yr.textContent = new Date().getFullYear();
     b.addEventListener('click', function () {
       var next = current() === 'dark' ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', next);
+      var bar = document.querySelector('meta[name="theme-color"]');
+      if (bar) bar.setAttribute('content', next === 'dark' ? '#000000' : '#ffffff');
       try { localStorage.setItem('theme', next); } catch (e) {}
       label();
     });

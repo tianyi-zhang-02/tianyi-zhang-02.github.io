@@ -346,6 +346,49 @@ def engine_cover(t):
                         "shortcut, stays flat under a weight offset until step 130, and ends at 0.020 under exact training.")
 
 
+def engine_cover_phone(t):
+    """The same chart for a phone-wide card: drawn at about the size it is shown, with the run labels in a key below
+    the plot instead of beside the line ends, so no text is smaller than 12px on screen."""
+    import json
+    d = json.loads((pathlib.Path(__file__).parent / "data" / "engine-forgets-probe.json").read_text())
+    PW = 330
+    X0, X1, Y0, Y1 = 38, 316, 196, 40
+    lo, hi = math.log10(.01), math.log10(30)
+    X = lambda s_: X0 + s_ / 200 * (X1 - X0)
+    Y = lambda v: Y0 - (math.log10(v) - lo) / (hi - lo) * (Y0 - Y1)
+    b = [text(4, 16, "gap between engine and trainer (log)", t["muted"], 13)]
+    for v, lab in ((.01, "0.01"), (.1, "0.1"), (1, "1"), (10, "10")):
+        b.append(line(X0, Y(v), X1, Y(v), t["grid"] if v > .01 else t["axis"]))
+        b.append(text(X0 - 6, Y(v) + 4, lab, t["muted"], 12, "end"))
+    for s_ in (0, 100, 200):
+        b.append(text(X(s_), Y0 + 18, str(s_), t["muted"], 12, "middle" if s_ < 200 else "end"))
+    b.append(text(X(100) + 18, Y0 + 18, "training step", t["muted"], 12))
+    c = d["collapse_step"]
+    b.append(line(X(c), Y1 - 8, X(c), Y0, t["axis"], 1, "3 4"))
+    b.append(text(X(c) - 6, Y1 + 4, f"collapse, step {c}", t["muted"], 12, "end"))
+    f = [(X(s_), Y(v)) for s_, v in d["weight_offset"]]
+    r = [(X(s_), Y(v)) for s_, v in d["tail_replay"]]
+    b.append(poly(f, t["faint"], 2.5))
+    b.append(poly(r, t["orange"], 3))
+    ring = "#ffffff" if t is THEMES["light"] else "#000000"
+    s0, v0 = d["tail_replay"][0]
+    b.append(circle(X(s0), Y(v0), 4.5, t["ink"], ring, 2))
+    b.append(text(X(s0) + 8, Y(v0) + 18, f"all start at {v0:.3f}", t["ink"], 12))
+    se, ve = d["exact_final"]
+    b.append(circle(X(se), Y(ve), 5.5, t["blue"], ring, 2))
+    y = Y0 + 54
+    keys = (("trained through the shortcut", f"{d['tail_replay'][-1][1]:.1f} at step {d['tail_replay'][-1][0]}", t["orange"], "line"),
+            ("trained through a weight offset", "0.028–0.046 through step 130", t["faint"], "line"),
+            ("trained exactly", f"{ve:.3f} at step {se}", t["blue"], "dot"))
+    for title, sub, col, mark in keys:
+        b.append(line(6, y - 5, 24, y - 5, col, 3) if mark == "line" else circle(15, y - 5, 5.5, col))
+        b.append(text(34, y, title, t["orange"] if col == t["orange"] else t["blue"] if col == t["blue"] else t["ink"], 14, weight=600))
+        b.append(text(34, y + 18, sub, t["muted"], 13))
+        y += 46
+    return svg(PW, int(y - 20), b, "The tail-replay gap on a fixed probe: it grows to 13.7 nats per token only in the run trained through "
+                                  "the shortcut, stays flat under a weight offset until step 130, and ends at 0.020 under exact training.")
+
+
 # --------------------------------------------------------------- "Run the null first": four figures
 
 FW = 680
@@ -480,6 +523,7 @@ def main() -> None:
     for name, draw in (("fig1", null1), ("fig2", null2), ("fig3", null3), ("fig4", null4)):
         write(NULL, name, draw)
     write(ENGINE, "cover", engine_cover)
+    write(ENGINE, "cover-phone", engine_cover_phone)
     print("peeking check:", {n: (round(CURVES['peek'][n], 3), round(CURVES['bet'][n], 3)) for n in (20, 100, 1000, 5000)})
 
 

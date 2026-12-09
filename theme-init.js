@@ -5,6 +5,8 @@
     if (theme === 'light' || theme === 'dark') {
       root.setAttribute('data-theme', theme);
     }
+    // the browser's own bar (theme-color) matches the page: white, or black once dark is pinned
+    if (theme === 'dark') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#000000');
     // a post's reading choices (read.js), kept for every post
     var font = localStorage.getItem('read-font'), size = localStorage.getItem('read-size');
     if (font === 'sans') root.setAttribute('data-read-font', font);

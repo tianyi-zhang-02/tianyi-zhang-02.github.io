@@ -400,7 +400,7 @@ body::before {
 .record-row { display: grid; grid-template-columns: auto 1fr minmax(0, 16%) auto; gap: 18px; align-items: center; padding: 16px 0 8px; }
 .record-disc { display: grid; place-items: center; width: 56px; aspect-ratio: 1; border-radius: 50%; border: 1px solid #45494a; background: repeating-radial-gradient(circle, #232729 0 1px, #303435 1px 2px, #202324 2px 4px); }
 .record-disc::before { content: ""; width: 32%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #15191b 0 1.5px, #8aa2a9 2px); }
-.after-hours-label, .after-hours-privacy { color: var(--muted); font-size: 13px; }
+.after-hours-label, .after-hours-privacy { color: var(--muted); font-size: 14px; }
 .after-hours-invitation h3 { margin: 2px 0; font: 600 clamp(22px, 2vw, 28px)/1.12 var(--display); letter-spacing: -.035em; }
 .after-hours-track { color: var(--muted); font-size: 14px; }
 .ah-year { font-variant-numeric: tabular-nums; }
@@ -464,7 +464,7 @@ body::before {
 .post-feature .post-excerpt { display: block; margin-top: 14px; font-size: 19px; line-height: 1.42; }
 .post-topics { display: block; margin-top: 20px; }
 .feature-cover { display: block; padding: 16px 18px; border-radius: 20px; background: var(--page); }
-.feature-cover img { width: 100%; height: auto; }
+.feature-cover img { display: block; width: 100%; max-width: 640px; height: auto; margin-inline: auto; }
 .post-feature + .post-list .post-row:first-child a { padding-top: 24px; }
 /* on /blog/ the featured post is also a row, shown only when the list is narrowed to a topic */
 .blog-list:not(.is-narrowed) .post-row.is-featured { display: none; }
@@ -698,6 +698,9 @@ body.panorama-open { overflow: hidden; }
   .hero-side { grid-column: span 4; }
   .hero-links { margin-left: 0; }
   .sky-hero { min-height: 600px; }
+  /* like the Cooking AGI card, the featured post stacks: its figure first, at a size its labels can be read */
+  .post-feature.has-cover { grid-template-columns: 1fr; }
+  .feature-cover { order: -1; }
 }
 @media (max-width: 760px) {
   :root { --gutter: 16px; --gap: 12px; --r: 22px; }
@@ -769,8 +772,7 @@ body.panorama-open { overflow: hidden; }
   :root.title-docked .bar-title { translate: 0 -50%; }
   .portfolio-bar .portfolio-wordmark, .portfolio-bar .bar-links { transition: opacity .25s ease; }
   :root.title-docked .portfolio-bar :is(.portfolio-wordmark, .bar-links) { opacity: 0; pointer-events: none; }
-  .post-feature.has-cover { grid-template-columns: 1fr; }
-  .feature-cover { order: -1; padding: 10px 12px; border-radius: 14px; }
+  .feature-cover { padding: 10px 12px; border-radius: 14px; }
   .post-feature .post-excerpt { font-size: 17px; }
   .topic-switch { margin-top: 20px; }
   .topic-switch button { height: 36px; padding: 0 14px; font-size: 15px; }
@@ -779,7 +781,7 @@ body.panorama-open { overflow: hidden; }
   .bar-links a { padding: 8px 10px; }
   .photo-heading h2 { font-size: 14px; }
   .photo-credit { display: block; }
-  .photo-credit p { margin-top: 10px; text-align: left; font-size: 13px; }
+  .photo-credit p { margin-top: 10px; text-align: left; font-size: 14px; }
   .photo-credit p span { display: inline; }
   .photo-credit p span::after { content: " · "; }
   .photo-stage { margin-inline: calc(0px - var(--gutter)); aspect-ratio: 2 / 1; }

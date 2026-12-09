@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 368" width="330" height="368" role="img" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"><title>The tail-replay gap on a fixed probe: it grows to 13.7 nats per token only in the run trained through the shortcut, stays flat under a weight offset until step 130, and ends at 0.020 under exact training.</title>
+<text x="4.0" y="16.0" fill="#a1a1a6" font-size="13" text-anchor="start" font-weight="400">gap between engine and trainer (log)</text>
+<line x1="38.0" y1="196.0" x2="316.0" y2="196.0" stroke="#48484a" stroke-width="1.0" stroke-linecap="round"/>
+<text x="32.0" y="200.0" fill="#a1a1a6" font-size="12" text-anchor="end" font-weight="400">0.01</text>
+<line x1="38.0" y1="151.1" x2="316.0" y2="151.1" stroke="#2c2c2e" stroke-width="1.0" stroke-linecap="round"/>
+<text x="32.0" y="155.1" fill="#a1a1a6" font-size="12" text-anchor="end" font-weight="400">0.1</text>
+<line x1="38.0" y1="106.3" x2="316.0" y2="106.3" stroke="#2c2c2e" stroke-width="1.0" stroke-linecap="round"/>
+<text x="32.0" y="110.3" fill="#a1a1a6" font-size="12" text-anchor="end" font-weight="400">1</text>
+<line x1="38.0" y1="61.4" x2="316.0" y2="61.4" stroke="#2c2c2e" stroke-width="1.0" stroke-linecap="round"/>
+<text x="32.0" y="65.4" fill="#a1a1a6" font-size="12" text-anchor="end" font-weight="400">10</text>
+<text x="38.0" y="214.0" fill="#a1a1a6" font-size="12" text-anchor="middle" font-weight="400">0</text>
+<text x="177.0" y="214.0" fill="#a1a1a6" font-size="12" text-anchor="middle" font-weight="400">100</text>
+<text x="316.0" y="214.0" fill="#a1a1a6" font-size="12" text-anchor="end" font-weight="400">200</text>
+<text x="195.0" y="214.0" fill="#a1a1a6" font-size="12" text-anchor="start" font-weight="400">training step</text>
+<line x1="167.3" y1="32.0" x2="167.3" y2="196.0" stroke="#48484a" stroke-width="1" stroke-linecap="round" stroke-dasharray="3 4"/>
+<text x="161.3" y="44.0" fill="#a1a1a6" font-size="12" text-anchor="end" font-weight="400">collapse, step 93</text>
+<polyline points="38.0,171.1 51.9,167.3 65.8,171.6 79.7,175.7 93.6,176.3 107.5,174.8 121.4,167.4 135.3,166.2 149.2,170.0 163.1,170.1 177.0,168.4 190.9,170.3 204.8,169.4 218.7,169.3 232.6,163.1 246.5,158.2 260.4,155.1 274.3,146.7 288.2,146.1 302.1,98.7" fill="none" stroke="#636366" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="38.0,171.1 51.9,165.0 65.8,160.2 79.7,151.6 93.6,140.7 107.5,137.0 121.4,134.2 135.3,121.5 149.2,105.1 163.1,78.1 177.0,73.3 190.9,73.2 204.8,72.6 218.7,69.2 232.6,64.5 246.5,58.7 260.4,58.3 274.3,58.9 288.2,57.1 302.1,55.3" fill="none" stroke="#e76624" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="38.0" cy="171.1" r="4.5" fill="#f5f5f7" stroke="#000000" stroke-width="2"/>
+<text x="46.0" y="189.1" fill="#f5f5f7" font-size="12" text-anchor="start" font-weight="400">all start at 0.036</text>
+<circle cx="316.0" cy="182.3" r="5.5" fill="#2997ff" stroke="#000000" stroke-width="2"/>
+<line x1="6.0" y1="245.0" x2="24.0" y2="245.0" stroke="#e76624" stroke-width="3" stroke-linecap="round"/>
+<text x="34.0" y="250.0" fill="#e76624" font-size="14" text-anchor="start" font-weight="600">trained through the shortcut</text>
+<text x="34.0" y="268.0" fill="#a1a1a6" font-size="13" text-anchor="start" font-weight="400">13.7 at step 190</text>
+<line x1="6.0" y1="291.0" x2="24.0" y2="291.0" stroke="#636366" stroke-width="3" stroke-linecap="round"/>
+<text x="34.0" y="296.0" fill="#f5f5f7" font-size="14" text-anchor="start" font-weight="600">trained through a weight offset</text>
+<text x="34.0" y="314.0" fill="#a1a1a6" font-size="13" text-anchor="start" font-weight="400">0.028–0.046 through step 130</text>
+<circle cx="15.0" cy="337.0" r="5.5" fill="#2997ff"/>
+<text x="34.0" y="342.0" fill="#2997ff" font-size="14" text-anchor="start" font-weight="600">trained exactly</text>
+<text x="34.0" y="360.0" fill="#a1a1a6" font-size="13" text-anchor="start" font-weight="400">0.020 at step 200</text>
+</svg>

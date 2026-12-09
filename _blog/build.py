@@ -370,8 +370,14 @@ def cover_images(p: dict) -> str:
     if not name or not p["assets"]:
         return ""
     if (p["assets"] / f"{name}-light.svg").exists() and (p["assets"] / f"{name}-dark.svg").exists():
-        return (f'<img class="t-light" src="/blog/{p["slug"]}/{name}-light.svg" alt="" decoding="async">'
-                f'<img class="t-dark" src="/blog/{p["slug"]}/{name}-dark.svg" alt="" loading="lazy" decoding="async">')
+        base = f'/blog/{p["slug"]}/{name}'
+        if (p["assets"] / f"{name}-phone-light.svg").exists() and (p["assets"] / f"{name}-phone-dark.svg").exists():
+            # a version drawn for phone-wide cards, so its labels stay readable there
+            return "".join(f'<picture class="t-{th}"><source media="(max-width: 500px)" srcset="{base}-phone-{th}.svg">'
+                           f'<img src="{base}-{th}.svg" alt=""{lazy} decoding="async"></picture>'
+                           for th, lazy in (("light", ""), ("dark", ' loading="lazy"')))
+        return (f'<img class="t-light" src="{base}-light.svg" alt="" decoding="async">'
+                f'<img class="t-dark" src="{base}-dark.svg" alt="" loading="lazy" decoding="async">')
     if (p["assets"] / name).exists():
         return f'<img src="/blog/{p["slug"]}/{name}" alt="" decoding="async">'
     sys.exit(f"{p['slug']}: cover {name} not found in its folder")
