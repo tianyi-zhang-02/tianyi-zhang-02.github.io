@@ -668,5 +668,4 @@
   window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { resize(); if (!running) frame(lastT); }, 150); });
   if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { visible = e[0].isIntersecting; if (visible) play(); else pause(); }).observe(hero);
   document.addEventListener('visibilitychange', function () { if (document.hidden) pause(); else play(); });
-  new MutationObserver(function () { resize(); if (!running) frame(lastT); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 })();

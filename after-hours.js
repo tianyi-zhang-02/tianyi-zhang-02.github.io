@@ -146,8 +146,6 @@
 
   readColours(); resize(); draw(0);
 
-  new MutationObserver(function () { readColours(); if (reduce) draw(0); })
-    .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   window.addEventListener('resize', function () { resize(); draw((performance.now() - start) / 1000); });
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (e) { inView = e[0].isIntersecting; visible = inView && !document.hidden; play(); }).observe(screen);

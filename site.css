@@ -2,8 +2,7 @@
    White, the way a product page is: a white page all the way down, grey cards with large rounded
    corners, plain ruled rows where a card would add nothing, a single semibold system face, ink for
    what matters and grey for the rest, and one blue for the actions. The first card is a sky
-   drawn in characters by ascii-sky.js, in ink on the light theme and lit on the dark one.
-   Light is the default; the toggle pins the dark theme, black with dark-grey cards.
+   drawn in characters by ascii-sky.js, in ink on the white. There is one theme, this light one.
    What floats over the page (the bar, its menu, the controls on figures and the photo, the outlined
    buttons) is liquid glass; see that section. The blog's pages share all of this (see the blog section).
    Hooks used by the scripts are kept: .sky-hero/.hero-copy, .panorama-*, [data-github-*],
@@ -66,38 +65,6 @@
 :root[data-read-font="sans"] { --read-font: var(--sans); }
 :root[data-read-size="small"] { --read-scale: .9; }
 :root[data-read-size="large"] { --read-scale: 1.12; }
-:root[data-theme="dark"] {
-  --page: #000;
-  --card: #161617;
-  --ink: #f5f5f7;
-  --muted: #a1a1a6;
-  --dim: #86868b;
-  --line: rgba(255, 255, 255, .12);
-  --line-2: rgba(255, 255, 255, .26);
-  --signal: #2997ff;
-  --signal-text: #2997ff;
-  --glass-fill: rgba(42, 42, 46, .52);
-  --glass-rim: rgba(255, 255, 255, .34);
-  --glass-edge: rgba(255, 255, 255, .07);
-  --glass-shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 14px 36px -12px rgba(0, 0, 0, .85);
-  --glass-bloom: rgba(255, 255, 255, .2);
-  --glass-hover: rgba(58, 58, 63, .62);
-  --lens: rgba(255, 255, 255, .13);
-  --menu: #1c1c1e;
-  --thumb: #48484a;
-  --hl: rgba(255, 214, 10, .24);
-
-  --ascii-ink: #f0f0f0;
-  --ascii-dim: #5e5e5e;
-  --ascii-fire: #ff9446;
-  --ascii-hot: #fff0c2;
-  --ascii-planet: #d2cfc8;
-  --ascii-sand: #d8c49c;
-  --ascii-blink: #ff6157;
-  --ascii-ember: #b8442e;
-  --ascii-light: 0;
-  color-scheme: dark;
-}
 
 /* ------------------------------------------------------------------ base */
 *, *::before, *::after { box-sizing: border-box; }
@@ -114,8 +81,6 @@ p { text-wrap: pretty; }
 [hidden] { display: none !important; }
 /* a figure with a phone version sits in a <picture> (_blog/build.py); the wrapper takes no box of its own */
 picture { display: contents; }
-.t-dark, :root[data-theme="dark"] .t-light { display: none; }
-:root[data-theme="dark"] .t-dark { display: block; }
 
 .skip-to-profile {
   position: fixed; top: 12px; left: 12px; z-index: 100; padding: 10px 18px; border-radius: 980px;
@@ -219,15 +184,6 @@ body::before {
 }
 .nav-lens.is-on { opacity: 1; scale: 1; }
 .sections-toggle, .mobile-shortcut { display: none; }
-.theme-toggle {
-  flex: none; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%;
-  background: transparent; color: var(--muted); cursor: pointer; transition: color .2s ease, background-color .2s ease, transform .4s var(--spring);
-}
-.theme-toggle:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 7%, transparent); }
-.theme-toggle:active { transform: scale(.88) rotate(-20deg); }
-.theme-toggle svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
-.theme-toggle .tt-sun, :root[data-theme="dark"] .theme-toggle .tt-moon { display: none; }
-:root[data-theme="dark"] .theme-toggle .tt-sun { display: block; }
 .bar-cta {
   --glass-bloom: rgba(255, 255, 255, .34);
   position: relative; isolation: isolate; flex: none; display: inline-flex; align-items: center; height: 34px; margin-left: 6px; padding: 0 16px; border-radius: 980px;
@@ -273,7 +229,6 @@ body::before {
 .sky-hero { display: flex; min-height: 560px; padding: 0; cursor: crosshair; isolation: isolate; }
 /* where the planet sits in this card, as fractions: x, y, then the radius as a share of the height and of the width */
 .sky-hero canvas.ascii-sky { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .84; --planet: .86 .3 .42 .5; --sky-drift: 0; }
-:root[data-theme="dark"] .sky-hero canvas.ascii-sky { opacity: 1; }
 .sky-hero::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(to right, var(--card) 46%, color-mix(in srgb, var(--card) 70%, transparent) 60%, transparent 80%);
@@ -733,7 +688,6 @@ body.panorama-open { overflow: hidden; }
   .section-nav .nav-lens { display: none; }
   .section-nav.is-open a { display: flex; align-items: center; min-height: 44px; color: var(--ink); font-size: 16px; border-radius: 16px; }
   .section-nav.is-open a[aria-current] { background: var(--lens); }
-  .theme-toggle { width: 40px; height: 40px; }
   .bar-cta { height: 34px; }
 
   .hero .sky-hero { min-height: clamp(440px, 62svh, 540px); padding: 0; }

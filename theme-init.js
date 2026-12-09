@@ -1,12 +1,8 @@
 (function () {
   var root = document.documentElement;
   try {
-    var theme = localStorage.getItem('theme');
-    if (theme === 'light' || theme === 'dark') {
-      root.setAttribute('data-theme', theme);
-    }
-    // the browser's own bar (theme-color) matches the page: white, or black once dark is pinned
-    if (theme === 'dark') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#000000');
+    // the site has one theme now; forget a dark one pinned before
+    localStorage.removeItem('theme');
     // a post's reading choices (read.js), kept for every post
     var font = localStorage.getItem('read-font'), size = localStorage.getItem('read-size');
     if (font === 'sans') root.setAttribute('data-read-font', font);
@@ -18,10 +14,8 @@
   // The blog's pages have no sky card, so their bar always shows it.
   if (root.getAttribute('data-page') !== 'blog' && 'IntersectionObserver' in window) root.classList.add('at-hero');
 
-  // The page's colours follow the visitor's clock and season, set here before the first paint so
-  // nothing flashes: the sky's colour (also the page's in the dark theme) and the season's gas
-  // colours, which tint the glows behind the page. ascii-sky.js reads the same clock from
-  // window.skyClock. ?hour=21.5 and ?month=1 override the clock for checking.
+  // The sky card follows the visitor's clock and season: ascii-sky.js reads them from window.skyClock,
+  // set here before the first paint. ?hour=21.5 and ?month=1 override the clock for checking.
   var q = location.search, d = new Date(), m;
   var hour = (m = /[?&]hour=([\d.]+)/.exec(q)) ? +m[1] % 24 : d.getHours() + d.getMinutes() / 60;
   var month = (m = /[?&]month=(\d+)/.exec(q)) ? (+m[1] - 1) % 12 : d.getMonth();
@@ -36,8 +30,6 @@
     { name: 'Summer', gas: ['#2aa7c9', '#c056ff', '#ff8a4c'], weather: 'fireflies', tint: '#ffe08a' },
     { name: 'Autumn', gas: ['#6a5cff', '#e2589a', '#f2a541'], weather: 'leaves', tint: '#f2a541' }];
   var season = SEASONS[Math.floor(((month + 1) % 12) / 3)];
-  var night = [16, 15, 14], noon = [25, 24, 22], dusk = [31, 23, 20];   // a soft warm black that lifts with the day
-  var sky = night.map(function (c, i) { return Math.round(c + (noon[i] - c) * day + (dusk[i] - c) * 0.55 * warm); });
   window.skyClock = { hour: hour, day: day, warm: warm, period: period, season: season };
 
   // Coming back from a blog post, its row on this page takes the post title's name, so the title flies
@@ -54,9 +46,4 @@
     e.viewTransition.finished.finally(function () { title.style.viewTransitionName = ''; });
   });
 
-  root.style.setProperty('--sky', 'rgb(' + sky.join(', ') + ')');
-  season.gas.forEach(function (hex, i) {
-    var n = parseInt(hex.slice(1), 16);
-    root.style.setProperty('--gas-' + (i + 1), (n >> 16 & 255) + ', ' + (n >> 8 & 255) + ', ' + (n & 255));
-  });
 })();

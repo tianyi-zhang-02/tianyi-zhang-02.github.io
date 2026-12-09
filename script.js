@@ -2,39 +2,6 @@
 var yr = document.getElementById('yr');
 if (yr) yr.textContent = new Date().getFullYear();
 
-// Theme toggle. The site is light unless the dark theme is pinned; clicking pins an
-// explicit choice. The pre-paint script in <head> applies the stored value.
-(function () {
-  var buttons = document.querySelectorAll('.theme-toggle');
-  if (!buttons.length) return;
-
-  function current() {
-    var pinned = document.documentElement.getAttribute('data-theme');
-    return pinned === 'dark' ? 'dark' : 'light';   // the site is light unless dark is pinned
-  }
-
-  function label() {
-    var text = 'Switch to ' + (current() === 'dark' ? 'light' : 'dark') + ' theme';
-    buttons.forEach(function (b) {
-      b.setAttribute('aria-label', text);
-      b.setAttribute('title', text);
-    });
-  }
-
-  buttons.forEach(function (b) {
-    b.addEventListener('click', function () {
-      var next = current() === 'dark' ? 'light' : 'dark';
-      document.documentElement.setAttribute('data-theme', next);
-      var bar = document.querySelector('meta[name="theme-color"]');
-      if (bar) bar.setAttribute('content', next === 'dark' ? '#000000' : '#ffffff');
-      try { localStorage.setItem('theme', next); } catch (e) {}
-      label();
-    });
-  });
-
-  label();
-})();
-
 (function () {
   var photo = document.querySelector('.photo-stage img');
   var video = document.getElementById('mountain-film');

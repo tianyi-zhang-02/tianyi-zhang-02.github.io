@@ -30,8 +30,7 @@ summary: In a small hybrid model, RL on rollouts from an approximate-state engin
 <p>Recomputing these states for a long prompt is expensive, so serving systems look for shortcuts. One published method, Tail-Replay, keeps the attention cache and no recurrent state. On a cache hit, it rebuilds each GDN state by replaying only the last 5–10% of the prefix from a zero state. For serving, its authors report that it keeps 92.8–99.9% of full-prefill quality on LongBench and RULER. I emulated it in Hugging Face Transformers, not with the paper's code, at 10% of the prompt, about 254 tokens here. Then I used it as the engine for RL. The trainer runs the states over the whole prompt.</p>
 
 <figure>
-  <img class="t-light" src="fig1-light.svg" alt="Two timelines over the same prompt. The trainer's GDN state runs from the first token. The engine's starts from zero at the last 10% of the prompt. At the end of the prompt the two states differ by what survives the window." width="680" height="250">
-  <img class="t-dark" src="fig1-dark.svg" alt="" width="680" height="250" loading="lazy">
+  <img src="fig1-light.svg" alt="Two timelines over the same prompt. The trainer's GDN state runs from the first token. The engine's starts from zero at the last 10% of the prompt. At the end of the prompt the two states differ by what survives the window." width="680" height="250">
   <figcaption>Figure 1. Tail replay. The two states at the end of the prompt differ mainly by whatever the window's decays leave of the earlier state. A short convolution that also restarts from zero, and errors passed between layers, add the rest. Not to scale.</figcaption>
 </figure>
 
@@ -61,8 +60,7 @@ summary: In a small hybrid model, RL on rollouts from an approximate-state engin
 <p>A batch metric is a poor way to watch this gap, because the problems change every step. So every 10 steps I scored a fixed probe: the same 32 problems with 8 samples each, run through tail replay on the run's current weights. For runs (a) and (f) this asks a hypothetical question: if this model were served through tail replay now, how far apart would engine and trainer be?</p>
 
 <figure>
-  <img class="t-light" src="fig2-light.svg" alt="Line chart of the tail-replay gap on a fixed probe, log scale, over 200 training steps. The run trained through tail replay rises from 0.036 to above 10. The run trained through a weight offset stays near 0.04 until about step 140. The exactly trained run is at 0.020 at step 200." width="680" height="330">
-  <img class="t-dark" src="fig2-dark.svg" alt="" width="680" height="330" loading="lazy">
+  <img src="fig2-light.svg" alt="Line chart of the tail-replay gap on a fixed probe, log scale, over 200 training steps. The run trained through tail replay rises from 0.036 to above 10. The run trained through a weight offset stays near 0.04 until about step 140. The exactly trained run is at 0.020 at step 200." width="680" height="330">
   <figcaption>Figure 2. The tail-replay gap on a fixed probe, measured on each run's current weights. All three runs start at 0.036. Run (a) was measured again only at step 200.</figcaption>
 </figure>
 
@@ -79,8 +77,7 @@ summary: In a small hybrid model, RL on rollouts from an approximate-state engin
 <p>Clean training cut E from 909 to 217 by step 200, because the slow heads learned to forget faster. In layer 4, head 5, the share of the earlier state that the decays leave after the window fell from 75% to 17%. Training through tail replay did the opposite. By step 30, E had risen to 1,731, and the same head's share was 92%.</p>
 
 <figure>
-  <img class="t-light" src="fig3-light.svg" alt="Dot plot for ten heads. For each head, the share of earlier state that the decays leave after the window: at the start, after 200 exact training steps, and after 30 tail-replay steps. Exact training moves nearly every head to the left, toward forgetting. Tail-replay training moves them to the right, toward 100%." width="680" height="362">
-  <img class="t-dark" src="fig3-dark.svg" alt="" width="680" height="362" loading="lazy">
+  <img src="fig3-light.svg" alt="Dot plot for ten heads. For each head, the share of earlier state that the decays leave after the window: at the start, after 200 exact training steps, and after 30 tail-replay steps. Exact training moves nearly every head to the left, toward forgetting. Tail-replay training moves them to the right, toward 100%." width="680" height="362">
   <figcaption>Figure 3. The ten heads with the most state error at the start, which hold 68% of it. The share is the product of the head's decays over the window, on the probe; it is an upper bound on what is left. Layer 0, head 8 keeps essentially all of its state in every case.</figcaption>
 </figure>
 
@@ -99,8 +96,7 @@ summary: In a small hybrid model, RL on rollouts from an approximate-state engin
 <p>The engine cannot follow such a move, because it rebuilds the state from the window and never sees the earlier part. Lengthening the slow heads' memory moves the trainer roughly along this direction. That is suggestive, not a derivation. The direction is not one any real parameter moves alone, and I could not show which heads the push lands on.</p>
 
 <figure>
-  <img class="t-light" src="fig4-light.svg" alt="A loop of four boxes. Worse answers carry more mismatch. GRPO's c part pushes the trainer away from the engine. The slow heads' memory lengthens on the trainer's side. The rebuild drops more state, and the gap rises, which closes the loop. Each arrow is labelled with what supports it." width="680" height="330">
-  <img class="t-dark" src="fig4-dark.svg" alt="" width="680" height="330" loading="lazy">
+  <img src="fig4-light.svg" alt="A loop of four boxes. Worse answers carry more mismatch. GRPO's c part pushes the trainer away from the engine. The slow heads' memory lengthens on the trainer's side. The rebuild drops more state, and the gap rises, which closes the loop. Each arrow is labelled with what supports it." width="680" height="330">
   <figcaption>Figure 4. The loop as I read it, with what supports each arrow.</figcaption>
 </figure>
 
@@ -122,8 +118,7 @@ summary: In a small hybrid model, RL on rollouts from an approximate-state engin
 <p><mark>With the c part, E grew by a factor of 1.6 to 1.7 in ten steps and the memory lengthened. Without it, E grew by 17% and the memory test read unchanged.</mark> The gap on the training batches told the same story. It stayed flat without the c part, from 0.035 to 0.036, and rose with it, to 0.047 and 0.052. Training accuracy rose about the same in all three runs, from 0.27 to between 0.42 and 0.57 at steps 8 and 9.</p>
 
 <figure>
-  <img class="t-light" src="fig5-light.svg" alt="Two panels over ten training steps. Left, the state error E: both runs with the c part rise from 909 to about 1,450 to 1,525; the run without it rises only to about 1,060. Right, the gap D on each training batch: both runs with the c part rise from 0.035 to about 0.05; the run without it stays near 0.036." width="680" height="300">
-  <img class="t-dark" src="fig5-dark.svg" alt="" width="680" height="300" loading="lazy">
+  <img src="fig5-light.svg" alt="Two panels over ten training steps. Left, the state error E: both runs with the c part rise from 909 to about 1,450 to 1,525; the run without it rises only to about 1,060. Right, the gap D on each training batch: both runs with the c part rise from 0.035 to about 0.05; the run without it stays near 0.036." width="680" height="300">
   <figcaption>Figure 5. Ten steps of (b) with and without the c part: the state error on the probe, where run 1 was measured only at step 10, and the gap on each step's training batch.</figcaption>
 </figure>
 

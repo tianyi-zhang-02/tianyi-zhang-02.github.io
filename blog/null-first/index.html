@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Run the null first — Tianyi Zhang</title>
 <meta name="description" content="Four checks from a few days of small LLM experiments. Each is a copy of the experiment in which the answer is known to be no.">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://tianyi-zhang-02.github.io/blog/null-first/">
@@ -21,8 +21,8 @@
 <link rel="canonical" href="https://tianyi-zhang-02.github.io/blog/null-first/">
 <link rel="alternate" type="application/rss+xml" title="Tianyi Zhang — Blog" href="/blog/feed.xml">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='19' cy='17' r='9' fill='%23b8c6e4'/%3E%3Cellipse cx='19' cy='17' rx='15' ry='4' fill='none' stroke='%23d8c49c' stroke-width='1.6' transform='rotate(-18 19 17)'/%3E%3Ccircle cx='5' cy='6' r='1.6' fill='%23ff9446'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="/site.css?v=63">
-<script src="/theme-init.js?v=11"></script>
+<link rel="stylesheet" href="/site.css?v=64">
+<script src="/theme-init.js?v=12"></script>
 </head>
 <body class="portfolio-refined">
 
@@ -36,10 +36,7 @@
       <a href="/">Home</a>
       <a href="/blog/" aria-current="true">Blog</a>
     </nav>
-    <button class="read-toggle" type="button" aria-label="Reading settings" title="Reading settings" aria-expanded="false" aria-controls="read-pop" hidden>Aa</button><button class="theme-toggle" type="button" aria-label="Switch colour theme" title="Switch colour theme">
-      <svg class="tt-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M4.2 12H2M22 12h-2.2M6.5 6.5 4.9 4.9M19.1 19.1l-1.6-1.6M17.5 6.5l1.6-1.6M4.9 19.1l1.6-1.6"/></svg>
-      <svg class="tt-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.4A8.4 8.4 0 0 1 9.6 4a8.4 8.4 0 1 0 10.4 10.4Z"/></svg>
-    </button>
+    <button class="read-toggle" type="button" aria-label="Reading settings" title="Reading settings" aria-expanded="false" aria-controls="read-pop" hidden>Aa</button>
     <a class="bar-cta" href="mailto:zhangtianyi975@gmail.com">Email</a>
   </div>
 </header>
@@ -79,8 +76,7 @@
 <p>The replacement compares equal groups, 9 answers per song either way, and asks the mixed group to beat every single notation with each 95% interval above zero. On identical notations it never says yes. On a planted effect it says yes 94% of the time at 100 songs and 2% at 16, which is why the song set grew from 16 to 100 before any model ran.</p>
 
 <figure>
-  <picture><source media="(max-width: 500px)" srcset="fig1-phone-light.svg" width="360" height="358"><img class="t-light" src="fig1-light.svg" alt="Two rules for &ldquo;mixing notations helps&rdquo;: the first says yes 94% of the time when the notations are identical, the replacement never does." width="680" height="300"></picture>
-  <picture><source media="(max-width: 500px)" srcset="fig1-phone-dark.svg" width="360" height="358"><img class="t-dark" src="fig1-dark.svg" alt="" width="680" height="300" loading="lazy"></picture>
+  <picture><source media="(max-width: 500px)" srcset="fig1-phone-light.svg" width="360" height="358"><img src="fig1-light.svg" alt="Two rules for &ldquo;mixing notations helps&rdquo;: the first says yes 94% of the time when the notations are identical, the replacement never does." width="680" height="300"></picture>
   <figcaption>Figure 1. How often each rule says mixing helps, on made-up tables where the answer is known. The replacement needs 100 songs to find a real effect.</figcaption>
 </figure>
 
@@ -89,8 +85,7 @@
 <p>A full run is about a week of answers, and I would look. Take a model that passes exactly half of its items. An exact 5% test, checked after every item, says it is better than half 18% of the time by item 100 and 41% of the time by item 5,000. A <span class="term" tabindex="0" data-term="betting-test">betting test</span>, where a wealth of 1 is multiplied by 1&nbsp;+&nbsp;λ(x&nbsp;−&nbsp;½) after each item and the test stops at 20, stays under 5% however often you look (Ville, 1939).</p>
 
 <figure>
-  <picture><source media="(max-width: 500px)" srcset="fig2-phone-light.svg" width="360" height="294"><img class="t-light" src="fig2-light.svg" alt="Line chart: the chance of a wrong yes for an exact 5% test checked after every item rises to 18% by item 100 and 41% by item 5,000; a betting test stays under 5%." width="680" height="350"></picture>
-  <picture><source media="(max-width: 500px)" srcset="fig2-phone-dark.svg" width="360" height="294"><img class="t-dark" src="fig2-dark.svg" alt="" width="680" height="350" loading="lazy"></picture>
+  <picture><source media="(max-width: 500px)" srcset="fig2-phone-light.svg" width="360" height="294"><img src="fig2-light.svg" alt="Line chart: the chance of a wrong yes for an exact 5% test checked after every item rises to 18% by item 100 and 41% by item 5,000; a betting test stays under 5%." width="680" height="350"></picture>
   <figcaption>Figure 2. The chance of a wrong yes for a model that passes exactly half of its items, computed exactly. The test is checked after every item from the 10th; the bet uses &lambda; = 0.4.</figcaption>
 </figure>
 
@@ -103,8 +98,7 @@
 <p>The real answer, in Qwen3 8B and Llama 3.2 3B: across notations at most 14.4% of arrangements find their partner, against 98.5% to 100% for the same notation in another layout. By this measure the notations are held apart.</p>
 
 <figure>
-  <picture><source media="(max-width: 500px)" srcset="fig3-phone-light.svg" width="360" height="294"><img class="t-light" src="fig3-light.svg" alt="Bars: the length correction raises a 26% score to 56% on vectors with no length in them; in the real models at most 14.4% of arrangements find their partner across notations, against 98.5 to 100% in the same notation." width="680" height="268"></picture>
-  <picture><source media="(max-width: 500px)" srcset="fig3-phone-dark.svg" width="360" height="294"><img class="t-dark" src="fig3-dark.svg" alt="" width="680" height="268" loading="lazy"></picture>
+  <picture><source media="(max-width: 500px)" srcset="fig3-phone-light.svg" width="360" height="294"><img src="fig3-light.svg" alt="Bars: the length correction raises a 26% score to 56% on vectors with no length in them; in the real models at most 14.4% of arrangements find their partner across notations, against 98.5 to 100% in the same notation." width="680" height="268"></picture>
   <figcaption>Figure 3. The length correction on made-up vectors with no length in them (top), and the measure in the real models (bottom).</figcaption>
 </figure>
 
@@ -115,8 +109,7 @@
 <p>Qwen3 8B answered 600 multiplications and wrote 100% confidence on 597 of them. It was right 41.8% of the time: 96.7% on two-digit factors, 0% on four-digit ones. Its <span class="term" tabindex="0" data-term="brier">Brier score</span> of 0.570 means little on its own. A forecaster that never reads the question and only follows the model's record of right and wrong (Foster, 1999) scores 0.249 on the same outcomes. <mark>The stated confidence is worse than knowing nothing.</mark></p>
 
 <figure>
-  <picture><source media="(max-width: 500px)" srcset="fig4-phone-light.svg" width="360" height="368"><img class="t-light" src="fig4-light.svg" alt="Bars: Qwen3 8B stated 100% confidence on 597 of 600 multiplications and was right on 41.8%; its Brier score was 0.570, against 0.249 for a forecaster that never reads the question." width="680" height="320"></picture>
-  <picture><source media="(max-width: 500px)" srcset="fig4-phone-dark.svg" width="360" height="368"><img class="t-dark" src="fig4-dark.svg" alt="" width="680" height="320" loading="lazy"></picture>
+  <picture><source media="(max-width: 500px)" srcset="fig4-phone-light.svg" width="360" height="368"><img src="fig4-light.svg" alt="Bars: Qwen3 8B stated 100% confidence on 597 of 600 multiplications and was right on 41.8%; its Brier score was 0.570, against 0.249 for a forecaster that never reads the question." width="680" height="320"></picture>
   <figcaption>Figure 4. What Qwen3 8B said about its answers, how often it was right, and the Brier scores of its confidence and of a forecaster that never reads the question.</figcaption>
 </figure>
 
@@ -141,7 +134,7 @@
 
 <footer class="onepage-footer"><span>© <span id="yr">2026</span> Tianyi Zhang</span><span class="footer-links"><a href="/blog/feed.xml">RSS</a><a href="#content">Back to top</a></span></footer>
 
-<script src="/script.js?v=54"></script>
+<script src="/script.js?v=55"></script>
 <script defer src="/glass.js?v=6"></script>
 <script defer src="/read.js?v=fc934850"></script>
 </body>

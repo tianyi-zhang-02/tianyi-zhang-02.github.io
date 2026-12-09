@@ -17,7 +17,7 @@ few lines of front matter:
     featured: true         (optional; the post /blog/ and the homepage show first, as a card. Without
                             one, the newest post is featured)
     cover: fig2            (optional; a figure from the post's folder for that card; fig2 means
-                            fig2-light.svg and fig2-dark.svg if both exist, else the file fig2)
+                            fig2-light.svg if it exists, else the file fig2)
     lang: zh-Hans          (optional; en by default)
     draft: true            (optional; a draft is not built)
     ---
@@ -68,7 +68,7 @@ EMAIL = "zhangtianyi975@gmail.com"
 # A post that was folded into another keeps its address, as a page that forwards to the other one.
 MOVED = {"rollout-mismatch": "engine-forgets"}
 HOME_LATEST = 3          # the featured card and the next two posts
-PHONE = 500              # px: below this a figure with a phone version (NAME-phone-THEME.svg) shows that one
+PHONE = 500              # px: below this a figure with a phone version (NAME-phone-light.svg) shows that one
 NOTES = "https://tianyi-zhang-02.github.io/cooking-agi/"
 TERMS = json.loads((HERE / "terms.json").read_text(encoding="utf-8"))["terms"]
 
@@ -182,21 +182,21 @@ def body_html(post: dict) -> str:
 
 
 def with_phone_figures(out: str, assets: pathlib.Path | None, prefix: str = "") -> str:
-    """Wrap each themed SVG that has a phone version in a <picture> that shows that version below PHONE px.
+    """Wrap each SVG figure that has a phone version in a <picture> that shows that version below PHONE px.
     The phone file's own width and height go on its <source>, so the page keeps its place while it loads."""
     if not assets:
         return out
 
     def swap(m: re.Match) -> str:
-        name, theme = m.group(2), m.group(3)
-        phone = assets / f"{name}-phone-{theme}.svg"
+        name = m.group(2)
+        phone = assets / f"{name}-phone-light.svg"
         if not phone.exists():
             return m.group(0)
         w, h = re.search(r'<svg\b[^>]*?\bwidth="(\d+)" height="(\d+)"', phone.read_text(encoding="utf-8")).groups()
-        return (f'<picture><source media="(max-width: {PHONE}px)" srcset="{m.group(1)}{name}-phone-{theme}.svg" '
+        return (f'<picture><source media="(max-width: {PHONE}px)" srcset="{m.group(1)}{name}-phone-light.svg" '
                 f'width="{w}" height="{h}">{m.group(0)}</picture>')
 
-    return re.sub(r'<img\b[^>]*?\bsrc="(' + re.escape(prefix) + r')([\w-]+?)-(light|dark)\.svg"[^>]*>', swap, out)
+    return re.sub(r'<img\b[^>]*?\bsrc="(' + re.escape(prefix) + r')([\w-]+?)-light\.svg"[^>]*>', swap, out)
 
 
 SKIP = {"a", "code", "pre", "math", "h1", "h2", "h3", "h4", "figcaption", "table", "aside", "ol"}
@@ -302,10 +302,6 @@ ICON = re.search(r'<link rel="icon" href="([^"]+)">', (SITE / "index.html").read
 CSP = ("default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self'; "
        "style-src 'self'; img-src 'self' data:; media-src 'none'; frame-src 'none'; connect-src 'none'; "
        "font-src 'self'; worker-src 'none'; upgrade-insecure-requests")
-THEME_TOGGLE = """<button class="theme-toggle" type="button" aria-label="Switch colour theme" title="Switch colour theme">
-      <svg class="tt-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M4.2 12H2M22 12h-2.2M6.5 6.5 4.9 4.9M19.1 19.1l-1.6-1.6M17.5 6.5l1.6-1.6M4.9 19.1l1.6-1.6"/></svg>
-      <svg class="tt-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.4A8.4 8.4 0 0 1 9.6 4a8.4 8.4 0 1 0 10.4 10.4Z"/></svg>
-    </button>"""
 
 
 READING = """<button class="read-toggle" type="button" aria-label="Reading settings" title="Reading settings" aria-expanded="false" aria-controls="read-pop" hidden>Aa</button>"""
@@ -332,7 +328,7 @@ def page(*, title: str, description: str, path: str, kind: str, current: str, ma
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)}</title>
 <meta name="description" content="{e(description)}">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="{kind}">
 <meta property="og:url" content="{url}">
@@ -362,7 +358,7 @@ def page(*, title: str, description: str, path: str, kind: str, current: str, ma
       <a href="/">Home</a>
       <a href="/blog/"{f' aria-current="{current}"' if current else ""}>Blog</a>
     </nav>
-    {READING if reading else ""}{THEME_TOGGLE}
+    {READING if reading else ""}
     <a class="bar-cta" href="mailto:{EMAIL}">Email</a>
   </div>
 </header>{READ_POP if reading else ""}
@@ -398,11 +394,9 @@ def cover_images(p: dict) -> str:
     name = p["cover"]
     if not name or not p["assets"]:
         return ""
-    if (p["assets"] / f"{name}-light.svg").exists() and (p["assets"] / f"{name}-dark.svg").exists():
+    if (p["assets"] / f"{name}-light.svg").exists():
         base = f'/blog/{p["slug"]}/'
-        return with_phone_figures(f'<img class="t-light" src="{base}{name}-light.svg" alt="" decoding="async">'
-                                  f'<img class="t-dark" src="{base}{name}-dark.svg" alt="" loading="lazy" decoding="async">',
-                                  p["assets"], base)
+        return with_phone_figures(f'<img src="{base}{name}-light.svg" alt="" decoding="async">', p["assets"], base)
     if (p["assets"] / name).exists():
         return f'<img src="/blog/{p["slug"]}/{name}" alt="" decoding="async">'
     sys.exit(f"{p['slug']}: cover {name} not found in its folder")

@@ -3,14 +3,14 @@
 
     python3 _figures/make.py
 
-Each figure is drawn twice, for the light and the dark theme, in the style of the blog's other
-figures: the system font, white or black ground, grey for structure, blue and orange for the two
+Each figure is drawn for the site's one theme, in the style of the blog's other
+figures: the system font, white ground, grey for structure, blue and orange for the two
 things being compared. Every number comes from the note or post the figure illustrates; the
 peeking curves are computed exactly here, with the definitions of "Run the null first".
 
-Writes images/notes/<name>-<theme>.svg, _blog/posts/null-first/fig<N>-<theme>.svg and the featured card's
-cover, _blog/posts/engine-forgets/cover-<theme>.svg (from data/engine-forgets-probe.json). Each also gets a
-phone version, <name>-phone-<theme>.svg, shown below 500px; so do the five figures of "RL taught the model to
+Writes images/notes/<name>-light.svg, _blog/posts/null-first/fig<N>-light.svg and the featured card's
+cover, _blog/posts/engine-forgets/cover-light.svg (from data/engine-forgets-probe.json). Each also gets a
+phone version, <name>-phone-light.svg, shown below 500px; so do the five figures of "RL taught the model to
 remember what the engine forgets", whose wide versions come from inference-numerics (numbers copied to
 data/engine-forgets-figs.json). Needs numpy and scipy.
 """
@@ -30,8 +30,6 @@ NULL = SITE / "_blog" / "posts" / "null-first"
 THEMES = {
     "light": dict(ink="#1d1d1f", muted="#6e6e73", faint="#aeaeb2", grid="#e5e5ea", axis="#c7c7cc", card="#f5f5f7",
                   wall="#e8e8ed", blue="#0071e3", blue_soft="#eef5fd", orange="#e8590c", orange_soft="#fdf1ea", on_fill="#ffffff"),
-    "dark": dict(ink="#f5f5f7", muted="#a1a1a6", faint="#636366", grid="#2c2c2e", axis="#48484a", card="#1c1c1e",
-                 wall="#2c2c2e", blue="#2997ff", blue_soft="#0b1a2c", orange="#e76624", orange_soft="#26150b", on_fill="#ffffff"),
 }
 FONT = "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
 
@@ -288,8 +286,8 @@ def moe(t):
     b.append(text(72, 197, "token", t["ink"], 15, "middle", 600))
     b.append(arrow(118, 192, 156, 192, t["muted"]))
     b.append(rect(160, 164, 110, 56, t["ink"], 12))
-    b.append(text(215, 189, "router", t["card"] if t is THEMES["light"] else "#1d1d1f", 15, "middle", 600))
-    b.append(text(215, 207, "scores all 8", t["card"] if t is THEMES["light"] else "#1d1d1f", 12, "middle"))
+    b.append(text(215, 189, "router", t["card"], 15, "middle", 600))
+    b.append(text(215, 207, "scores all 8", t["card"], 12, "middle"))
     for i, y in enumerate(ey):
         on = i in top
         b.append(line(270, 192, 346, y + 14, t["orange"] if on else t["grid"], 2 if on else 1.2))
@@ -332,7 +330,7 @@ def engine_cover(t):
     r = [(X(s_), Y(v)) for s_, v in d["tail_replay"]]
     b.append(poly(f, t["faint"], 2.5))
     b.append(poly(r, t["orange"], 3))
-    ring = "#ffffff" if t is THEMES["light"] else "#000000"
+    ring = "#ffffff"
     s0, v0 = d["tail_replay"][0]
     b.append(circle(X(s0), Y(v0), 5, t["ink"], ring, 2))
     b.append(text(X(s0) + 8, Y(v0) + 20, f"all start at {v0:.3f}", t["ink"], 13))
@@ -372,7 +370,7 @@ def engine_cover_phone(t):
     r = [(X(s_), Y(v)) for s_, v in d["tail_replay"]]
     b.append(poly(f, t["faint"], 2.5))
     b.append(poly(r, t["orange"], 3))
-    ring = "#ffffff" if t is THEMES["light"] else "#000000"
+    ring = "#ffffff"
     s0, v0 = d["tail_replay"][0]
     b.append(circle(X(s0), Y(v0), 4.5, t["ink"], ring, 2))
     b.append(text(X(s0) + 8, Y(v0) + 18, f"all start at {v0:.3f}", t["ink"], 12))
@@ -484,7 +482,7 @@ def null2(t):
     b.append(poly([(X(n), Y(CURVES["bet"][n])) for n in ns], t["blue"], 2.5))
     for n in (100, 5000):
         p = CURVES["peek"][n]
-        b.append(circle(X(n), Y(p), 5, t["orange"], t["on_fill"] if t is THEMES["light"] else "#000", 2))
+        b.append(circle(X(n), Y(p), 5, t["orange"], t["on_fill"], 2))
         b.append(text(X(n) - 8, Y(p) - 10, f"{p:.0%} by item {n:,}", t["ink"], 13, "end", 600))
     b.append(text(X(1000), Y(.30) - 40, "an exact 5% test, checked after every item", t["orange"], 13, "end", 600))
     b.append(text(X1, Y(0) - 8, "a bet that stops at 20× (λ = 0.4)", t["blue"], 13, "end", 600))
@@ -543,7 +541,7 @@ def card(b: list[str], h: float, title: str) -> str:
 
 
 def ring(t):
-    return "#ffffff" if t is THEMES["light"] else "#000000"
+    return "#ffffff"
 
 
 def attention_phone(t):
@@ -714,7 +712,7 @@ def maze_phone(t):
 
 
 def moe_phone(t):
-    on_ink = t["card"] if t is THEMES["light"] else "#1d1d1f"
+    on_ink = t["card"]
     b = [rect(110, 0, 80, 32, t["card"], 9), text(150, 21, "token", t["ink"], 15, "middle", 600),
          arrow(150, 34, 150, 56, t["muted"]),
          rect(90, 58, 120, 46, t["ink"], 11), text(150, 79, "router", on_ink, 15, "middle", 600),

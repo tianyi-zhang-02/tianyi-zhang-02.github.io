@@ -22,23 +22,22 @@ import build  # noqa: E402  (read_post, POSTS, AUTHOR)
 
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 W, H = 1200, 630
-THEMES = {"light": dict(card="#f5f5f7", page="#ffffff", ink="#1d1d1f", muted="#6e6e73"),
-          "dark": dict(card="#161617", page="#000000", ink="#f5f5f7", muted="#a1a1a6")}
+COLOURS = dict(card="#f5f5f7", page="#ffffff", ink="#1d1d1f", muted="#6e6e73")
 FONT = '"SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'
 
 
-def figure(p: dict, theme: str) -> pathlib.Path | None:
+def figure(p: dict) -> pathlib.Path | None:
     if not p["cover"] or not p["assets"]:
         return None
-    for name in (f"{p['cover']}-phone-{theme}.svg", f"{p['cover']}-{theme}.svg"):
+    for name in (f"{p['cover']}-phone-light.svg", f"{p['cover']}-light.svg"):
         if (p["assets"] / name).exists():
             return p["assets"] / name
     return None
 
 
-def card(p: dict, theme: str) -> str:
-    t, e = THEMES[theme], html.escape
-    fig = figure(p, theme)
+def card(p: dict) -> str:
+    t, e = COLOURS, html.escape
+    fig = figure(p)
     img = f'<div class="fig"><img src="{fig.as_uri()}" alt=""></div>' if fig else ""
     topics = " · ".join(p["topics"])
     return f"""<!doctype html><meta charset="utf-8"><style>
@@ -66,20 +65,19 @@ def render(page: str, out: pathlib.Path) -> None:
 
 
 def main() -> None:
-    theme = sys.argv[sys.argv.index("--theme") + 1] if "--theme" in sys.argv else "light"
     out_dir = pathlib.Path(sys.argv[sys.argv.index("--out") + 1]) if "--out" in sys.argv else None
     for path in sorted([*build.POSTS.glob("*.md"), *build.POSTS.glob("*.html")]):
         p = build.read_post(path)
         if not p:
             continue
         if out_dir:
-            out = out_dir / f"{p['slug']}-{theme}.png"
+            out = out_dir / f"{p['slug']}.png"
         else:
             if not p["assets"]:
                 p["assets"] = path.with_suffix("")
                 p["assets"].mkdir()
             out = p["assets"] / "share.png"
-        render(card(p, theme), out)
+        render(card(p), out)
         print("wrote", out.relative_to(build.SITE) if out.is_relative_to(build.SITE) else out)
 
 
