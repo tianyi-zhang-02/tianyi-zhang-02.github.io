@@ -654,9 +654,12 @@ body::before {
 body.panorama-open { overflow: hidden; }
 
 /* ------------------------------------------------------------------ smaller screens */
+/* the Cooking AGI figures are drawn 640 wide; beside the text below 1200px they would shrink past a readable size, so the card stacks */
+@media (max-width: 1200px) {
+  .feature { grid-template-columns: 1fr; grid-template-areas: "intro" "visual" "links"; grid-template-rows: auto; gap: 28px; padding: 40px; }
+}
 @media (max-width: 900px) {
-  .feature, .nemo { grid-template-columns: 1fr; gap: 28px; padding: 40px; }
-  .feature { grid-template-areas: "intro" "visual" "links"; grid-template-rows: auto; }
+  .nemo { grid-template-columns: 1fr; gap: 28px; padding: 40px; }
   .span-4 { grid-column: 1 / -1; }
   .hero .sky-hero { grid-column: span 8; }
   .hero-side { grid-column: span 4; }
@@ -768,9 +771,12 @@ body.panorama-open { overflow: hidden; }
   .panorama-foot span:last-child { display: none; }
 }
 
-/* below 500px figures with a phone version show it: the Cooking AGI card's notes are square, so the frame follows */
-@media (max-width: 500px) {
+/* below 640px the Cooking AGI card shows its square phone figures, so the frame follows them */
+@media (max-width: 640px) {
   .slide-img { aspect-ratio: auto; }
+}
+/* below 500px a post's figures switch to their phone versions too, and the notes fill the card's width */
+@media (max-width: 500px) {
   .slide-img img { max-height: none; }
   /* a post's phone figures are drawn for the text column, so they keep its edges instead of running full width */
   .post-body figure picture img { width: 100%; margin-inline: 0; }
