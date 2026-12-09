@@ -405,7 +405,7 @@ body::before {
 .post-date { padding-top: 5px; }
 .post-name { width: fit-content; font: 600 24px/1.25 var(--display); letter-spacing: .009em; text-wrap: balance; background: linear-gradient(currentColor, currentColor) left bottom / 0 1px no-repeat; transition: background-size .4s var(--ease); }
 .post-row a:hover .post-name { background-size: 100% 1px; }
-.post-excerpt { display: -webkit-box; max-width: 46em; margin-top: 8px; overflow: hidden; color: var(--muted); -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.post-excerpt { display: block; max-width: 46em; margin-top: 8px; color: var(--muted); }
 .post-read { display: block; margin-top: 10px; }
 :lang(zh) { letter-spacing: 0; }
 .post-name:lang(zh) { letter-spacing: .01em; }
@@ -420,7 +420,7 @@ body::before {
 .feature-text { display: flex; flex-direction: column; align-items: flex-start; }
 .feature-meta > * + *::before { content: "·"; margin: 0 .5em; }
 .post-feature .post-name { margin-top: 10px; font-size: clamp(30px, 2.9vw, 40px); line-height: 1.1; letter-spacing: -.003em; }
-.post-feature .post-excerpt { display: block; margin-top: 14px; font-size: 19px; line-height: 1.42; }
+.post-feature .post-excerpt { margin-top: 14px; font-size: 19px; line-height: 1.42; }
 .post-topics { display: block; margin-top: 20px; }
 .feature-cover { display: block; padding: 16px 18px; border-radius: 20px; background: var(--page); }
 :where(.feature-cover) img { display: block; width: 100%; max-width: 640px; height: auto; margin-inline: auto; }
@@ -448,7 +448,7 @@ body::before {
 .post-tags { display: flex; flex-wrap: wrap; gap: 8px; }
 .topic-pill {
   --glass-fill: color-mix(in srgb, var(--card) 82%, transparent);
-  display: inline-flex; align-items: center; min-height: 30px; padding: 0 13px; border-radius: 980px; color: var(--ink); font-size: 13px; letter-spacing: -.01em;
+  display: inline-flex; align-items: center; min-height: 30px; padding: 0 13px; border-radius: 980px; color: var(--ink); font-size: 14px; letter-spacing: -.01em;
   transition: color .2s ease, scale .6s var(--spring), translate .6s var(--spring);
 }
 .topic-pill:hover { color: var(--signal-text); }
@@ -654,9 +654,12 @@ body::before {
 body.panorama-open { overflow: hidden; }
 
 /* ------------------------------------------------------------------ smaller screens */
-/* the Cooking AGI figures are drawn 640 wide; beside the text below 1200px they would shrink past a readable size, so the card stacks */
+/* the Cooking AGI figures and the featured post's cover are drawn 640 wide; beside the text below 1200px they would shrink
+   past a readable size, so both cards stack, the post with its figure first */
 @media (max-width: 1200px) {
   .feature { grid-template-columns: 1fr; grid-template-areas: "intro" "visual" "links"; grid-template-rows: auto; gap: 28px; padding: 40px; }
+  .post-feature.has-cover { grid-template-columns: 1fr; }
+  .feature-cover { order: -1; }
 }
 @media (max-width: 900px) {
   .nemo { grid-template-columns: 1fr; gap: 28px; padding: 40px; }
@@ -665,9 +668,6 @@ body.panorama-open { overflow: hidden; }
   .hero-side { grid-column: span 4; }
   .hero-links { margin-left: 0; }
   .sky-hero { min-height: 600px; }
-  /* like the Cooking AGI card, the featured post stacks: its figure first, at a size its labels can be read */
-  .post-feature.has-cover { grid-template-columns: 1fr; }
-  .feature-cover { order: -1; }
 }
 @media (max-width: 760px) {
   :root { --gutter: 16px; --gap: 12px; --r: 22px; }
@@ -771,9 +771,11 @@ body.panorama-open { overflow: hidden; }
   .panorama-foot span:last-child { display: none; }
 }
 
-/* below 640px the Cooking AGI card shows its square phone figures, so the frame follows them */
+/* below 640px both cards show their phone figures (see CARD_PHONE in _blog/build.py): the Cooking AGI frame follows its
+   square notes, and the post's cover keeps the size it is drawn at */
 @media (max-width: 640px) {
   .slide-img { aspect-ratio: auto; }
+  .feature-cover img { max-width: 360px; }
 }
 /* below 500px a post's figures switch to their phone versions too, and the notes fill the card's width */
 @media (max-width: 500px) {

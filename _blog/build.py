@@ -69,6 +69,7 @@ EMAIL = "zhangtianyi975@gmail.com"
 MOVED = {"rollout-mismatch": "engine-forgets"}
 HOME_LATEST = 3          # the featured card and the next two posts
 PHONE = 500              # px: below this a figure with a phone version (NAME-phone-light.svg) shows that one
+CARD_PHONE = 640         # px: the same for a cover in the featured card, which sits in a card's padding (matches the Cooking AGI card)
 NOTES = "https://tianyi-zhang-02.github.io/cooking-agi/"
 TERMS = json.loads((HERE / "terms.json").read_text(encoding="utf-8"))["terms"]
 
@@ -181,8 +182,8 @@ def body_html(post: dict) -> str:
     return re.sub(r"<table\b(.*?)</table>", r'<div class="table-wrap"><table\1</table></div>', out, flags=re.S)
 
 
-def with_phone_figures(out: str, assets: pathlib.Path | None, prefix: str = "") -> str:
-    """Wrap each SVG figure that has a phone version in a <picture> that shows that version below PHONE px.
+def with_phone_figures(out: str, assets: pathlib.Path | None, prefix: str = "", below: int = PHONE) -> str:
+    """Wrap each SVG figure that has a phone version in a <picture> that shows that version below `below` px.
     The phone file's own width and height go on its <source>, so the page keeps its place while it loads."""
     if not assets:
         return out
@@ -193,7 +194,7 @@ def with_phone_figures(out: str, assets: pathlib.Path | None, prefix: str = "") 
         if not phone.exists():
             return m.group(0)
         w, h = re.search(r'<svg\b[^>]*?\bwidth="(\d+)" height="(\d+)"', phone.read_text(encoding="utf-8")).groups()
-        return (f'<picture><source media="(max-width: {PHONE}px)" srcset="{m.group(1)}{name}-phone-light.svg" '
+        return (f'<picture><source media="(max-width: {below}px)" srcset="{m.group(1)}{name}-phone-light.svg" '
                 f'width="{w}" height="{h}">{m.group(0)}</picture>')
 
     return re.sub(r'<img\b[^>]*?\bsrc="(' + re.escape(prefix) + r')([\w-]+?)-light\.svg"[^>]*>', swap, out)
@@ -396,7 +397,7 @@ def cover_images(p: dict) -> str:
         return ""
     if (p["assets"] / f"{name}-light.svg").exists():
         base = f'/blog/{p["slug"]}/'
-        return with_phone_figures(f'<img src="{base}{name}-light.svg" alt="" decoding="async">', p["assets"], base)
+        return with_phone_figures(f'<img src="{base}{name}-light.svg" alt="" decoding="async">', p["assets"], base, CARD_PHONE)
     if (p["assets"] / name).exists():
         return f'<img src="/blog/{p["slug"]}/{name}" alt="" decoding="async">'
     sys.exit(f"{p['slug']}: cover {name} not found in its folder")
