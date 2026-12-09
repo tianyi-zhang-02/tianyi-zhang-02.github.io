@@ -67,6 +67,7 @@ EMAIL = "zhangtianyi975@gmail.com"
 # A post that was folded into another keeps its address, as a page that forwards to the other one.
 MOVED = {"rollout-mismatch": "engine-forgets"}
 HOME_LATEST = 3          # the featured card and the next two posts
+PHONE = 500              # px: below this a figure with a phone version (NAME-phone-THEME.svg) shows that one
 NOTES = "https://tianyi-zhang-02.github.io/cooking-agi/"
 TERMS = json.loads((HERE / "terms.json").read_text(encoding="utf-8"))["terms"]
 
@@ -174,8 +175,27 @@ def body_html(post: dict) -> str:
         if display:
             out = out.replace(f"<p>{token}</p>", f'<div class="math-block">{math}</div>')
         out = out.replace(token, math)
+    out = with_phone_figures(out, post["assets"])
     # a wide table scrolls on its own on a phone instead of widening the page
     return re.sub(r"<table\b(.*?)</table>", r'<div class="table-wrap"><table\1</table></div>', out, flags=re.S)
+
+
+def with_phone_figures(out: str, assets: pathlib.Path | None, prefix: str = "") -> str:
+    """Wrap each themed SVG that has a phone version in a <picture> that shows that version below PHONE px.
+    The phone file's own width and height go on its <source>, so the page keeps its place while it loads."""
+    if not assets:
+        return out
+
+    def swap(m: re.Match) -> str:
+        name, theme = m.group(2), m.group(3)
+        phone = assets / f"{name}-phone-{theme}.svg"
+        if not phone.exists():
+            return m.group(0)
+        w, h = re.search(r'<svg\b[^>]*?\bwidth="(\d+)" height="(\d+)"', phone.read_text(encoding="utf-8")).groups()
+        return (f'<picture><source media="(max-width: {PHONE}px)" srcset="{m.group(1)}{name}-phone-{theme}.svg" '
+                f'width="{w}" height="{h}">{m.group(0)}</picture>')
+
+    return re.sub(r'<img\b[^>]*?\bsrc="(' + re.escape(prefix) + r')([\w-]+?)-(light|dark)\.svg"[^>]*>', swap, out)
 
 
 SKIP = {"a", "code", "pre", "math", "h1", "h2", "h3", "h4", "figcaption", "table", "aside", "ol"}
@@ -370,14 +390,10 @@ def cover_images(p: dict) -> str:
     if not name or not p["assets"]:
         return ""
     if (p["assets"] / f"{name}-light.svg").exists() and (p["assets"] / f"{name}-dark.svg").exists():
-        base = f'/blog/{p["slug"]}/{name}'
-        if (p["assets"] / f"{name}-phone-light.svg").exists() and (p["assets"] / f"{name}-phone-dark.svg").exists():
-            # a version drawn for phone-wide cards, so its labels stay readable there
-            return "".join(f'<picture class="t-{th}"><source media="(max-width: 500px)" srcset="{base}-phone-{th}.svg">'
-                           f'<img src="{base}-{th}.svg" alt=""{lazy} decoding="async"></picture>'
-                           for th, lazy in (("light", ""), ("dark", ' loading="lazy"')))
-        return (f'<img class="t-light" src="{base}-light.svg" alt="" decoding="async">'
-                f'<img class="t-dark" src="{base}-dark.svg" alt="" loading="lazy" decoding="async">')
+        base = f'/blog/{p["slug"]}/'
+        return with_phone_figures(f'<img class="t-light" src="{base}{name}-light.svg" alt="" decoding="async">'
+                                  f'<img class="t-dark" src="{base}{name}-dark.svg" alt="" loading="lazy" decoding="async">',
+                                  p["assets"], base)
     if (p["assets"] / name).exists():
         return f'<img src="/blog/{p["slug"]}/{name}" alt="" decoding="async">'
     sys.exit(f"{p['slug']}: cover {name} not found in its folder")

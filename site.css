@@ -112,6 +112,8 @@ p { text-wrap: pretty; }
 :is(a, button, input):focus-visible { outline: 2px solid var(--signal-text); outline-offset: 3px; border-radius: 4px; }
 ::selection { background: color-mix(in srgb, var(--signal) 26%, transparent); }
 [hidden] { display: none !important; }
+/* a figure with a phone version sits in a <picture> (_blog/build.py); the wrapper takes no box of its own */
+picture { display: contents; }
 .t-dark, :root[data-theme="dark"] .t-light { display: none; }
 :root[data-theme="dark"] .t-dark { display: block; }
 
@@ -464,7 +466,7 @@ body::before {
 .post-feature .post-excerpt { display: block; margin-top: 14px; font-size: 19px; line-height: 1.42; }
 .post-topics { display: block; margin-top: 20px; }
 .feature-cover { display: block; padding: 16px 18px; border-radius: 20px; background: var(--page); }
-.feature-cover img { display: block; width: 100%; max-width: 640px; height: auto; margin-inline: auto; }
+:where(.feature-cover) img { display: block; width: 100%; max-width: 640px; height: auto; margin-inline: auto; }
 .post-feature + .post-list .post-row:first-child a { padding-top: 24px; }
 /* on /blog/ the featured post is also a row, shown only when the list is narrowed to a topic */
 .blog-list:not(.is-narrowed) .post-row.is-featured { display: none; }
@@ -804,6 +806,13 @@ body.panorama-open { overflow: hidden; }
   .panorama-foot span:last-child { display: none; }
 }
 
+/* below 500px figures with a phone version show it: the Cooking AGI card's notes are square, so the frame follows */
+@media (max-width: 500px) {
+  .slide-img { aspect-ratio: auto; }
+  .slide-img img { max-height: none; }
+  /* a post's phone figures are drawn for the text column, so they keep its edges instead of running full width */
+  .post-body figure picture img { width: 100%; margin-inline: 0; }
+}
 /* the narrowest phones: the bar keeps its width and leaves Email to the hero and the invitation */
 @media (max-width: 360px) {
   :root.bar-tucked .portfolio-bar { width: calc(100% - 16px); }

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 326" width="360" height="326" role="img" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"><title>The tail-replay gap on a fixed probe, measured on each run's current weights. It grows only in the run trained through tail replay.</title>
+<text x="4.0" y="14.0" fill="#6e6e73" font-size="12" text-anchor="start" font-weight="400">nats per token, log scale</text>
+<line x1="40.0" y1="210.0" x2="348.0" y2="210.0" stroke="#e5e5ea" stroke-width="1.0" stroke-linecap="round"/>
+<text x="34.0" y="214.0" fill="#6e6e73" font-size="12" text-anchor="end" font-weight="400">0.01</text>
+<line x1="40.0" y1="155.5" x2="348.0" y2="155.5" stroke="#e5e5ea" stroke-width="1.0" stroke-linecap="round"/>
+<text x="34.0" y="159.5" fill="#6e6e73" font-size="12" text-anchor="end" font-weight="400">0.1</text>
+<line x1="40.0" y1="100.9" x2="348.0" y2="100.9" stroke="#e5e5ea" stroke-width="1.0" stroke-linecap="round"/>
+<text x="34.0" y="104.9" fill="#6e6e73" font-size="12" text-anchor="end" font-weight="400">1</text>
+<line x1="40.0" y1="46.4" x2="348.0" y2="46.4" stroke="#e5e5ea" stroke-width="1.0" stroke-linecap="round"/>
+<text x="34.0" y="50.4" fill="#6e6e73" font-size="12" text-anchor="end" font-weight="400">10</text>
+<text x="40.0" y="228.0" fill="#6e6e73" font-size="12" text-anchor="middle" font-weight="400">0</text>
+<text x="117.0" y="228.0" fill="#6e6e73" font-size="12" text-anchor="middle" font-weight="400">50</text>
+<text x="194.0" y="228.0" fill="#6e6e73" font-size="12" text-anchor="middle" font-weight="400">100</text>
+<text x="271.0" y="228.0" fill="#6e6e73" font-size="12" text-anchor="middle" font-weight="400">150</text>
+<text x="348.0" y="228.0" fill="#6e6e73" font-size="12" text-anchor="end" font-weight="400">200</text>
+<line x1="40.0" y1="210.0" x2="348.0" y2="210.0" stroke="#c7c7cc" stroke-width="1.0" stroke-linecap="round"/>
+<text x="348.0" y="246.0" fill="#6e6e73" font-size="12" text-anchor="end" font-weight="400">training step</text>
+<line x1="183.2" y1="30.0" x2="183.2" y2="210.0" stroke="#e5e5ea" stroke-width="1" stroke-linecap="round"/>
+<text x="177.2" y="204.7" fill="#6e6e73" font-size="12" text-anchor="end" font-weight="400">(b) collapses at step 93</text>
+<polyline points="40.0,179.7 55.4,175.2 70.8,180.3 86.2,185.3 101.6,186.0 117.0,184.3 132.4,175.3 147.8,173.8 163.2,178.4 178.6,178.6 194.0,176.4 209.4,178.8 224.8,177.6 240.2,177.5 255.6,170.0 271.0,164.1 286.4,160.3 301.8,150.0 317.2,149.3 332.6,91.7" fill="none" stroke="#8e8e93" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="40.0,179.7 55.4,172.3 70.8,166.5 86.2,156.0 101.6,142.8 117.0,138.3 132.4,134.8 147.8,119.4 163.2,99.6 178.6,66.7 194.0,60.9 209.4,60.7 224.8,60.0 240.2,55.9 255.6,50.2 271.0,43.1 286.4,42.6 301.8,43.4 317.2,41.2 332.6,39.0" fill="none" stroke="#e8590c" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="332.6" cy="39.0" r="4.5" fill="#e8590c" stroke="#ffffff" stroke-width="2"/>
+<circle cx="332.6" cy="91.7" r="4.5" fill="#8e8e93" stroke="#ffffff" stroke-width="2"/>
+<circle cx="40.0" cy="179.7" r="4.5" fill="#8e8e93" stroke="#ffffff" stroke-width="2"/>
+<circle cx="348.0" cy="193.3" r="4.5" fill="#0071e3" stroke="#ffffff" stroke-width="2"/>
+<line x1="8.0" y1="269.0" x2="28.0" y2="269.0" stroke="#e8590c" stroke-width="2.5" stroke-linecap="round"/>
+<text x="36.0" y="274.0" fill="#1d1d1f" font-size="13" text-anchor="start" font-weight="400">(b) trained through tail replay</text>
+<line x1="8.0" y1="291.0" x2="28.0" y2="291.0" stroke="#8e8e93" stroke-width="2.5" stroke-linecap="round"/>
+<text x="36.0" y="296.0" fill="#1d1d1f" font-size="13" text-anchor="start" font-weight="400">(f) trained through a weight offset</text>
+<circle cx="18.0" cy="313.0" r="4.5" fill="#0071e3" stroke="#ffffff" stroke-width="2"/>
+<text x="36.0" y="318.0" fill="#1d1d1f" font-size="13" text-anchor="start" font-weight="400">(a) trained exactly, measured at the end</text>
+</svg>

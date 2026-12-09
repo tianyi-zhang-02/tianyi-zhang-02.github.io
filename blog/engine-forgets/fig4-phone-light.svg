@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 424" width="360" height="424" role="img" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"><title>The loop: worse answers carry more mismatch; GRPO's c part pushes the trainer away from the engine; the slow heads remember longer; the rebuild drops more state.</title>
+<rect x="80.0" y="0.0" width="272.0" height="76.0" rx="12" fill="#f5f5f7"/>
+<text x="94.0" y="24.0" fill="#1d1d1f" font-size="13" text-anchor="start" font-weight="600">Worse answers carry more mismatch</text>
+<text x="94.0" y="42.0" fill="#6e6e73" font-size="12" text-anchor="start" font-weight="400">below the group mean: 0.035 vs 0.028</text>
+<text x="94.0" y="60.0" fill="#6e6e73" font-size="12" text-anchor="start" font-weight="400">nats per token, and 113 vs 89 tokens</text>
+<rect x="80.0" y="112.0" width="272.0" height="76.0" rx="12" fill="#f5f5f7"/>
+<rect x="80.0" y="124.0" width="3.0" height="52.0" rx="1.5" fill="#e8590c"/>
+<text x="94.0" y="136.0" fill="#1d1d1f" font-size="13" text-anchor="start" font-weight="600">GRPO's c part pushes the trainer</text>
+<text x="94.0" y="154.0" fill="#6e6e73" font-size="12" text-anchor="start" font-weight="400">away from the engine</text>
+<text x="94.0" y="172.0" fill="#6e6e73" font-size="12" text-anchor="start" font-weight="400">+0.84 of the +1.37 total push at step 0</text>
+<rect x="80.0" y="236.0" width="272.0" height="76.0" rx="12" fill="#f5f5f7"/>
+<text x="94.0" y="260.0" fill="#1d1d1f" font-size="13" text-anchor="start" font-weight="600">The slow heads' memory lengthens</text>
+<text x="94.0" y="278.0" fill="#6e6e73" font-size="12" text-anchor="start" font-weight="400">on the trainer's side; the rebuild</text>
+<text x="94.0" y="296.0" fill="#6e6e73" font-size="12" text-anchor="start" font-weight="400">cannot follow</text>
+<rect x="80.0" y="348.0" width="272.0" height="76.0" rx="12" fill="#f5f5f7"/>
+<text x="94.0" y="372.0" fill="#1d1d1f" font-size="13" text-anchor="start" font-weight="600">The rebuild drops more state</text>
+<text x="94.0" y="390.0" fill="#6e6e73" font-size="12" text-anchor="start" font-weight="400">state error ×1.6–1.7 by step 10,</text>
+<text x="94.0" y="408.0" fill="#6e6e73" font-size="12" text-anchor="start" font-weight="400">and the gap D rises</text>
+<line x1="102.0" y1="82.0" x2="102.0" y2="104.0" stroke="#6e6e73" stroke-width="1.5" stroke-linecap="round"/><polyline points="98.5,98.8 102.0,106.0 105.5,98.8" fill="none" stroke="#6e6e73" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="114.0" y="98.0" fill="#6e6e73" font-size="12" text-anchor="start" font-weight="400">measured</text>
+<line x1="102.0" y1="194.0" x2="102.0" y2="228.0" stroke="#6e6e73" stroke-width="1.5" stroke-linecap="round"/><polyline points="98.5,222.8 102.0,230.0 105.5,222.8" fill="none" stroke="#6e6e73" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="114.0" y="208.0" fill="#6e6e73" font-size="12" text-anchor="start" font-weight="400">needed: without c, the memory</text>
+<text x="114.0" y="224.0" fill="#6e6e73" font-size="12" text-anchor="start" font-weight="400">test read unchanged (10 steps)</text>
+<line x1="102.0" y1="318.0" x2="102.0" y2="340.0" stroke="#6e6e73" stroke-width="1.5" stroke-linecap="round"/><polyline points="98.5,334.8 102.0,342.0 105.5,334.8" fill="none" stroke="#6e6e73" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="114.0" y="334.0" fill="#6e6e73" font-size="12" text-anchor="start" font-weight="400">measured</text>
+<polyline points="78.0,386.0 66.0,386.0 66.0,38.0" fill="none" stroke="#6e6e73" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="66.0" y1="38.0" x2="74.0" y2="38.0" stroke="#6e6e73" stroke-width="1.5" stroke-linecap="round"/><polyline points="68.8,41.5 76.0,38.0 68.8,34.5" fill="none" stroke="#6e6e73" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="58.0" y="198.0" fill="#6e6e73" font-size="12" text-anchor="end" font-weight="400">closes</text>
+<text x="58.0" y="214.0" fill="#6e6e73" font-size="12" text-anchor="end" font-weight="400">the loop</text>
+<text x="58.0" y="230.0" fill="#6e6e73" font-size="12" text-anchor="end" font-weight="400">(inferred)</text>
+</svg>

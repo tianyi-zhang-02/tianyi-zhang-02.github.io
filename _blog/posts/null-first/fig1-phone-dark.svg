@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 358" width="360" height="358" role="img" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"><title>How often each rule says mixing notations helps: the first rule 94% with identical notations and 3% with a real effect; the replacement 0% and 94%.</title>
+<text x="8.0" y="20.0" fill="#f5f5f7" font-size="14" text-anchor="start" font-weight="600">Notations identical: the answer is no</text>
+<text x="8.0" y="46.0" fill="#a1a1a6" font-size="13" text-anchor="start" font-weight="400">first rule</text>
+<rect x="8.0" y="53.0" width="250.0" height="18.0" rx="4" fill="#1c1c1e"/>
+<rect x="8.0" y="53.0" width="235.0" height="18.0" rx="4" fill="#e76624"/>
+<text x="266.0" y="67.0" fill="#f5f5f7" font-size="13" text-anchor="start" font-weight="600">94%</text>
+<text x="8.0" y="92.0" fill="#a1a1a6" font-size="13" text-anchor="start" font-weight="400">replacement</text>
+<rect x="8.0" y="99.0" width="250.0" height="18.0" rx="4" fill="#1c1c1e"/>
+<rect x="8.0" y="99.0" width="2.0" height="18.0" rx="4" fill="#2997ff"/>
+<text x="266.0" y="113.0" fill="#f5f5f7" font-size="13" text-anchor="start" font-weight="600">0%</text>
+<text x="8.0" y="148.0" fill="#f5f5f7" font-size="14" text-anchor="start" font-weight="600">One notation works: the answer is yes</text>
+<text x="8.0" y="174.0" fill="#a1a1a6" font-size="13" text-anchor="start" font-weight="400">first rule, 100 songs</text>
+<rect x="8.0" y="181.0" width="250.0" height="18.0" rx="4" fill="#1c1c1e"/>
+<rect x="8.0" y="181.0" width="7.5" height="18.0" rx="4" fill="#e76624"/>
+<text x="266.0" y="195.0" fill="#f5f5f7" font-size="13" text-anchor="start" font-weight="600">3%</text>
+<text x="8.0" y="220.0" fill="#a1a1a6" font-size="13" text-anchor="start" font-weight="400">replacement, 100 songs</text>
+<rect x="8.0" y="227.0" width="250.0" height="18.0" rx="4" fill="#1c1c1e"/>
+<rect x="8.0" y="227.0" width="235.0" height="18.0" rx="4" fill="#2997ff"/>
+<text x="266.0" y="241.0" fill="#f5f5f7" font-size="13" text-anchor="start" font-weight="600">94%</text>
+<text x="8.0" y="266.0" fill="#a1a1a6" font-size="13" text-anchor="start" font-weight="400">replacement, 16 songs</text>
+<rect x="8.0" y="273.0" width="250.0" height="18.0" rx="4" fill="#1c1c1e"/>
+<rect x="8.0" y="273.0" width="5.0" height="18.0" rx="4" fill="#2997ff"/>
+<text x="266.0" y="287.0" fill="#f5f5f7" font-size="13" text-anchor="start" font-weight="600">2%</text>
+<text x="8.0" y="322.0" fill="#a1a1a6" font-size="13" text-anchor="start" font-weight="400">how often the rule says “mixing helps”,</text>
+<text x="8.0" y="340.0" fill="#a1a1a6" font-size="13" text-anchor="start" font-weight="400">on made-up tables</text>
+</svg>

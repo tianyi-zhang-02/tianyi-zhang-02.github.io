@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="300" height="300" role="img" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"><title>Roofline of an H100: decode at batch 1, 8 and 64 is memory-bound; at 512 it reaches the compute roof.</title>
+<g transform="translate(0 9.0)">
+<rect x="40.0" y="28.0" width="174.9" height="168.0" rx="0" fill="#0b1a2c"/>
+<rect x="214.9" y="28.0" width="77.1" height="168.0" rx="0" fill="#26150b"/>
+<text x="4.0" y="14.0" fill="#a1a1a6" font-size="12" text-anchor="start" font-weight="400">TFLOPS (log)</text>
+<line x1="40.0" y1="159.5" x2="292.0" y2="159.5" stroke="#2c2c2e" stroke-width="1.0" stroke-linecap="round"/>
+<text x="34.0" y="163.5" fill="#a1a1a6" font-size="12" text-anchor="end" font-weight="400">1</text>
+<line x1="40.0" y1="123.0" x2="292.0" y2="123.0" stroke="#2c2c2e" stroke-width="1.0" stroke-linecap="round"/>
+<text x="34.0" y="127.0" fill="#a1a1a6" font-size="12" text-anchor="end" font-weight="400">10</text>
+<line x1="40.0" y1="86.5" x2="292.0" y2="86.5" stroke="#2c2c2e" stroke-width="1.0" stroke-linecap="round"/>
+<text x="34.0" y="90.5" fill="#a1a1a6" font-size="12" text-anchor="end" font-weight="400">100</text>
+<line x1="40.0" y1="50.0" x2="292.0" y2="50.0" stroke="#2c2c2e" stroke-width="1.0" stroke-linecap="round"/>
+<text x="34.0" y="54.0" fill="#a1a1a6" font-size="12" text-anchor="end" font-weight="400">1,000</text>
+<text x="40.0" y="212.0" fill="#a1a1a6" font-size="12" text-anchor="middle" font-weight="400">0.1</text>
+<text x="90.4" y="212.0" fill="#a1a1a6" font-size="12" text-anchor="middle" font-weight="400">1</text>
+<text x="140.8" y="212.0" fill="#a1a1a6" font-size="12" text-anchor="middle" font-weight="400">10</text>
+<text x="191.2" y="212.0" fill="#a1a1a6" font-size="12" text-anchor="middle" font-weight="400">100</text>
+<text x="241.6" y="212.0" fill="#a1a1a6" font-size="12" text-anchor="middle" font-weight="400">1k</text>
+<text x="292.0" y="212.0" fill="#a1a1a6" font-size="12" text-anchor="end" font-weight="400">10k</text>
+<line x1="40.0" y1="196.0" x2="292.0" y2="196.0" stroke="#48484a" stroke-width="1.0" stroke-linecap="round"/>
+<polyline points="40.0,176.8 41.3,175.9 42.5,175.0 43.8,174.1 45.1,173.2 46.3,172.2 47.6,171.3 48.9,170.4 50.1,169.5 51.4,168.6 52.7,167.7 53.9,166.7 55.2,165.8 56.5,164.9 57.7,164.0 59.0,163.1 60.3,162.1 61.5,161.2 62.8,160.3 64.1,159.4 65.3,158.5 66.6,157.6 67.9,156.6 69.1,155.7 70.4,154.8 71.7,153.9 72.9,153.0 74.2,152.1 75.5,151.1 76.7,150.2 78.0,149.3 79.3,148.4 80.5,147.5 81.8,146.6 83.1,145.6 84.3,144.7 85.6,143.8 86.9,142.9 88.1,142.0 89.4,141.1 90.7,140.1 91.9,139.2 93.2,138.3 94.5,137.4 95.7,136.5 97.0,135.5 98.3,134.6 99.5,133.7 100.8,132.8 102.1,131.9 103.3,131.0 104.6,130.0 105.8,129.1 107.1,128.2 108.4,127.3 109.6,126.4 110.9,125.5 112.2,124.5 113.4,123.6 114.7,122.7 116.0,121.8 117.2,120.9 118.5,120.0 119.8,119.0 121.0,118.1 122.3,117.2 123.6,116.3 124.8,115.4 126.1,114.5 127.4,113.5 128.6,112.6 129.9,111.7 131.2,110.8 132.4,109.9 133.7,108.9 135.0,108.0 136.2,107.1 137.5,106.2 138.8,105.3 140.0,104.4 141.3,103.4 142.6,102.5 143.8,101.6 145.1,100.7 146.4,99.8 147.6,98.9 148.9,97.9 150.2,97.0 151.4,96.1 152.7,95.2 154.0,94.3 155.2,93.4 156.5,92.4 157.8,91.5 159.0,90.6 160.3,89.7 161.6,88.8 162.8,87.9 164.1,86.9 165.4,86.0 166.6,85.1 167.9,84.2 169.2,83.3 170.4,82.3 171.7,81.4 173.0,80.5 174.2,79.6 175.5,78.7 176.8,77.8 178.0,76.8 179.3,75.9 180.6,75.0 181.8,74.1 183.1,73.2 184.4,72.3 185.6,71.3 186.9,70.4 188.2,69.5 189.4,68.6 190.7,67.7 192.0,66.8 193.2,65.8 194.5,64.9 195.8,64.0 197.0,63.1 198.3,62.2 199.6,61.3 200.8,60.3 202.1,59.4 203.4,58.5 204.6,57.6 205.9,56.7 207.2,55.8 208.4,54.8 209.7,53.9 211.0,53.0 212.2,52.1 213.5,51.2 214.8,50.2 216.0,50.1 217.3,50.1 218.6,50.1 219.8,50.1 221.1,50.1 222.4,50.1 223.6,50.1 224.9,50.1 226.2,50.1 227.4,50.1 228.7,50.1 229.9,50.1 231.2,50.1 232.5,50.1 233.7,50.1 235.0,50.1 236.3,50.1 237.5,50.1 238.8,50.1 240.1,50.1 241.3,50.1 242.6,50.1 243.9,50.1 245.1,50.1 246.4,50.1 247.7,50.1 248.9,50.1 250.2,50.1 251.5,50.1 252.7,50.1 254.0,50.1 255.3,50.1 256.5,50.1 257.8,50.1 259.1,50.1 260.3,50.1 261.6,50.1 262.9,50.1 264.1,50.1 265.4,50.1 266.7,50.1 267.9,50.1 269.2,50.1 270.5,50.1 271.7,50.1 273.0,50.1 274.3,50.1 275.5,50.1 276.8,50.1 278.1,50.1 279.3,50.1 280.6,50.1 281.9,50.1 283.1,50.1 284.4,50.1 285.7,50.1 286.9,50.1 288.2,50.1 289.5,50.1 290.7,50.1 292.0,50.1" fill="none" stroke="#f5f5f7" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="214.9" y1="50.1" x2="214.9" y2="196.0" stroke="#f5f5f7" stroke-width="1" stroke-linecap="round" stroke-dasharray="4 4"/>
+<text x="208.9" y="188.0" fill="#f5f5f7" font-size="12" text-anchor="end" font-weight="400">ridge ≈ 295 FLOP/byte</text>
+<circle cx="90.4" cy="140.3" r="5.5" fill="#2997ff" stroke="#ffffff" stroke-width="2"/>
+<text x="98.4" y="158.3" fill="#f5f5f7" font-size="13" text-anchor="start" font-weight="600">batch 1</text>
+<circle cx="135.9" cy="107.4" r="5.5" fill="#2997ff" stroke="#ffffff" stroke-width="2"/>
+<text x="126.9" y="98.4" fill="#f5f5f7" font-size="13" text-anchor="end" font-weight="600">8</text>
+<circle cx="181.4" cy="74.4" r="5.5" fill="#2997ff" stroke="#ffffff" stroke-width="2"/>
+<text x="172.4" y="65.4" fill="#f5f5f7" font-size="13" text-anchor="end" font-weight="600">64</text>
+<circle cx="226.9" cy="50.1" r="5.5" fill="#e76624" stroke="#ffffff" stroke-width="2"/>
+<text x="228.9" y="72.1" fill="#f5f5f7" font-size="13" text-anchor="middle" font-weight="600">512</text>
+<text x="166.0" y="230.0" fill="#a1a1a6" font-size="12" text-anchor="middle" font-weight="400">FLOP per byte read (log)</text>
+<text x="4.0" y="256.0" font-size="13" text-anchor="start"><tspan fill="#2997ff" font-weight="600">memory-bound</tspan><tspan fill="#a1a1a6" font-weight="400"> · waiting on 3.35 TB/s</tspan></text>
+<text x="4.0" y="276.0" font-size="13" text-anchor="start"><tspan fill="#e76624" font-weight="600">compute-bound</tspan><tspan fill="#a1a1a6" font-weight="400"> · at 989 TFLOPS of BF16</tspan></text>
+</g>
+</svg>
