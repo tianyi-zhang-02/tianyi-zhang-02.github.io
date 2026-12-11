@@ -330,15 +330,15 @@ body::before {
 .publication-authors strong { color: var(--ink); font-weight: 600; white-space: nowrap; }
 
 /* ------------------------------------------------------------------ personal: the photo */
-.photo-heading { padding-bottom: clamp(4px, 1.3vw, 18px); }
-.photo-heading h2 { color: var(--muted); font: 500 16px/1.4 var(--sans); }
-/* the section's one line about life away from work, under its label and before the photo's title */
-.personal-aside { margin-top: 6px; color: var(--ink); font-size: 19px; line-height: 1.45; }
-.personal-aside + .photo-credit { margin-top: clamp(28px, 3.4vw, 44px); }
-.photo-credit { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; margin-top: 8px; }
-.photo-credit h3 { font: 600 clamp(48px, 6.5vw, 96px)/1.03 var(--display); letter-spacing: -.052em; }
-.photo-credit p { padding-bottom: .3em; color: var(--muted); text-align: right; font-size: 14px; }
-.photo-credit p span { display: block; color: var(--ink); }
+/* the section is titled like the other four; the photo and the record below it are its two parts, named at one size */
+.photo-heading { padding-bottom: 16px; }
+/* the section's one line about life away from work, under its title and before the photo's name */
+.personal-aside { margin-top: 14px; color: var(--ink); font-size: 19px; line-height: 1.45; }
+.personal-aside + .photo-credit { margin-top: clamp(32px, 3.4vw, 44px); }
+.photo-credit { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 18px; flex-wrap: wrap; margin-top: 8px; }
+.photo-credit p { color: var(--muted); font-size: 14px; }
+.photo-credit p span { color: var(--ink); }
+.photo-credit p span::after { content: " · "; color: var(--muted); }
 .photo-stage { aspect-ratio: 3.38; background: #192026; }
 .photo-stage img, .photo-stage video { width: 100%; height: 100%; object-fit: cover; object-position: 46% center; }
 .photo-stage video { object-fit: contain; object-position: center; background: #101112; }
@@ -361,7 +361,8 @@ body::before {
 .record-disc { display: grid; place-items: center; width: 56px; aspect-ratio: 1; border-radius: 50%; border: 1px solid #45494a; background: repeating-radial-gradient(circle, #232729 0 1px, #303435 1px 2px, #202324 2px 4px); }
 .record-disc::before { content: ""; width: 32%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #15191b 0 1.5px, #8aa2a9 2px); }
 .after-hours-label, .after-hours-privacy { color: var(--muted); font-size: 14px; }
-.after-hours-invitation h3 { margin: 2px 0; font: 600 clamp(22px, 2vw, 28px)/1.12 var(--display); letter-spacing: -.035em; }
+.photo-credit h3, .after-hours-invitation h3 { font: 600 clamp(22px, 2vw, 28px)/1.12 var(--display); letter-spacing: -.035em; }
+.after-hours-invitation h3 { margin: 2px 0; }
 .after-hours-track { color: var(--muted); font-size: 14px; }
 .ah-year { font-variant-numeric: tabular-nums; }
 .ah-year::before { content: "·"; margin: 0 .45em; }
@@ -745,12 +746,9 @@ body.panorama-open { overflow: hidden; }
   .topic-switch .nav-lens { height: 36px; margin-top: -18px; }
   .post-body figure img { width: calc(100% + 2 * var(--gutter)); max-width: none; margin-inline: calc(0px - var(--gutter)); }
   .bar-links a { padding: 8px 10px; }
-  .photo-heading h2 { font-size: 14px; }
   .personal-aside { font-size: 17px; }
   .photo-credit { display: block; }
-  .photo-credit p { margin-top: 10px; text-align: left; font-size: 14px; }
-  .photo-credit p span { display: inline; }
-  .photo-credit p span::after { content: " · "; }
+  .photo-credit p { margin-top: 4px; }
   .photo-stage { margin-inline: calc(0px - var(--gutter)); aspect-ratio: 2 / 1; }
   .photo-tools { justify-content: space-between; gap: 0 12px; padding: 4px 0; }
   .record-row { grid-template-columns: auto 1fr auto; gap: 12px; }
