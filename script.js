@@ -1,11 +1,30 @@
 // The homepage's photo: the time-lapse plays in its place, and the panorama opens in a viewer.
+// Both changes are one movement: what was there grows or shrinks into what comes next.
+// `along` lists what sits below and only has to move out of the way.
+function morph(from, to, change, along) {
+  var names = (along || []).map(function (el, i) { return [el, 'along-' + i]; });
+  function put(list, on) { list.forEach(function (pair) { pair[0].style.viewTransitionName = on ? pair[1] : ''; }); }
+  if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { change(); return Promise.resolve(); }
+  put(names.concat([[from, 'mountain']]), true);
+  var moving = document.startViewTransition(function () {
+    from.style.viewTransitionName = '';
+    change();
+    to.style.viewTransitionName = 'mountain';
+  });
+  moving.ready.catch(function () { /* a second change came before this one could move */ });
+  return moving.finished.finally(function () { put(names.concat([[to, 'mountain']]), false); });
+}
+
 (function () {
   var photo = document.querySelector('.photo-stage img');
   var video = document.getElementById('mountain-film');
   var toggle = document.querySelector('[data-film-toggle]');
   if (!photo || !video || !toggle || !video.canPlayType('video/mp4')) return;
-  var label = toggle;
+  var label = toggle, stage = photo.closest('.photo-stage'), waiting = 0;
+  var figure = stage.parentNode, below = [figure.querySelector('figcaption'), document.querySelector('main')];
   function showPhoto() {
+    clearTimeout(waiting);
+    waiting = 0;
     video.pause();
     video.hidden = true;
     photo.hidden = false;
@@ -14,13 +33,26 @@
   function toggleFilm(event) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    if (!video.hidden) return showPhoto();
-    if (!video.hasAttribute('src')) video.src = toggle.href;
-    video.hidden = false;
-    photo.hidden = true;
-    label.textContent = 'Back to photo';
-    video.closest('figure').scrollIntoView({ block: 'nearest' });   // the film is taller than the photo
-    video.play().catch(function () { /* Native controls remain available if autoplay is blocked. */ });
+    if (!video.hidden) { morph(stage, stage, showPhoto, below); return; }
+    if (waiting) return;
+    // the photo stays until the film has its first picture, or a moment at most
+    if (!video.hasAttribute('src')) { video.preload = 'auto'; video.src = toggle.href; }
+    label.textContent = 'Loading…';
+    waiting = setTimeout(showFilm, 1500);
+    if (video.readyState >= 2) showFilm(); else video.addEventListener('loadeddata', showFilm, { once: true });
+  }
+  function showFilm() {
+    if (!waiting) return;
+    clearTimeout(waiting);
+    waiting = 0;
+    morph(stage, stage, function () {
+      video.hidden = false;
+      photo.hidden = true;
+      label.textContent = 'Back to photo';
+      video.play().catch(function () { /* Native controls remain available if autoplay is blocked. */ });
+    }, below).then(function () {
+      if (!video.hidden) figure.scrollIntoView({ block: 'nearest' });   // the film is taller than the photo
+    });
   }
   toggle.addEventListener('click', toggleFilm);
   video.addEventListener('error', function () {
@@ -28,7 +60,7 @@
     label.textContent = 'Open video file';
     toggle.removeEventListener('click', toggleFilm);
   });
-  document.querySelector('[data-panorama-open]').addEventListener('click', showPhoto);
+  document.querySelectorAll('[data-panorama-open]').forEach(function (opener) { opener.addEventListener('click', showPhoto); });
   window.addEventListener('pagehide', showPhoto);
 })();
 
@@ -119,13 +151,38 @@
   openButtons.forEach(function (openButton) {
     openButton.addEventListener('click', function (event) {
       event.preventDefault();
-      dialog.showModal();
-      document.body.classList.add('panorama-open');
-      requestAnimationFrame(fitPanorama);
+      openViewer();
+    });
+    // fetch the viewer's picture as soon as someone is about to open it
+    ['pointerenter', 'focus', 'pointerdown'].forEach(function (type) {
+      openButton.addEventListener(type, function () { image.loading = 'eager'; }, { once: true });
     });
   });
 
-  dialog.querySelector('[data-panorama-close]').addEventListener('click', function () { dialog.close(); });
+  // the photo on the page grows into the viewer, and on the way back shrinks into its place
+  var photo = document.querySelector('.photo-stage img');
+  function openViewer() {
+    image.loading = 'eager';
+    var ready = image.complete && image.naturalWidth ? Promise.resolve()
+      : Promise.race([image.decode().catch(function () {}), new Promise(function (done) { setTimeout(done, 600); })]);
+    ready.then(function () {
+      if (dialog.open) return;
+      morph(photo, image, function () {
+        dialog.showModal();
+        dialog.focus();      // the viewer itself, so no button opens with a focus ring
+        document.body.classList.add('panorama-open');
+        fitPanorama();
+      });
+    });
+  }
+  function closeViewer() {
+    if (!dialog.open) return;
+    if (scale > 3) { dialog.close(); return; }      // far in, there is no whole photo to shrink
+    morph(image, photo, function () { dialog.close(); });
+  }
+  dialog.addEventListener('cancel', function (event) { event.preventDefault(); closeViewer(); });
+
+  dialog.querySelector('[data-panorama-close]').addEventListener('click', closeViewer);
   dialog.querySelector('[data-panorama-fit]').addEventListener('click', fitPanorama);
   dialog.querySelector('[data-panorama-in]').addEventListener('click', function () { setZoom(scale * 1.35); });
   dialog.querySelector('[data-panorama-out]').addEventListener('click', function () { setZoom(scale / 1.35); });
@@ -140,7 +197,7 @@
   });
 
   dialog.addEventListener('click', function (event) {
-    if (event.target === dialog) dialog.close();
+    if (event.target === dialog) closeViewer();
   });
 
   viewport.addEventListener('wheel', function (event) {

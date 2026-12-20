@@ -342,8 +342,8 @@ def page(*, title: str, description: str, path: str, kind: str, current: str, ma
 {where}
 <link rel="alternate" type="application/rss+xml" title="{AUTHOR} — Blog" href="/blog/feed.xml">
 <link rel="icon" href="{ICON}">
-<link rel="stylesheet" href="{asset('site.css', v)}">{f"""
-<script src="{asset('theme-init.js', v)}"></script>""" if reading else ""}
+<link rel="stylesheet" href="{asset('site.css', v)}">
+<script src="{asset('theme-init.js', v)}"></script>
 </head>
 <body{' class="reading"' if reading else ""}>
 

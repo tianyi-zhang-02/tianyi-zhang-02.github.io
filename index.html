@@ -20,7 +20,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; frame-src 'none'; connect-src 'none'; font-src 'self'; worker-src 'none'; upgrade-insecure-requests">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='19' cy='17' r='9' fill='%23b8c6e4'/%3E%3Cellipse cx='19' cy='17' rx='15' ry='4' fill='none' stroke='%23d8c49c' stroke-width='1.6' transform='rotate(-18 19 17)'/%3E%3Ccircle cx='5' cy='6' r='1.6' fill='%23ff9446'/%3E%3C/svg%3E">
 <link rel="alternate" type="application/rss+xml" title="Tianyi Zhang — Blog" href="/blog/feed.xml">
-<link rel="stylesheet" href="site.css?v=69">
+<link rel="stylesheet" href="site.css?v=70">
+<script src="theme-init.js?v=14"></script>
 </head>
 <body>
 
@@ -57,7 +58,7 @@
   <div class="photo-stage">
     <picture>
       <source media="(max-width: 760px)" srcset="images/namcha-barwa-phone.jpg" width="1242" height="1080">
-      <img src="images/namcha-barwa.jpg" srcset="images/namcha-barwa-1200.jpg 1200w, images/namcha-barwa-2000.jpg 2000w, images/namcha-barwa.jpg 3000w" sizes="100vw" width="3000" height="733" alt="Clouds part around the snow-covered summit of Namcha Barwa above a green valley." fetchpriority="high" decoding="async">
+      <img src="images/namcha-barwa.jpg" srcset="images/namcha-barwa-1200.jpg 1200w, images/namcha-barwa-2000.jpg 2000w, images/namcha-barwa.jpg 3000w" sizes="100vw" width="3000" height="733" alt="Clouds part around the snow-covered summit of Namcha Barwa above a green valley." fetchpriority="high" decoding="async" data-panorama-open>
     </picture>
     <video id="mountain-film" width="960" height="540" aria-label="Time-lapse of Namcha Barwa" preload="none" controls muted playsinline hidden></video>
   </div>
@@ -170,7 +171,7 @@
   <a href="mailto:zhangtianyi975@gmail.com">zhangtianyi975@gmail.com</a>
 </footer>
 
-<dialog class="panorama-dialog" aria-labelledby="panorama-title">
+<dialog class="panorama-dialog" tabindex="-1" aria-labelledby="panorama-title">
   <div class="panorama-shell">
     <header class="panorama-head">
       <div><p>Interactive panorama</p><h2 id="panorama-title">Namcha Barwa</h2></div>
@@ -191,6 +192,6 @@
   </div>
 </dialog>
 
-<script defer src="script.js?v=56"></script>
+<script defer src="script.js?v=57"></script>
 </body>
 </html>
