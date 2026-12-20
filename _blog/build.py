@@ -14,10 +14,8 @@ few lines of front matter:
                             show the first paragraph and the post shows no subtitle)
     order: 1               (optional; on the same date a higher order is listed first)
     topics: Inference, RL  (optional; /blog/ can be narrowed to one topic, and a post links to its topics)
-    featured: true         (optional; the post /blog/ and the homepage show first, as a card. Without
-                            one, the newest post is featured)
-    cover: fig2            (optional; a figure from the post's folder for that card; fig2 means
-                            fig2-light.svg if it exists, else the file fig2)
+    cover: fig2            (optional; the figure from the post's folder that share.py puts in its link
+                            preview: fig2-phone-light.svg or fig2-light.svg)
     lang: zh-Hans          (optional; en by default)
     draft: true            (optional; a draft is not built)
     ---
@@ -37,7 +35,7 @@ Inside a post:
 The script writes blog/index.html, blog/<slug>/index.html, blog/feed.xml and the site's 404.html, and
 rewrites the latest posts between the blog:start and blog:end markers in index.html. A post whose folder
 holds share.png (made by share.py: its title beside its cover figure) uses it as its link preview. Every page it writes is plain HTML
-that shares site.css, script.js and glass.js with the homepage. TeX between \\[ \\], $$ $$, \\( \\) or
+that shares site.css with the homepage. TeX between \\[ \\], $$ $$, \\( \\) or
 $ $ becomes MathML through the vendored KaTeX (math.cjs, needs Node); Jekyll on GitHub Pages ignores
 this folder because its name starts with an underscore.
 
@@ -67,9 +65,8 @@ AUTHOR = "Tianyi Zhang"
 EMAIL = "zhangtianyi975@gmail.com"
 # A post that was folded into another keeps its address, as a page that forwards to the other one.
 MOVED = {"rollout-mismatch": "engine-forgets"}
-HOME_LATEST = 3          # the featured card and the next two posts
+HOME_LATEST = 3          # the homepage lists the newest three, each with the first sentence of its summary
 PHONE = 500              # px: below this a figure with a phone version (NAME-phone-light.svg) shows that one
-CARD_PHONE = 640         # px: the same for a cover in the featured card, which sits in a card's padding (matches the Cooking AGI card)
 NOTES = "https://tianyi-zhang-02.github.io/cooking-agi/"
 TERMS = json.loads((HERE / "terms.json").read_text(encoding="utf-8"))["terms"]
 
@@ -114,7 +111,6 @@ def read_post(path: pathlib.Path) -> dict | None:
         "summary": meta.get("summary", ""),
         "order": int(meta.get("order", 0)),
         "topics": [t.strip() for t in meta.get("topics", "").split(",") if t.strip()],
-        "featured": meta.get("featured", "").lower() == "true",
         "cover": meta.get("cover", ""),
         "kind": path.suffix,
         "assets": path.with_suffix("") if path.with_suffix("").is_dir() else None,
@@ -182,22 +178,22 @@ def body_html(post: dict) -> str:
     return re.sub(r"<table\b(.*?)</table>", r'<div class="table-wrap"><table\1</table></div>', out, flags=re.S)
 
 
-def with_phone_figures(out: str, assets: pathlib.Path | None, prefix: str = "", below: int = PHONE) -> str:
-    """Wrap each SVG figure that has a phone version in a <picture> that shows that version below `below` px.
+def with_phone_figures(out: str, assets: pathlib.Path | None) -> str:
+    """Wrap each SVG figure that has a phone version in a <picture> that shows that version below PHONE px.
     The phone file's own width and height go on its <source>, so the page keeps its place while it loads."""
     if not assets:
         return out
 
     def swap(m: re.Match) -> str:
-        name = m.group(2)
+        name = m.group(1)
         phone = assets / f"{name}-phone-light.svg"
         if not phone.exists():
             return m.group(0)
         w, h = re.search(r'<svg\b[^>]*?\bwidth="(\d+)" height="(\d+)"', phone.read_text(encoding="utf-8")).groups()
-        return (f'<picture><source media="(max-width: {below}px)" srcset="{m.group(1)}{name}-phone-light.svg" '
+        return (f'<picture><source media="(max-width: {PHONE}px)" srcset="{name}-phone-light.svg" '
                 f'width="{w}" height="{h}">{m.group(0)}</picture>')
 
-    return re.sub(r'<img\b[^>]*?\bsrc="(' + re.escape(prefix) + r')([\w-]+?)-light\.svg"[^>]*>', swap, out)
+    return re.sub(r'<img\b[^>]*?\bsrc="([\w-]+?)-light\.svg"[^>]*>', swap, out)
 
 
 SKIP = {"a", "code", "pre", "math", "h1", "h2", "h3", "h4", "figcaption", "table", "aside", "ol"}
@@ -305,25 +301,26 @@ CSP = ("default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'non
        "font-src 'self'; worker-src 'none'; upgrade-insecure-requests")
 
 
-READING = """<button class="read-toggle" type="button" aria-label="Reading settings" title="Reading settings" aria-expanded="false" aria-controls="read-pop" hidden>Aa</button>"""
+READING = '<button class="read-toggle" type="button" aria-label="Reading settings" title="Reading settings" aria-expanded="false" aria-controls="read-pop" hidden>Aa</button>'
 READ_POP = """
-<div class="read-pop glass" id="read-pop" role="group" aria-label="Reading settings" hidden>
+<div class="read-pop" id="read-pop" role="group" aria-label="Reading settings" hidden>
   <div class="read-row"><span>Font</span><div class="read-seg" role="group" aria-label="Font"><button type="button" data-font="sans" aria-pressed="false">Sans</button><button type="button" data-font="" aria-pressed="true">Serif</button></div></div>
   <div class="read-row"><span>Size</span><div class="read-seg" role="group" aria-label="Text size"><button type="button" data-size="small" aria-pressed="false" aria-label="Smaller text">A</button><button type="button" data-size="" aria-pressed="true" aria-label="Default size">A</button><button type="button" data-size="large" aria-pressed="false" aria-label="Larger text">A</button></div></div>
 </div>"""
 
 
 def page(*, title: str, description: str, path: str, kind: str, current: str, main: str, v: dict[str, str],
-         extra_script: str = "", bar_extra: str = "", reading: bool = False, image: tuple[str, str] | None = None,
+         extra_script: str = "", reading: bool = False, image: tuple[str, str] | None = None,
          listed: bool = True) -> str:
-    """image: (path, alt) of the page's share picture, 1200 x 630; the homepage's otherwise.
+    """reading=True is for a post: a narrower column, and its Aa settings.
+    image: (path, alt) of the page's share picture, 1200 x 630; the homepage's otherwise.
     listed=False is for the 404 page: no canonical address, and search engines are asked to skip it."""
     e = html.escape
     url = ORIGIN + path
-    img, alt = image or ("/images/og.png", "Tianyi Zhang, beside a ringed planet drawn in characters")
+    img, alt = image or ("/images/og.png", "Tianyi Zhang, above a panorama of Namcha Barwa in Tibet")
     where = f'<link rel="canonical" href="{url}">' if listed else '<meta name="robots" content="noindex">'
     return f"""<!doctype html>
-<html lang="en" data-page="blog">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -345,33 +342,29 @@ def page(*, title: str, description: str, path: str, kind: str, current: str, ma
 {where}
 <link rel="alternate" type="application/rss+xml" title="{AUTHOR} — Blog" href="/blog/feed.xml">
 <link rel="icon" href="{ICON}">
-<link rel="stylesheet" href="{asset('site.css', v)}">
-<script src="{asset('theme-init.js', v)}"></script>
+<link rel="stylesheet" href="{asset('site.css', v)}">{f"""
+<script src="{asset('theme-init.js', v)}"></script>""" if reading else ""}
 </head>
-<body class="portfolio-refined">
+<body{' class="reading"' if reading else ""}>
 
-<a class="skip-to-profile" href="#content">Skip to content</a>
+<a class="skip" href="#content">Skip to content</a>
 
-<header class="portfolio-bar glass" data-refract="28">
-  <div class="portfolio-bar-inner">
-    <a class="portfolio-wordmark" href="/">{AUTHOR}</a>{bar_extra}
-    <nav class="bar-links" aria-label="Site">
-      <a href="/">Home</a>
-      <a href="/blog/"{f' aria-current="{current}"' if current else ""}>Blog</a>
-    </nav>
-    {READING if reading else ""}
-    <a class="bar-cta" href="mailto:{EMAIL}">Email</a>
-  </div>
-</header>{READ_POP if reading else ""}
+<header class="wrap">
+  <nav class="bar" aria-label="Site">
+    <a class="name" href="/">{AUTHOR}</a>
+    <a href="/blog/"{f' aria-current="{current}"' if current else ""}>Blog</a>
+  </nav>
+</header>
 
-<main class="page blog" id="content">
+<main class="wrap" id="content">
 {main}
 </main>
 
-<footer class="onepage-footer"><span>© <span id="yr">{dt.date.today().year}</span> {AUTHOR}</span><span class="footer-links"><a href="/blog/feed.xml">RSS</a><a href="#content">Back to top</a></span></footer>
+<footer class="wrap foot">
+  <p class="quiet">© {dt.date.today().year} {AUTHOR}</p>
+  <a href="/blog/feed.xml">RSS</a>
+</footer>{READ_POP if reading else ""}{f"""
 
-<script src="{asset('script.js', v)}"></script>
-<script defer src="{asset('glass.js', v)}"></script>{f"""
 <script defer src="{asset(extra_script, v)}"></script>""" if extra_script else ""}
 </body>
 </html>
@@ -391,129 +384,87 @@ def all_topics(posts: list[dict]) -> list[str]:
     return sorted(counts, key=lambda t: (-counts[t], t.lower()))
 
 
-def cover_images(p: dict) -> str:
-    name = p["cover"]
-    if not name or not p["assets"]:
-        return ""
-    if (p["assets"] / f"{name}-light.svg").exists():
-        base = f'/blog/{p["slug"]}/'
-        return with_phone_figures(f'<img src="{base}{name}-light.svg" alt="" decoding="async">', p["assets"], base, CARD_PHONE)
-    if (p["assets"] / name).exists():
-        return f'<img src="/blog/{p["slug"]}/{name}" alt="" decoding="async">'
-    sys.exit(f"{p['slug']}: cover {name} not found in its folder")
+def first_sentence(text: str) -> str:
+    m = re.match(r".+?[.!?](?=\s)|.+?[。！？]", text)
+    return m.group(0) if m else text
 
 
-def topics_line(p: dict) -> str:
-    return f'<span class="post-topics">{" · ".join(html.escape(t) for t in p["topics"])}</span>' if p["topics"] else ""
-
-
-def feature_card(p: dict, heading: str, extra: str = "") -> str:
-    """The featured post: a card with its title, subtitle and, if it has one, a figure."""
-    e = html.escape
-    lang = f' lang="{p["lang"]}"' if p["lang"] != "en" else ""
-    cover = cover_images(p)
-    figure = f'\n    <span class="feature-cover">{cover}</span>' if cover else ""
-    return f"""<a class="card post-feature{' has-cover' if cover else ''}{extra}" href="/blog/{p['slug']}/" data-post="{p['slug']}">
-    <span class="feature-text">
-      <span class="feature-meta"><time datetime="{p['date'].isoformat()}">{short_date(p['date'])}</time><span>{p['minutes']} min read</span></span>
-      <{heading} class="post-name"{lang}>{e(p['title'])}</{heading}>
-      <span class="post-excerpt"{lang}>{e(p['excerpt'])}</span>
-      {topics_line(p)}
-    </span>{figure}
-  </a>"""
-
-
-def rows(posts: list[dict], heading: str, featured: str = "") -> str:
+def rows(posts: list[dict], heading: str, brief: bool = False) -> str:
+    """Posts as rows: the title, the summary and the date. brief=True, for the homepage, keeps the
+    summary's first sentence and leaves out the reading time and topics."""
     e = html.escape
     out = []
     for p in posts:
-        lang = f' lang="{p["lang"]}"' if p["lang"] != "en" else ""
-        topics = " ".join(topic_slug(t) for t in p["topics"])
-        cls = "post-row is-featured" if p["slug"] == featured else "post-row"
-        out.append(f"""  <li class="{cls}" data-topics="{topics}">
-    <a href="/blog/{p['slug']}/" data-post="{p['slug']}">
-      <time class="post-date" datetime="{p['date'].isoformat()}">{short_date(p['date'])}</time>
-      <div class="post-text">
-        <{heading} class="post-name"{lang}>{e(p['title'])}</{heading}>
-        <span class="post-excerpt"{lang}>{e(p['excerpt'])}</span>
-        <span class="post-read">{p['minutes']} min read{(" · " + " · ".join(e(t) for t in p["topics"])) if p["topics"] else ""}</span>
-      </div>
-    </a>
-  </li>""")
+        lang = post_lang(p)
+        text = first_sentence(p["excerpt"]) if brief else p["excerpt"]
+        facts = ", ".join([f"{p['minutes']} min read", *p["topics"]])
+        more = "" if brief else f'\n          <p class="facts">{e(facts)}</p>'
+        topics = "" if brief else f' data-topics="{" ".join(topic_slug(t) for t in p["topics"])}"'
+        out.append(f"""      <article class="row bare"{topics}>
+        <div>
+          <{heading}{lang}><a href="/blog/{p['slug']}/">{e(p['title'])}</a></{heading}>
+          <p{lang}>{e(text)}</p>{more}
+        </div>
+        <p class="when"><time datetime="{p['date'].isoformat()}">{short_date(p['date'])}</time></p>
+      </article>""")
     return "\n".join(out)
+
+
+def post_lang(p: dict) -> str:
+    return f' lang="{p["lang"]}"' if p["lang"] != "en" else ""
 
 
 def post_page(p: dict, newer: dict | None, older: dict | None, v: dict[str, str]) -> str:
     e = html.escape
-    lang = f' lang="{p["lang"]}"' if p["lang"] != "en" else ""
-    pager = []
-    for post, rel, label in ((older, "prev", "Older"), (newer, "next", "Newer")):
-        if post:
-            plang = f' lang="{post["lang"]}"' if post["lang"] != "en" else ""
-            pager.append(f'<a class="pager-card" href="/blog/{post["slug"]}/" rel="{rel}" data-post="{post["slug"]}"><span class="pager-label">{label}</span><span class="pager-name"{plang}>{e(post["title"])}</span></a>')
-    pager_html = f'\n      <nav class="post-pager" aria-label="More posts">{"".join(pager)}</nav>' if pager else ""
+    lang = post_lang(p)
+    others = [f'<p><span>{label}:</span> <a href="/blog/{post["slug"]}/" rel="{rel}"{post_lang(post)}>{e(post["title"])}</a></p>'
+              for post, rel, label in ((older, "prev", "Older"), (newer, "next", "Newer")) if post]
+    more = "\n      ".join([*others, '<p><a href="/blog/">All posts</a></p>'])
     dek = f'\n      <p class="post-dek"{lang}>{e(p["summary"])}</p>' if p["summary"] else ""
-    tags = ""
-    if p["topics"]:
-        pills = "".join(f'<a class="topic-pill glass" href="/blog/?topic={topic_slug(t)}">{e(t)}</a>' for t in p["topics"])
-        tags = f'<nav class="post-tags" aria-label="Topics">{pills}</nav>'
-
-    # the head: a glass way back to the list, the title and its subtitle, then one line of small facts
-    main = f"""  <article class="post" data-post="{p['slug']}">
+    topics = "".join(f'<a href="/blog/?topic={topic_slug(t)}">{e(t)}</a>' for t in p["topics"])
+    main = f"""  <article>
     <header class="post-head">
-      <a class="post-back glass" href="/blog/"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>Blog</a>
       <h1 class="post-title"{lang}>{e(p['title'])}</h1>{dek}
-      <div class="post-meta"><time datetime="{p['date'].isoformat()}">{long_date(p['date'])}</time><span>{p['minutes']} min read</span>{tags}</div>
+      <div class="post-meta"><time datetime="{p['date'].isoformat()}">{long_date(p['date'])}</time><span>{p['minutes']} min read</span>{topics}{READING}</div>
     </header>
     <div class="post-body"{lang}>
 {p['html']}
     </div>{terms_list(p["terms"])}
-    <footer class="post-foot">{pager_html}
-      <a class="more" href="/blog/">All posts</a>
-    </footer>
+    <nav class="post-foot" aria-label="More posts">
+      {more}
+    </nav>
   </article>"""
-    # once the title has scrolled under the bar, the bar shows it small, with the section being read
-    docked = f'\n    <span class="bar-title" aria-hidden="true"><strong{lang}>{e(p["title"])}</strong><span class="bar-section"{lang}></span></span>'
     # the share picture made by share.py: the title beside the cover figure
     share = (f"/blog/{p['slug']}/share.png", f"{p['title']}: the post's title beside its key figure") \
         if p["assets"] and (p["assets"] / "share.png").exists() else None
     return page(title=f"{p['title']} — {AUTHOR}", description=p["excerpt"], path=f"/blog/{p['slug']}/", kind="article",
-                current="true", main=main, v=v, bar_extra=docked, reading=True, extra_script="read.js", image=share)
+                current="true", main=main, v=v, reading=True, extra_script="read.js", image=share)
 
 
 def not_found_page(v: dict[str, str]) -> str:
     """GitHub Pages serves /404.html for any address with no page; it links home and to the blog."""
-    main = """  <section class="grid not-found">
-    <div class="span-12">
-      <p class="not-found-code">404</p>
-      <h1 class="blog-title">Page not found</h1>
-      <p class="not-found-text">The address may be mistyped, or the page has moved.</p>
-      <div class="not-found-actions"><a class="btn btn-fill" href="/">Home</a><a class="btn btn-line glass" href="/blog/">Blog</a></div>
-    </div>
-  </section>"""
+    main = """  <header class="list-head">
+    <h1>Page not found</h1>
+    <p>The address may be mistyped, or the page has moved.</p>
+    <div class="links"><a href="/">Home</a><a href="/blog/">Blog</a></div>
+  </header>"""
     return page(title=f"Page not found — {AUTHOR}", description="There is no page at this address.", path="/404.html",
                 kind="website", current="", main=main, v=v, listed=False)
 
 
-def index_page(posts: list[dict], lead: dict, v: dict[str, str]) -> str:
-    e = html.escape
+def index_page(posts: list[dict], v: dict[str, str]) -> str:
     topics = all_topics(posts)
-    switch = ""
+    pick = ""
     if len(topics) > 1:
         buttons = '<button type="button" data-topic="" aria-pressed="true">All</button>' + "".join(
-            f'<button type="button" data-topic="{topic_slug(t)}" aria-pressed="false">{e(t)}</button>' for t in topics)
-        switch = f'\n    <div class="topic-switch glass span-12" role="group" aria-label="Show posts on" data-refract="16" hidden>{buttons}</div>'
-    main = f"""  <header class="grid blog-head">
-    <h1 class="blog-title span-12">Blog</h1>{switch}
+            f'<button type="button" data-topic="{topic_slug(t)}" aria-pressed="false">{html.escape(t)}</button>' for t in topics)
+        pick = f'\n    <div class="topics" role="group" aria-label="Show posts on" hidden>{buttons}</div>'
+    main = f"""  <header class="list-head">
+    <h1>Blog</h1>{pick}
   </header>
-  <section class="grid blog-list" aria-labelledby="all-posts">
-    <h2 class="visually-hidden" id="all-posts">All posts</h2>
-    {feature_card(lead, "h3", " span-12")}
-    <ol class="post-list span-12">
-{rows(posts, "h3", lead["slug"])}
-    </ol>
-    <p class="post-none span-12" hidden>No posts on this topic yet.</p>
-  </section>"""
+  <div class="rows">
+{rows(posts, "h2")}
+  </div>"""
     return page(title=f"Blog — {AUTHOR}", description=f"Writing by {AUTHOR}.", path="/blog/", kind="website",
                 current="page", main=main, v=v, extra_script="blog.js")
 
@@ -570,7 +521,6 @@ def main() -> None:
         p["html"], p["terms"] = link_terms(body_html(p))
         p["excerpt"] = p["summary"] or excerpt(p["html"])
         p["minutes"] = minutes(p["html"])
-    lead = next((p for p in posts if p["featured"]), posts[0])
     v = versions()
 
     OUT.mkdir(exist_ok=True)
@@ -594,7 +544,7 @@ def main() -> None:
             sys.exit(f"moved post {old} -> {new}: {old} must be gone and {new} must exist")
         (OUT / old).mkdir(exist_ok=True)
         (OUT / old / "index.html").write_text(moved_page(by_slug[new]), encoding="utf-8")
-    (OUT / "index.html").write_text(index_page(posts, lead, v), encoding="utf-8")
+    (OUT / "index.html").write_text(index_page(posts, v), encoding="utf-8")
     (SITE / "404.html").write_text(not_found_page(v), encoding="utf-8")
     (OUT / "feed.xml").write_text(feed(posts), encoding="utf-8")
 
@@ -603,11 +553,7 @@ def main() -> None:
     block = re.compile(r"(<!-- blog:start[^>]*-->\n).*?(\s*<!-- blog:end -->)", re.S)
     if not block.search(home):
         sys.exit("index.html: blog:start / blog:end markers not found")
-    rest = [p for p in posts if p is not lead][:HOME_LATEST - 1]
-    latest = f"""    {feature_card(lead, "h3", " span-12")}
-    <ol class="post-list span-12">
-{rows(rest, "h3")}
-    </ol>"""
+    latest = rows(posts[:HOME_LATEST], "h3", brief=True)
     home = block.sub(lambda m: m.group(1) + latest + m.group(2), home)
     home_path.write_text(home, encoding="utf-8")
     print(f"built {len(posts)} post(s): " + ", ".join(p["slug"] for p in posts))

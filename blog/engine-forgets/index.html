@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-page="blog">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -21,37 +21,26 @@
 <link rel="canonical" href="https://tianyi-zhang-02.github.io/blog/engine-forgets/">
 <link rel="alternate" type="application/rss+xml" title="Tianyi Zhang — Blog" href="/blog/feed.xml">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='19' cy='17' r='9' fill='%23b8c6e4'/%3E%3Cellipse cx='19' cy='17' rx='15' ry='4' fill='none' stroke='%23d8c49c' stroke-width='1.6' transform='rotate(-18 19 17)'/%3E%3Ccircle cx='5' cy='6' r='1.6' fill='%23ff9446'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="/site.css?v=68">
-<script src="/theme-init.js?v=12"></script>
+<link rel="stylesheet" href="/site.css?v=69">
+<script src="/theme-init.js?v=77cefb72"></script>
 </head>
-<body class="portfolio-refined">
+<body class="reading">
 
-<a class="skip-to-profile" href="#content">Skip to content</a>
+<a class="skip" href="#content">Skip to content</a>
 
-<header class="portfolio-bar glass" data-refract="28">
-  <div class="portfolio-bar-inner">
-    <a class="portfolio-wordmark" href="/">Tianyi Zhang</a>
-    <span class="bar-title" aria-hidden="true"><strong>RL taught the model to remember what the engine forgets</strong><span class="bar-section"></span></span>
-    <nav class="bar-links" aria-label="Site">
-      <a href="/">Home</a>
-      <a href="/blog/" aria-current="true">Blog</a>
-    </nav>
-    <button class="read-toggle" type="button" aria-label="Reading settings" title="Reading settings" aria-expanded="false" aria-controls="read-pop" hidden>Aa</button>
-    <a class="bar-cta" href="mailto:zhangtianyi975@gmail.com">Email</a>
-  </div>
+<header class="wrap">
+  <nav class="bar" aria-label="Site">
+    <a class="name" href="/">Tianyi Zhang</a>
+    <a href="/blog/" aria-current="true">Blog</a>
+  </nav>
 </header>
-<div class="read-pop glass" id="read-pop" role="group" aria-label="Reading settings" hidden>
-  <div class="read-row"><span>Font</span><div class="read-seg" role="group" aria-label="Font"><button type="button" data-font="sans" aria-pressed="false">Sans</button><button type="button" data-font="" aria-pressed="true">Serif</button></div></div>
-  <div class="read-row"><span>Size</span><div class="read-seg" role="group" aria-label="Text size"><button type="button" data-size="small" aria-pressed="false" aria-label="Smaller text">A</button><button type="button" data-size="" aria-pressed="true" aria-label="Default size">A</button><button type="button" data-size="large" aria-pressed="false" aria-label="Larger text">A</button></div></div>
-</div>
 
-<main class="page blog" id="content">
-  <article class="post" data-post="engine-forgets">
+<main class="wrap" id="content">
+  <article>
     <header class="post-head">
-      <a class="post-back glass" href="/blog/"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>Blog</a>
       <h1 class="post-title">RL taught the model to remember what the engine forgets</h1>
       <p class="post-dek">In a small hybrid model, RL on rollouts from an approximate-state engine changed the model so that the approximation got worse. The early push needed one term of GRPO&#x27;s update.</p>
-      <div class="post-meta"><time datetime="2026-12-08">December 8, 2026</time><span>14 min read</span><nav class="post-tags" aria-label="Topics"><a class="topic-pill glass" href="/blog/?topic=post-training">Post-training</a><a class="topic-pill glass" href="/blog/?topic=inference">Inference</a></nav></div>
+      <div class="post-meta"><time datetime="2026-12-08">December 8, 2026</time><span>14 min read</span><a href="/blog/?topic=post-training">Post-training</a><a href="/blog/?topic=inference">Inference</a><button class="read-toggle" type="button" aria-label="Reading settings" title="Reading settings" aria-expanded="false" aria-controls="read-pop" hidden>Aa</button></div>
     </header>
     <div class="post-body">
 <aside class="callout takeaways">
@@ -230,17 +219,22 @@
       <div class="term-entry" id="term-fp8"><dt>FP8</dt><dd><p>8-bit floating point. An FP8 engine keeps weights, and often the KV cache, in 8 bits, trading some precision for memory and speed.</p><a class="term-note" href="https://tianyi-zhang-02.github.io/cooking-agi/12-infra/quantization/fp8-and-kv-cache.en.html">Our note: FP8 inference and KV-cache quantization</a></dd></div>
       </dl>
     </section>
-    <footer class="post-foot">
-      <nav class="post-pager" aria-label="More posts"><a class="pager-card" href="/blog/null-first/" rel="prev" data-post="null-first"><span class="pager-label">Older</span><span class="pager-name">Run the null first</span></a></nav>
-      <a class="more" href="/blog/">All posts</a>
-    </footer>
+    <nav class="post-foot" aria-label="More posts">
+      <p><span>Older:</span> <a href="/blog/null-first/" rel="prev">Run the null first</a></p>
+      <p><a href="/blog/">All posts</a></p>
+    </nav>
   </article>
 </main>
 
-<footer class="onepage-footer"><span>© <span id="yr">2026</span> Tianyi Zhang</span><span class="footer-links"><a href="/blog/feed.xml">RSS</a><a href="#content">Back to top</a></span></footer>
+<footer class="wrap foot">
+  <p class="quiet">© 2026 Tianyi Zhang</p>
+  <a href="/blog/feed.xml">RSS</a>
+</footer>
+<div class="read-pop" id="read-pop" role="group" aria-label="Reading settings" hidden>
+  <div class="read-row"><span>Font</span><div class="read-seg" role="group" aria-label="Font"><button type="button" data-font="sans" aria-pressed="false">Sans</button><button type="button" data-font="" aria-pressed="true">Serif</button></div></div>
+  <div class="read-row"><span>Size</span><div class="read-seg" role="group" aria-label="Text size"><button type="button" data-size="small" aria-pressed="false" aria-label="Smaller text">A</button><button type="button" data-size="" aria-pressed="true" aria-label="Default size">A</button><button type="button" data-size="large" aria-pressed="false" aria-label="Larger text">A</button></div></div>
+</div>
 
-<script src="/script.js?v=55"></script>
-<script defer src="/glass.js?v=6"></script>
-<script defer src="/read.js?v=fc934850"></script>
+<script defer src="/read.js?v=7ba11a66"></script>
 </body>
 </html>

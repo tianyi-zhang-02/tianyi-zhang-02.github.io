@@ -1,13 +1,10 @@
-// Footer year (all pages)
-var yr = document.getElementById('yr');
-if (yr) yr.textContent = new Date().getFullYear();
-
+// The homepage's photo: the time-lapse plays in its place, and the panorama opens in a viewer.
 (function () {
   var photo = document.querySelector('.photo-stage img');
   var video = document.getElementById('mountain-film');
   var toggle = document.querySelector('[data-film-toggle]');
   if (!photo || !video || !toggle || !video.canPlayType('video/mp4')) return;
-  var label = toggle.querySelector('span');
+  var label = toggle;
   function showPhoto() {
     video.pause();
     video.hidden = true;
@@ -22,6 +19,7 @@ if (yr) yr.textContent = new Date().getFullYear();
     video.hidden = false;
     photo.hidden = true;
     label.textContent = 'Back to photo';
+    video.closest('figure').scrollIntoView({ block: 'nearest' });   // the film is taller than the photo
     video.play().catch(function () { /* Native controls remain available if autoplay is blocked. */ });
   }
   toggle.addEventListener('click', toggleFilm);
@@ -195,60 +193,4 @@ if (yr) yr.textContent = new Date().getFullYear();
   viewport.addEventListener('pointerup', releasePointer);
   viewport.addEventListener('pointercancel', releasePointer);
   window.addEventListener('resize', renderPanorama);
-})();
-
-// Refresh public GitHub star counts without credentials. The checked-in values
-// remain visible when the API is unavailable or its anonymous rate limit is hit.
-(function () {
-  var projects = document.querySelectorAll('[data-github-repo]');
-  if (!projects.length || !window.fetch) return;
-
-  function formatStars(count) {
-    return count >= 1000 ? (count / 1000).toFixed(1) + 'k' : count.toLocaleString('en-US');
-  }
-
-  function render(project, count) {
-    var value = project.querySelector('[data-github-star-count]');
-    var badge = project.querySelector('.oss-stars');
-    if (!value || !badge || !Number.isFinite(count)) return;
-    value.textContent = formatStars(count);
-    badge.setAttribute('aria-label', count.toLocaleString('en-US') + ' GitHub stars');
-  }
-
-  // one request per repository, however many places on the page show its stars
-  var byRepo = {};
-  projects.forEach(function (project) {
-    var repo = project.getAttribute('data-github-repo');
-    if (repo) (byRepo[repo] = byRepo[repo] || []).push(project);
-  });
-
-  Object.keys(byRepo).forEach(function (repo) {
-    var shown = byRepo[repo];
-    function renderAll(count) { shown.forEach(function (project) { render(project, count); }); }
-
-    var cacheKey = 'github-stars:' + repo;
-    try {
-      var cached = JSON.parse(localStorage.getItem(cacheKey));
-      if (cached && Number.isFinite(cached.count)) {
-        renderAll(cached.count);
-      }
-    } catch (error) {}
-
-    var path = repo.split('/').map(encodeURIComponent).join('/');
-    fetch('https://api.github.com/repos/' + path, {
-      headers: { Accept: 'application/vnd.github+json' },
-      referrerPolicy: 'no-referrer'
-    })
-      .then(function (response) {
-        if (!response.ok) throw new Error('GitHub API request failed');
-        return response.json();
-      })
-      .then(function (data) {
-        var count = data.stargazers_count;
-        if (!Number.isFinite(count)) return;
-        renderAll(count);
-        try { localStorage.setItem(cacheKey, JSON.stringify({ count: count, savedAt: Date.now() })); } catch (error) {}
-      })
-      .catch(function () {});
-  });
 })();

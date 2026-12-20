@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-page="blog">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,78 +14,56 @@
 <meta property="og:image" content="https://tianyi-zhang-02.github.io/images/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Tianyi Zhang, beside a ringed planet drawn in characters">
+<meta property="og:image:alt" content="Tianyi Zhang, above a panorama of Namcha Barwa in Tibet">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'none'; frame-src 'none'; connect-src 'none'; font-src 'self'; worker-src 'none'; upgrade-insecure-requests">
 <link rel="canonical" href="https://tianyi-zhang-02.github.io/blog/">
 <link rel="alternate" type="application/rss+xml" title="Tianyi Zhang — Blog" href="/blog/feed.xml">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='19' cy='17' r='9' fill='%23b8c6e4'/%3E%3Cellipse cx='19' cy='17' rx='15' ry='4' fill='none' stroke='%23d8c49c' stroke-width='1.6' transform='rotate(-18 19 17)'/%3E%3Ccircle cx='5' cy='6' r='1.6' fill='%23ff9446'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="/site.css?v=68">
-<script src="/theme-init.js?v=12"></script>
+<link rel="stylesheet" href="/site.css?v=69">
 </head>
-<body class="portfolio-refined">
+<body>
 
-<a class="skip-to-profile" href="#content">Skip to content</a>
+<a class="skip" href="#content">Skip to content</a>
 
-<header class="portfolio-bar glass" data-refract="28">
-  <div class="portfolio-bar-inner">
-    <a class="portfolio-wordmark" href="/">Tianyi Zhang</a>
-    <nav class="bar-links" aria-label="Site">
-      <a href="/">Home</a>
-      <a href="/blog/" aria-current="page">Blog</a>
-    </nav>
-    
-    <a class="bar-cta" href="mailto:zhangtianyi975@gmail.com">Email</a>
-  </div>
+<header class="wrap">
+  <nav class="bar" aria-label="Site">
+    <a class="name" href="/">Tianyi Zhang</a>
+    <a href="/blog/" aria-current="page">Blog</a>
+  </nav>
 </header>
 
-<main class="page blog" id="content">
-  <header class="grid blog-head">
-    <h1 class="blog-title span-12">Blog</h1>
-    <div class="topic-switch glass span-12" role="group" aria-label="Show posts on" data-refract="16" hidden><button type="button" data-topic="" aria-pressed="true">All</button><button type="button" data-topic="evaluation" aria-pressed="false">Evaluation</button><button type="button" data-topic="inference" aria-pressed="false">Inference</button><button type="button" data-topic="post-training" aria-pressed="false">Post-training</button></div>
+<main class="wrap" id="content">
+  <header class="list-head">
+    <h1>Blog</h1>
+    <div class="topics" role="group" aria-label="Show posts on" hidden><button type="button" data-topic="" aria-pressed="true">All</button><button type="button" data-topic="evaluation" aria-pressed="false">Evaluation</button><button type="button" data-topic="inference" aria-pressed="false">Inference</button><button type="button" data-topic="post-training" aria-pressed="false">Post-training</button></div>
   </header>
-  <section class="grid blog-list" aria-labelledby="all-posts">
-    <h2 class="visually-hidden" id="all-posts">All posts</h2>
-    <a class="card post-feature has-cover span-12" href="/blog/engine-forgets/" data-post="engine-forgets">
-    <span class="feature-text">
-      <span class="feature-meta"><time datetime="2026-12-08">Dec 8, 2026</time><span>14 min read</span></span>
-      <h3 class="post-name">RL taught the model to remember what the engine forgets</h3>
-      <span class="post-excerpt">In a small hybrid model, RL on rollouts from an approximate-state engine changed the model so that the approximation got worse. The early push needed one term of GRPO&#x27;s update.</span>
-      <span class="post-topics">Post-training · Inference</span>
-    </span>
-    <span class="feature-cover"><picture><source media="(max-width: 640px)" srcset="/blog/engine-forgets/cover-phone-light.svg" width="330" height="368"><img src="/blog/engine-forgets/cover-light.svg" alt="" decoding="async"></picture></span>
-  </a>
-    <ol class="post-list span-12">
-  <li class="post-row is-featured" data-topics="post-training inference">
-    <a href="/blog/engine-forgets/" data-post="engine-forgets">
-      <time class="post-date" datetime="2026-12-08">Dec 8, 2026</time>
-      <div class="post-text">
-        <h3 class="post-name">RL taught the model to remember what the engine forgets</h3>
-        <span class="post-excerpt">In a small hybrid model, RL on rollouts from an approximate-state engine changed the model so that the approximation got worse. The early push needed one term of GRPO&#x27;s update.</span>
-        <span class="post-read">14 min read · Post-training · Inference</span>
-      </div>
-    </a>
-  </li>
-  <li class="post-row" data-topics="evaluation">
-    <a href="/blog/null-first/" data-post="null-first">
-      <time class="post-date" datetime="2026-12-08">Dec 8, 2026</time>
-      <div class="post-text">
-        <h3 class="post-name">Run the null first</h3>
-        <span class="post-excerpt">Four checks from a few days of small LLM experiments. Each is a copy of the experiment in which the answer is known to be no.</span>
-        <span class="post-read">4 min read · Evaluation</span>
-      </div>
-    </a>
-  </li>
-    </ol>
-    <p class="post-none span-12" hidden>No posts on this topic yet.</p>
-  </section>
+  <div class="rows">
+      <article class="row bare" data-topics="post-training inference">
+        <div>
+          <h2><a href="/blog/engine-forgets/">RL taught the model to remember what the engine forgets</a></h2>
+          <p>In a small hybrid model, RL on rollouts from an approximate-state engine changed the model so that the approximation got worse. The early push needed one term of GRPO&#x27;s update.</p>
+          <p class="facts">14 min read, Post-training, Inference</p>
+        </div>
+        <p class="when"><time datetime="2026-12-08">Dec 8, 2026</time></p>
+      </article>
+      <article class="row bare" data-topics="evaluation">
+        <div>
+          <h2><a href="/blog/null-first/">Run the null first</a></h2>
+          <p>Four checks from a few days of small LLM experiments. Each is a copy of the experiment in which the answer is known to be no.</p>
+          <p class="facts">4 min read, Evaluation</p>
+        </div>
+        <p class="when"><time datetime="2026-12-08">Dec 8, 2026</time></p>
+      </article>
+  </div>
 </main>
 
-<footer class="onepage-footer"><span>© <span id="yr">2026</span> Tianyi Zhang</span><span class="footer-links"><a href="/blog/feed.xml">RSS</a><a href="#content">Back to top</a></span></footer>
+<footer class="wrap foot">
+  <p class="quiet">© 2026 Tianyi Zhang</p>
+  <a href="/blog/feed.xml">RSS</a>
+</footer>
 
-<script src="/script.js?v=55"></script>
-<script defer src="/glass.js?v=6"></script>
-<script defer src="/blog.js?v=4064e7c8"></script>
+<script defer src="/blog.js?v=c2703b62"></script>
 </body>
 </html>

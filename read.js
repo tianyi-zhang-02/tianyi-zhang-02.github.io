@@ -1,9 +1,9 @@
 /* A post's reading aids.
-   - Aa in the bar opens a small glass panel: the text in Serif (New York on Apple devices, the default)
+   - Aa beside the date opens a small panel: the text in Serif (New York on Apple devices, the default)
      or Sans, and a smaller or larger size. The choice is kept for every post; theme-init.js applies it before the first
      paint, so the text does not jump.
    - A term with a dotted underline explains itself: hover or focus it, or tap it on a touch screen, and
-     a glass card shows its definition and our Cooking AGI note on it. The same definitions are listed
+     a card shows its definition and our Cooking AGI note on it. The same definitions are listed
      at the end of the post, so without this script nothing is lost. */
 (() => {
   const root = document.documentElement;
@@ -16,8 +16,8 @@
     toggle.hidden = false;
     const place = () => {
       const r = toggle.getBoundingClientRect();
-      panel.style.top = Math.round(r.bottom + 10) + 'px';
-      panel.style.right = Math.max(12, Math.round(window.innerWidth - r.right - 12)) + 'px';
+      panel.style.top = Math.round(r.bottom + window.scrollY + 8) + 'px';
+      panel.style.right = Math.max(12, Math.round(root.clientWidth - r.right)) + 'px';
     };
     const open = show => {
       toggle.setAttribute('aria-expanded', String(show));
@@ -59,13 +59,13 @@
   const terms = Array.from(document.querySelectorAll('.post-body .term[data-term]'));
   if (!terms.length) return;
   const card = document.createElement('div');
-  card.className = 'term-pop glass';
+  card.className = 'term-pop';
   card.id = 'term-pop';
   card.setAttribute('role', 'tooltip');
   card.hidden = true;
   document.body.appendChild(card);
 
-  let current = null, hideTimer = 0, showTimer = 0, touched = false;
+  let current = null, hideTimer = 0, showTimer = 0, touched = false, wasOpen = false;
 
   function fill(term) {
     const entry = document.getElementById('term-' + term.dataset.term);
@@ -78,7 +78,7 @@
   }
   function place(term) {
     const r = term.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight;
-    const below = r.bottom + 10 + h < window.innerHeight - 12 || r.top - 10 - h < 76;
+    const below = r.bottom + 10 + h < window.innerHeight - 12 || r.top - 10 - h < 12;
     const left = Math.min(window.innerWidth - w - 12, Math.max(12, r.left + r.width / 2 - w / 2));
     card.style.left = Math.round(left) + 'px';
     card.style.top = Math.round(below ? r.bottom + 10 : r.top - 10 - h) + 'px';
@@ -117,10 +117,11 @@
     term.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse') hide(true); });
     term.addEventListener('focus', () => show(term));
     term.addEventListener('blur', event => { if (!card.contains(event.relatedTarget)) hide(true); });
-    // on a touch screen the first tap explains the term; a second tap follows its link
-    term.addEventListener('pointerdown', event => { touched = event.pointerType !== 'mouse'; });
+    // on a touch screen the first tap explains the term; a second tap follows its link. Whether it was
+    // already open is noted on the way down, since the tap's own focus opens it before the click
+    term.addEventListener('pointerdown', event => { touched = event.pointerType !== 'mouse'; wasOpen = current === term; });
     term.addEventListener('click', event => {
-      if (touched && current !== term) { event.preventDefault(); show(term); }
+      if (touched && !wasOpen) { event.preventDefault(); show(term); }
     });
   });
   card.addEventListener('pointerenter', () => clearTimeout(hideTimer));
